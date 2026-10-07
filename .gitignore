@@ -1,0 +1,28 @@
+# Large or re-creatable data: never goes to GitHub
+work/
+models/
+videolar/
+kutuphane/
+ses_deneme/
+project/
+__pycache__/
+*.pyc
+
+# media files and generated reports
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.jpg
+*.png
+telaffuz_raporu.txt
+*_kalite_raporu.txt
+*_credits.txt
+*.log
+
+# local settings / secrets (API keys live in Windows environment variables, not in files)
+.env
+*.key

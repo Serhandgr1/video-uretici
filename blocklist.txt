@@ -1,0 +1,22 @@
+# Bu dosyadaki isimler videoda hic kullanilmaz. Her satira bir isim (veya ismin bir parcasi).
+# Isimleri work/plan.txt ya da *_credits.txt dosyasinda gorebilirsin.  # sonrasi aciklamadir.
+PIA20695          # Frankenstein Galaxy - 3 parcali karsilastirma gorseli
+potw2637a         # ESO "A starry night" - ekranda altyazi var
+pixabay_376775    # Bogaz Koprusu (modern) - tarih metni
+pixabay_376757    # Bogaz Koprusu (modern) - tarih metni
+pixabay_190885    # Ortakoy havadan, gokdelenler (modern)
+
+pixabay_110714_2560    # auto: text/logo on screen: '18083'
+
+commonsimg_85e33932b6    # auto: too bright (average 154, highlights 193)
+
+commonsimg_4137cbaa26    # auto: does not fit the category (looks like 'a modern building or 
+
+pixabay_123824_3840    # auto: does not match the wanted look (looks like 'an electric ligh
+
+pixabay_121741_3840    # auto: does not match the wanted look (looks like 'a noisy low reso
+pixabay_15795_3840    # auto: does not match the wanted look (looks like 'a noisy low reso
+pixabay_372910_3840    # auto: does not match the wanted look (looks like 'a noisy low reso
+
+pixabay_334401_3840    # auto: not allowed in this video: person
+pixabay_170137    # altin parilti duvar kagidi - uzay goruntusu degil

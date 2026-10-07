@@ -1,0 +1,6 @@
+# Telaffuz sozlugu: sese gonderilmeden once metindeki kelimeler buradaki yazimla degistirilir.
+# Metin dosyan degismez, sadece seslendirme etkilenir. Ornek:
+#   Pangea = Pancea
+#   biyolüminesans = biyo lüminesans
+Pangea = Pan-ge-a    # found by --fix-voice
+Pangea'nın = Pan ge a' nın    # found by --fix-voice

@@ -1,0 +1,146 @@
+METINDEN VIDEO URETME - KULLANIM KILAVUZU
+==========================================
+
+1) YENI BIR VIDEO ICIN NE YAPACAKSIN
+------------------------------------
+a. Bir metin dosyasi olustur (ornek: yeni_video.txt), UTF-8 olarak kaydet (Not Defteri'nde "Farkli Kaydet > Kodlama: UTF-8").
+b. Metni asagidaki kurala gore yaz (ornek dosyalar: osmanli_gece.txt, stars-birth-script-long.txt).
+c. Komut penceresinde (cmd) proje klasorune gec ve calistir:
+
+     cd C:\Users\Gaming\Desktop\pykurulum
+     video_yap.bat yeni_video.txt
+
+   Video, metnin yanina ayni isimle .mp4 olarak cikar (yeni_video.mp4).
+   Yanina ayrica yeni_video_credits.txt cikar: icerigini YouTube aciklamasina yapistir (lisans geregi).
+
+   Metin dosyasi baska bir klasordeyse tam yolunu ver:
+     video_yap.bat "C:\Users\Gaming\Desktop\videolar\yeni_metin.txt"
+
+
+1b) ONAYLI MOD (onerilen): klipleri sen secersin
+-----------------------------------------------
+     onayli_video_yap.bat yeni_video.txt
+
+   Her sey yine otomatik hazirlanir (seslendirme, telaffuz kontrolu, klip arama, eleme, siralama, muzik).
+   Sonra tarayicida bir ONAY SAYFASI acilir:
+     - her bolumun seslendirmesini dinlersin; begenmezsen "Bu bolumu yeniden seslendir"
+     - klipler kart olarak gorunur: YESIL = videoda, GRI = yedek. Uzerine gelince kisa onizleme oynar.
+       Karta tiklayinca cikar/eklenir. Ustteki sayac bolume yetecek kadar goruntu olup olmadigini gosterir.
+     - kartin sag ustundeki ⤢ : klibin KENDISINI gercek cozunurlukte buyuk izlersin (kaliteyi gormek icin).
+       Kapatmak icin Esc ya da "Kapat".
+     - "Daha fazla klip bul": ayni terimlerle yeni adaylar arar; yanindaki kutuya Ingilizce kendi
+       aramani yazarsan (ornek: crab nebula hubble) onunla arar. Yeni kartlar bolumun en basina eklenir.
+     - "Kendi videomu / fotografimi ekle": bilgisayarindan bir dosya secersin, o bolume SECILI olarak eklenir.
+       1080p alti ya da 16:9 degilse kartta uyari gorursun (16:9 olmayan kirpilir). Son kontrol senin
+       ekledigin klibi asla kendiliginden degistirmez. Lisansi senin sorumlulugundadir.
+     - en ustte fon muzigini dinlersin, istersen "muzik olsun" isaretini kaldirirsin
+     - "Onayla ve videoyu uret" -> video SENIN secimine gore uretilir ve son kontrolden gecer.
+   Onayladigin klipler kutuphane\<kategori>\ klasorune kaydedilir; sonraki videolarda once bunlar onerilir.
+   Kendi buldugun klipleri de bu klasore atabilirsin (dosya adina konuyu yaz: ornek  crab_nebula.mp4).
+
+   Tam otomatik mod (video_yap.bat) ayni sekilde calismaya devam eder.
+
+
+2) METIN KURALI
+---------------
+# Baslik (okunmaz)
+(Notlar parantez icinde - okunmaz)
+
+[SETTINGS | category: history]          <- istege bagli; yazmazsan konu metinden tahmin edilir
+
+---
+
+[SECTION 1: BOLUM ADI | video_queries: ingilizce arama 1, arama 2, arama 3 | ambient_audio: ses 1, ses 2]
+
+Bolumun metni... "..." olan yerlerde 1.5 saniye sessizlik olur.
+
+Bos satir = yeni paragraf (paragraf sonunda 2.5 saniye sessizlik).
+
+---
+
+[SECTION 2: ... | video_queries: ... | ambient_audio: ...]
+...
+
+Notlar:
+- video_queries ve ambient_audio INGILIZCE yazilmali (video siteleri Ingilizce arar).
+  Yazmazsan kod metinden kendisi terim cikarmaya calisir (uzay, doga, tarih kelimelerini taniyor).
+- ** kalin yazi isaretleri sorun degil, kod temizler.
+- Kategoriler: sleep_space (uzay), nature (doga), history (Osmanli, Selcuklu, Orta Cag...),
+  ancient (antik cag: Roma, Yunan, Misir, Mezopotamya), modern (gunumuz hayati, teknoloji, sehir),
+  prehistory (tarih oncesi: derin zaman, ilk Dunya, Pangea, ilkel ormanlar, volkanlar, fosiller, dinozorlar).
+
+- GORSELLERI KENDIN TARIF ET (istege bagli, IKI KATMANLI KONTROL):
+  Kategori kurallari her zaman gecerlidir (ornek: antik/tarih videosunda ucak, araba, telefon,
+  bilgisayar, kalabalik metne bir sey yazmasan da otomatik yasak; modern videoda bunlar serbest,
+  tas devri / antik kalinti / tarihi tablo yasak). Metne yazdiklarin bunun USTUNE eklenir:
+
+  [SETTINGS | category: ancient
+    | look: ancient Egyptian temples, pyramids at dusk, hieroglyphs on stone walls   <- boyle gorunsun (Ingilizce)
+    | not_look: tourists, souvenir shops, modern city                                  <- boyle gorunmesin
+    | forbid: ucak, araba, telefon                                                      <- ekranda olmasin
+    | allow: insan]                                                                     <- kategori yasagini kaldir
+
+  [SECTION 2: PIRAMITLER | video_queries: pyramids giza | look: the great pyramid of Giza at night]
+     <- bolume ozel tarif, sadece o bolumde gecerli
+
+  forbid/allow icin kelimeler (Turkce veya Ingilizce): araba, otobus, kamyon, motosiklet, bisiklet,
+  tren, ucak, telefon, bilgisayar, televizyon, trafik lambasi, insan / kalabalik, tasitlar, modern.
+
+- GORUNTU KALITESI: once en az 2K (2560 px) kaynaklar aranir; bir bolum dolmazsa eksik kisim icin
+  1080p kullanilir. Ayrica bulaniklik, yazi/logo ve "dusuk kaliteli/pikselli gorunum" kontrol edilir.
+  Yazmazsan metindeki kelimelerden otomatik secilir (ornek: "Sezar", "piramit" -> ancient).
+- Her kategorinin kendi STANDARDI var, uygulama bunlari kendisi uygular:
+    * gorsel kaynaklar (tarih/antik: once Commons'taki kamu mali donem tablolari, sonra videolar)
+    * "olmasi gereken / olmamasi gereken" gorunus (CLIP modeli her klibe bakar; tarih videosunda
+      modern sehir, ampul, kalabalik, cizgi film elenir)
+    * kacinilacak etiketler (tarih: kopru, gokdelen, araba, turist; tum kategoriler: insan yuzu, korku)
+    * parlaklik sinirlari ve fon muzigi tarzi (tarih: Hicaz/ney, antik: Dor/arp, uzay: yumusak tinilar,
+      doga: piyano). Uygun ucretsiz muzik bulunamazsa uygulama ozgun bir parca besteler.
+- Her uretimde otomatik kontroller: telaffuz (bozuk paragraf yeniden kaydedilir), her klibin kalitesi
+  (1080p, 16:9, bulaniklik, parlaklik, yazi/logo, lisans, kategoriye uygunluk), bitmis videonun son kontrolu
+  (sorunlu klip bulunursa degistirilip yeniden uretilir). Sonuc: metin_adi_kalite_raporu.txt
+- Bunun icin iki yerel yapay zeka modeli kullanilir (ilk calistirmada models\ klasorune kendisi indirir):
+  CLIP (gorunum uygun mu?) ve RT-DETR (araba/ucak/telefon/insan var mi?). Ikisi de ucretsiz ve acik lisansli.
+- SETTINGS satirina baska ayarlar da yazilabilir, ornek:
+  [SETTINGS | category: nature | rate: -6% | extend: 3]
+
+
+3) SIK KULLANILAN EK AYARLAR (video_yap.bat metin.txt'den sonra yazilir)
+-------------------------------------------------------------------------
+--plan-only          Video uretmez; bolumleri, arama terimlerini ve tahmini sureyi gosterir. Once bunu calistir.
+--sections 1         Sadece 1. bolumu uretir (hizli deneme). 1-3 veya 2,5 de olur.
+--extend 3           Ayrica 3 saatlik uzun versiyon uretir (anlatimdan sonra goruntu ve ambiyans devam eder).
+--out final.mp4      Cikti dosyasinin adi.
+--rate=-6%           Konusma hizi (eksi = daha yavas). "=" ile yazilmali.
+--pitch=-3Hz         Ses tonu (eksi = daha kalin).
+--category history   Kategoriyi zorla.
+--no-voice-check     Telaffuz kontrolunu atla (daha hizli).
+--check-voice        Sadece telaffuz raporu cikarir (telaffuz_raporu.txt).
+--music-dir klasor   Kendi sectigin muzikleri kullan (ornek: Pixabay Music'ten indirdiklerin).
+--music none         Fon muzigi olmasin.
+--ambient-db -14     Muzigin yanina bolumlerin ambient_audio seslerini de ekle (varsayilan: kapali).
+
+
+4) YARDIMCI DOSYALAR (proje klasorunde)
+---------------------------------------
+blocklist.txt    Begenmedigin bir goruntu/ses varsa adini (veya bir parcasini) buraya yaz, bir daha kullanilmaz.
+                 Isimleri work\plan.txt veya *_credits.txt dosyasinda gorursun. Ornek satir:  pixabay_372997
+telaffuz.txt     Kotu okunan kelimeler icin okunus yazimi:   Pangea = Pan ge a
+                 Kod her uretimde telaffuzu kontrol eder ve buldugu duzeltmeleri buraya kendisi ekler.
+work\            Gecici dosyalar ve indirilen klipler (tekrar kullanilir, ikinci calistirma hizli olur).
+                 Yer kaplarsa silebilirsin; gerekeni yeniden indirir.
+
+
+5) ANAHTARLAR (bir kez ayarlandi)
+---------------------------------
+PIXABAY_API_KEY, FREESOUND_API_KEY bilgisayarda kayitli. Yeni bir bilgisayarda:
+   setx PIXABAY_API_KEY "..."
+   setx FREESOUND_API_KEY "..."
+YouTube'da para kazanmak icin seslendirme: AZURE_SPEECH_KEY ve AZURE_SPEECH_REGION (Azure ucretsiz F0).
+Bunlar ayarlaninca kod otomatik olarak Azure'u kullanir (ayni Giuseppe sesi).
+
+
+6) SURE
+-------
+Dakikada yaklasik 110-120 kelime + sessizlikler. 1 saatlik anlatim icin ~6500-7000 kelime gerekir.
+--plan-only tahmini sureyi gosterir.

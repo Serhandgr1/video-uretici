@@ -1,0 +1,455 @@
+#!/usr/bin/env python3
+"""
+Approval mode for make_video.py: everything is prepared automatically (voice, footage search, checks, ranking,
+music), then a page opens in your browser where you
+
+  * listen to the voice of every section (and record a section again if you do not like it),
+  * see the chosen clips (green) and the backups (grey) - hover a card for a short preview, press the
+    enlarge button to watch the clip itself at full resolution, click a card to take it out / put it in,
+  * search more clips for a section (same terms, or your own English terms),
+  * add your own video or photo to a section,
+  * listen to the background music (or switch it off),
+
+and press "Onayla ve videoyu üret". The video is then edited from YOUR choice, checked as usual, and the clips
+you approved are saved to kutuphane/<category>/ so they are offered first next time.
+
+Usage (same options as make_video.py):
+  python onayli_video.py --script metin.txt
+  onayli_video_yap.bat metin.txt
+"""
+import hashlib
+import json
+import math
+import os
+import re
+import shutil
+import sys
+import threading
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
+
+import make_video as mv
+
+MAX_CANDIDATES = 12          # cards per section when the page opens
+MORE_PER_SEARCH = 8          # new cards a "more clips" search adds
+MY_CLIPS = {}                # section number -> clips you uploaded
+
+
+def preview(clip, work):
+    """A small, silent 6 s preview of a clip (or a 960 px copy of a still) for the cards."""
+    out_dir = work / "review"
+    out_dir.mkdir(exist_ok=True)
+    if clip.suffix.lower() in mv.IMG_EXT:
+        out = out_dir / f"{clip.stem}.jpg"
+        if not out.exists():
+            mv.run(["ffmpeg", "-y", "-i", str(clip), "-vf", "scale='min(960,iw)':-2", "-q:v", "4", str(out)])
+        return out
+    out = out_dir / f"{clip.stem}.mp4"
+    if not out.exists():
+        start = mv.CLIP_START.get(clip, 0.0)
+        mv.run(["ffmpeg", "-y", "-ss", f"{start:.2f}", "-t", "6", "-i", str(clip), "-an",
+                "-vf", "scale=480:-2,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "30",
+                "-movflags", "+faststart", str(out)])
+    return out
+
+
+class Page:
+    """What the page shows, and what you chose."""
+
+    def __init__(self, secs, ctx):
+        self.secs, self.ctx = secs, ctx
+        self.files = {}                               # id -> local file the page may load
+        self.cards = [list(d["pool"][:max(MAX_CANDIDATES, len(d["clips"]))]) for d in secs]
+        for d, cards in zip(secs, self.cards):        # chosen clips are always on the page
+            cards += [c for c in d["clips"] if c not in cards]
+        self.mine = set()                             # clips you uploaded yourself
+        for d, cards in zip(secs, self.cards):        # (kept when the page opens again after the final check)
+            for c in MY_CLIPS.get(d["s"]["num"], []):
+                if c.exists():
+                    self.mine.add(c)
+                    d["scores"][c] = 1.0
+                    if c not in cards:
+                        cards.insert(0, c)
+                    if c not in d["clips"]:
+                        d["clips"].append(c)
+        self.done = threading.Event()
+        self.choice = None
+        self.lock = threading.Lock()
+
+    def file_id(self, path):
+        fid = hashlib.md5(str(path).encode()).hexdigest()[:12]
+        self.files[fid] = Path(path)
+        return fid
+
+    def card(self, c, d, chosen, warn=""):
+        durs, max_clip = self.ctx["durs"], self.ctx["max_clip"]
+        dur = durs.get(c, 0) or 0
+        w, h = mv.probe_dims(c)
+        m = mv.META.get(c, {})
+        return {"id": self.file_id(c), "preview": self.file_id(preview(c, self.ctx["work"])),
+                "still": c.suffix.lower() in mv.IMG_EXT, "name": c.name, "res": f"{w}x{h}",
+                "source": "senin videon" if c in self.mine else m.get("source", "").split(" (")[0],
+                "score": round(d["scores"].get(c, 0), 2), "chosen": chosen, "warn": warn,
+                "full": m.get("full_url", ""),
+                "secs": round(max_clip if dur == math.inf else min(dur, max_clip), 1)}
+
+    def data(self):
+        out = []
+        for i, d in enumerate(self.secs):
+            out.append({"i": i, "num": d["s"]["num"], "title": d["s"]["title"], "length": round(d["length"], 1),
+                        "text": " ".join(d["s"]["text"].split()[:40]), "voice": self.file_id(d["wav"]),
+                        "terms": ", ".join(d["queries"]),
+                        "cards": [self.card(c, d, c in d["clips"]) for c in self.cards[i]]})
+        return out
+
+    def retake(self, i):
+        """Record section i again (every paragraph gets a new take)."""
+        d, ctx = self.secs[i], self.ctx
+        with self.lock:
+            _, _, checks = mv.synth_section(d["s"]["num"], d["s"]["text"], ctx["work"], ctx["a"], ctx["lex"])
+            for _, wav in checks:
+                for f in mv.para_files(wav):
+                    f.unlink(missing_ok=True)
+            wav, length, _ = mv.synth_section(d["s"]["num"], d["s"]["text"], ctx["work"], ctx["a"], ctx["lex"])
+            copy = wav.with_name(f"{wav.stem}_take{hashlib.md5(str(length).encode()).hexdigest()[:6]}.wav")
+            shutil.copy2(wav, copy)                   # new name: the browser must not play the old take
+            d["wav"], d["length"] = wav, length
+            return {"voice": self.file_id(copy), "length": round(length, 1)}
+
+    def more(self, i, terms):
+        """Search new candidates for section i (same terms, or the English terms you typed)."""
+        d, ctx = self.secs[i], self.ctx
+        with self.lock:
+            q = ctx["q"]
+            q.style = mv.section_style(d["s"])
+            q.min_w = ctx["a"].min_width
+            queries = [t.strip() for t in terms.split(",") if t.strip()] or \
+                list(dict.fromkeys(d["queries"] + ctx["fallback"]))
+            shown = {c for cards in self.cards for c in cards}
+            print(f"[{d['s']['num']}] searching more clips: {', '.join(queries)}")
+            mv.POOL_LOG.clear()
+            mv.gather_clips(queries, d["length"], ctx["work"], ctx["sources"], ctx["keys"], q, ctx["max_clip"],
+                            shown, ctx["durs"], None, q.style, 2.0)
+            new = []
+            for score, c in sorted(mv.POOL_LOG, key=lambda x: -x[0]):
+                if c not in shown and c not in new:
+                    new.append(c)
+                    d["scores"][c] = score
+            new = new[:MORE_PER_SEARCH]
+            self.cards[i] += new
+            print(f"[{d['s']['num']}] {len(new)} new clip(s) on the page")
+            return {"cards": [self.card(c, d, False) for c in new]}
+
+    def upload(self, i, name, data):
+        """Your own video/photo for section i: kept as it is (cropped to 16:9), marked as chosen."""
+        d, ctx = self.secs[i], self.ctx
+        ext = Path(name).suffix.lower()
+        if ext not in mv.VIDEO_EXT | mv.IMG_EXT | {".avi", ".m4v"}:
+            return {"error": "Bu dosya türü desteklenmiyor (mp4, mov, mkv, webm, jpg, png)."}
+        safe = re.sub(r"[^A-Za-z0-9_.-]", "_", Path(name).stem)[:60]
+        dest = ctx["work"] / "footage" / f"user_{hashlib.md5(data[:1 << 20]).hexdigest()[:8]}_{safe}{ext}"
+        dest.write_bytes(data)
+        w, h = mv.probe_dims(dest)
+        if not w:
+            dest.unlink(missing_ok=True)
+            return {"error": "Dosya okunamadı (bozuk ya da desteklenmeyen bir video)."}
+        still = ext in mv.IMG_EXT
+        dur = math.inf if still else mv.duration(dest)
+        if not still and dur < 1:
+            return {"error": "Video çok kısa ya da okunamadı."}
+        warns = []
+        if min(w, h * 16 / 9) < 1920:
+            warns.append(f"1080p altı ({w}x{h})")
+        if abs(w / max(h, 1) - 16 / 9) > 0.02:
+            warns.append("16:9 değil, kırpılacak")
+        ctx["durs"][dest] = dur
+        mv.META[dest] = {"source": "your own clip", "title": name, "credit": ""}
+        d["scores"][dest] = 1.0
+        self.mine.add(dest)
+        self.cards[i].append(dest)
+        MY_CLIPS.setdefault(d["s"]["num"], []).append(dest)
+        mv.TRUSTED.add(dest)
+        print(f"[{d['s']['num']}] your own clip added: {name} ({w}x{h})")
+        return {"card": self.card(dest, d, True, " · ".join(warns))}
+
+
+PAGE = r"""<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Video onayı</title>
+<style>
+:root{--bg:#121417;--card:#1d2126;--text:#e8eaed;--muted:#9aa0a6;--ok:#2ea043;--warn:#d29922;--line:#30363d}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0d0f12ee;border-bottom:1px solid var(--line);padding:12px 20px;
+display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0 12px 0 0}
+main{padding:16px 20px 80px;max-width:1500px;margin:auto}
+section{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:16px 0;background:#16191d}
+section h2{margin:0 0 4px;font-size:17px}
+.text{color:var(--muted);font-size:14px;margin:4px 0 10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.count{font-weight:600}.count.bad{color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cardx{background:var(--card);border:3px solid #444;border-radius:8px;overflow:hidden;cursor:pointer;position:relative}
+.cardx.on{border-color:var(--ok)}
+.cardx video,.cardx img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+.meta{padding:6px 8px;font-size:12px;color:var(--muted)}
+.meta .w{color:var(--warn)}
+.badge{position:absolute;top:6px;left:6px;background:#000a;color:#fff;font-size:12px;padding:2px 7px;border-radius:10px}
+.cardx.on .badge{background:var(--ok)}
+.big{position:absolute;top:6px;right:6px;background:#000c;color:#fff;border:1px solid #fff6;border-radius:6px;
+font-size:16px;line-height:1;padding:5px 8px}
+.big:hover{background:#2b3138}
+button{background:#2b3138;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;font-size:14px}
+button.main{background:var(--ok);border-color:var(--ok);font-weight:600;padding:9px 18px}
+button:disabled{opacity:.5;cursor:wait}
+input[type=text]{background:#0d0f12;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;
+min-width:280px;font-size:14px}
+.hint{color:var(--muted);font-size:13px}
+#done{display:none;padding:40px;text-align:center;font-size:18px}
+#modal{display:none;position:fixed;inset:0;z-index:20;background:#000e;align-items:center;justify-content:center;
+flex-direction:column;gap:10px}
+#modal video,#modal img{max-width:94vw;max-height:84vh;background:#000}
+#modal .bar{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:14px}
+</style></head><body>
+<header><h1>Video onayı</h1>
+<span class="hint">Yeşil = videoda kullanılacak. Karta tıkla: çıkar / ekle. Üzerine gel: önizleme. ⤢ = büyük izle.</span>
+<span style="flex:1"></span>
+<label>Fon müziği <audio controls preload="none" src="/file?id=__MUSIC__"></audio></label>
+<label><input type="checkbox" id="music" checked> müzik olsun</label>
+<button class="main" id="go">Onayla ve videoyu üret</button></header>
+<main id="m"></main><div id="done">Seçimin alındı. Video üretiliyor, bu sayfayı kapatabilirsin.<br>
+<span class="hint">İlerlemeyi komut penceresinden takip edebilirsin.</span></div>
+<div id="modal"><div id="mbox"></div><div class="bar"><span id="minfo"></span>
+<button id="mclose">Kapat (Esc)</button></div></div>
+<script>
+const S = __DATA__;
+const m = document.getElementById('m');
+function esc(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML}
+function count(sec){
+  const el=document.getElementById('c'+sec.i);
+  let t=0,n=0; sec.cards.forEach(c=>{if(c.chosen){t+=c.secs;n++}});
+  el.textContent=`Bölüm ${sec.length} sn — seçili ${n} klip, ${t.toFixed(0)} sn görüntü`;
+  el.classList.toggle('bad', n===0 || t < sec.length*0.6);
+}
+function openBig(c){
+  const box=document.getElementById('mbox');
+  box.innerHTML = c.still ? `<img src="/file?id=${c.id}">`
+    : `<video src="${c.full || '/file?id='+c.id}" controls autoplay muted loop></video>`;
+  document.getElementById('minfo').textContent=`${c.name} · ${c.res} · ${c.source}`
+    + (c.full ? ' · 4K hâli internetten oynatılıyor' : '');
+  document.getElementById('modal').style.display='flex';
+}
+function closeBig(){document.getElementById('mbox').innerHTML='';document.getElementById('modal').style.display='none'}
+document.getElementById('mclose').onclick=closeBig;
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeBig()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});
+function addCard(sec,c,grid,first){
+  const k=document.createElement('div'); k.className='cardx'+(c.chosen?' on':'');
+  const media = c.still ? `<img src="/file?id=${c.preview}" loading="lazy">`
+    : `<video muted loop playsinline preload="none" src="/file?id=${c.preview}"></video>`;
+  k.innerHTML=`${media}<span class="badge">${c.chosen?'seçili':'yedek'}</span><button class="big" title="Büyük izle">⤢</button>
+    <div class="meta">${esc(c.source)} · ${c.res} · ${c.secs} sn · uyum ${c.score}${c.still?' · fotoğraf':''}
+    ${c.warn?`<br><span class="w">⚠ ${esc(c.warn)}</span>`:''}</div>`;
+  const v=k.querySelector('video');
+  if(v){k.onmouseenter=()=>v.play().catch(()=>{});k.onmouseleave=()=>v.pause();}
+  k.querySelector('.big').onclick=e=>{e.stopPropagation();openBig(c)};
+  k.onclick=()=>{c.chosen=!c.chosen;k.classList.toggle('on',c.chosen);
+    k.querySelector('.badge').textContent=c.chosen?'seçili':'yedek';count(sec);};
+  if(first) grid.prepend(k); else grid.appendChild(k);
+}
+S.forEach(sec=>{
+  const box=document.createElement('section');
+  box.innerHTML=`<h2>${sec.num}. ${esc(sec.title)}</h2><div class="text">${esc(sec.text)} …</div>
+   <div class="row"><audio controls preload="none" id="v${sec.i}" src="/file?id=${sec.voice}"></audio>
+   <button id="r${sec.i}">Bu bölümü yeniden seslendir</button>
+   <span class="count" id="c${sec.i}"></span></div>
+   <div class="row"><input type="text" id="t${sec.i}" placeholder="Başka arama (İngilizce) — boş bırak: aynı terimler">
+   <button id="mo${sec.i}">Daha fazla klip bul</button>
+   <button id="up${sec.i}">Kendi videomu / fotoğrafımı ekle</button>
+   <input type="file" id="f${sec.i}" accept="video/*,image/*" style="display:none">
+   <span class="hint" id="h${sec.i}">Arama terimleri: ${esc(sec.terms)}</span></div>
+   <div class="grid" id="g${sec.i}"></div>`;
+  m.appendChild(box);
+  const g=box.querySelector('.grid');
+  sec.cards.forEach(c=>addCard(sec,c,g,false));
+  count(sec);
+  document.getElementById('r'+sec.i).onclick=async e=>{
+    const b=e.target; b.disabled=true; b.textContent='Seslendiriliyor…';
+    const r=await fetch('/retake?i='+sec.i,{method:'POST'}); const j=await r.json();
+    sec.length=j.length; const a=document.getElementById('v'+sec.i); a.src='/file?id='+j.voice; a.play();
+    b.disabled=false; b.textContent='Bu bölümü yeniden seslendir'; count(sec);
+  };
+  document.getElementById('mo'+sec.i).onclick=async e=>{
+    const b=e.target, h=document.getElementById('h'+sec.i);
+    b.disabled=true; b.textContent='Aranıyor… (birkaç dakika sürebilir)';
+    const t=encodeURIComponent(document.getElementById('t'+sec.i).value);
+    const j=await (await fetch(`/more?i=${sec.i}&q=${t}`,{method:'POST'})).json();
+    j.cards.forEach(c=>{sec.cards.push(c);addCard(sec,c,g,true)});
+    h.textContent = j.cards.length ? `${j.cards.length} yeni klip eklendi (en başta).`
+                                   : 'Yeni uygun klip bulunamadı — başka bir arama terimi dene.';
+    b.disabled=false; b.textContent='Daha fazla klip bul';
+  };
+  const fi=document.getElementById('f'+sec.i);
+  document.getElementById('up'+sec.i).onclick=()=>fi.click();
+  fi.onchange=async()=>{
+    const file=fi.files[0]; if(!file) return;
+    const b=document.getElementById('up'+sec.i), h=document.getElementById('h'+sec.i);
+    b.disabled=true; b.textContent='Yükleniyor…';
+    const j=await (await fetch(`/upload?i=${sec.i}&name=${encodeURIComponent(file.name)}`,{method:'POST',body:file})).json();
+    if(j.error){ h.textContent='⚠ '+j.error; }
+    else { sec.cards.push(j.card); addCard(sec,j.card,g,true); count(sec);
+           h.textContent='Videon eklendi ve seçildi.' + (j.card.warn?' Uyarı: '+j.card.warn:''); }
+    b.disabled=false; b.textContent='Kendi videomu / fotoğrafımı ekle'; fi.value='';
+  };
+});
+document.getElementById('go').onclick=async()=>{
+  const empty=S.filter(s=>!s.cards.some(c=>c.chosen));
+  if(empty.length){alert('Her bölümde en az bir klip seçili olmalı: '+empty.map(s=>s.num).join(', '));return}
+  const short=S.filter(s=>{let t=0;s.cards.forEach(c=>{if(c.chosen)t+=c.secs});return t<s.length*0.6});
+  if(short.length && !confirm('Bazı bölümlerde görüntü az ('+short.map(s=>s.num).join(', ')+'), klipler tekrar edecek. Yine de devam?'))return;
+  const body={music:document.getElementById('music').checked,
+    sections:Object.fromEntries(S.map(s=>[s.i,s.cards.filter(c=>c.chosen).map(c=>c.id)]))};
+  await fetch('/done',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  m.style.display='none'; document.querySelector('header').style.display='none';
+  document.getElementById('done').style.display='block';
+};
+</script></body></html>"""
+
+CTYPES = {".mp4": "video/mp4", ".m4v": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm",
+          ".mkv": "video/x-matroska", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+          ".wav": "audio/wav", ".mp3": "audio/mpeg"}
+
+
+def make_handler(page, music_id):
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def send(self, code, body, ctype, extra=None):
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body)))
+            for k, v in (extra or {}).items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def send_json(self, obj):
+            self.send(200, json.dumps(obj, ensure_ascii=False).encode("utf-8"), "application/json")
+
+        def do_GET(self):
+            url = urlparse(self.path)
+            if url.path == "/":
+                body = PAGE.replace("__DATA__", json.dumps(page.data(), ensure_ascii=False)) \
+                           .replace("__MUSIC__", music_id)
+                return self.send(200, body.encode("utf-8"), "text/html; charset=utf-8")
+            if url.path == "/file":
+                f = page.files.get(parse_qs(url.query).get("id", [""])[0])
+                if not f or not f.exists():
+                    return self.send(404, b"not found", "text/plain")
+                ctype = CTYPES.get(f.suffix.lower(), "application/octet-stream")
+                size = f.stat().st_size
+                rng = re.match(r"bytes=(\d*)-(\d*)", self.headers.get("Range", ""))
+                try:
+                    if rng:                           # lets the big player jump around in large videos
+                        start = int(rng.group(1) or 0)
+                        end = min(int(rng.group(2) or size - 1), size - 1, start + (8 << 20) - 1)
+                        with open(f, "rb") as fh:
+                            fh.seek(start)
+                            body = fh.read(end - start + 1)
+                        return self.send(206, body, ctype, {"Accept-Ranges": "bytes",
+                                                            "Content-Range": f"bytes {start}-{end}/{size}"})
+                    return self.send(200, f.read_bytes(), ctype, {"Accept-Ranges": "bytes"})
+                except (ConnectionError, OSError):
+                    return                            # the browser stopped loading (e.g. player closed)
+            self.send(404, b"not found", "text/plain")
+
+        def do_POST(self):
+            url = urlparse(self.path)
+            args = parse_qs(url.query)
+            i = int(args.get("i", ["0"])[0])
+            n = int(self.headers.get("Content-Length", 0))
+            if url.path == "/retake":
+                return self.send_json(page.retake(i))
+            if url.path == "/more":
+                return self.send_json(page.more(i, unquote(args.get("q", [""])[0])))
+            if url.path == "/upload":
+                data = self.rfile.read(n)
+                return self.send_json(page.upload(i, unquote(args.get("name", ["video.mp4"])[0]), data))
+            if url.path == "/done":
+                page.choice = json.loads(self.rfile.read(n) or b"{}")
+                self.send(200, b"ok", "text/plain")
+                page.done.set()
+                return
+            self.send(404, b"not found", "text/plain")
+    return Handler
+
+
+def full_versions(picked, cards, ctx, num):
+    """Swap preview copies for the 4K files (downloaded now); a refused one is replaced by the best backup."""
+    final, tried = [], set(picked)
+    for c in picked:
+        full, why = mv.fetch_full(c, ctx["q"], ctx["durs"])
+        if full:
+            final.append(full)
+            continue
+        print(f"[{num}] {c.name}: {why} - replacing it with a backup")
+        for b in cards:
+            if b in tried:
+                continue
+            tried.add(b)
+            fb, why_b = mv.fetch_full(b, ctx["q"], ctx["durs"])
+            if fb and fb not in final:
+                final.append(fb)
+                print(f"[{num}]   -> {fb.name}")
+                break
+    return final
+
+
+def review(secs, ctx):
+    """The approval step: called by make_video.py after every section is prepared."""
+    a, work = ctx["a"], ctx["work"]
+    print("\nPreparing the approval page (previews of the clips) ...")
+    total = sum(d["length"] for d in secs)
+    seed = int(hashlib.md5("".join(s["text"] for s in ctx["sections"]).encode()).hexdigest()[:8], 16)
+    music, _, note = mv.build_music_bed(total, a, work, ctx["fs_key"], seed) if a.music != "none" else (None, [], "")
+    page = Page(secs, ctx)
+    music_id = page.file_id(music) if music else ""
+    page.data()                                       # makes all previews before the page opens
+    server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(page, music_id))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    url = f"http://127.0.0.1:{server.server_address[1]}/"
+    print(f"Approval page: {url}\n(opening it in your browser; the program waits until you press the button)")
+    if not os.environ.get("ONAY_NO_BROWSER"):          # (set only by automatic tests)
+        webbrowser.open(url)
+    page.done.wait()
+    server.shutdown()
+    choice = page.choice or {}
+    if not choice.get("music", True):
+        a.music = "none"
+    for i, d in enumerate(secs):
+        ids = choice.get("sections", {}).get(str(i)) or []
+        picked = [page.files[x] for x in ids if x in page.files]
+        removed = [c for c in d["clips"] if c not in picked]       # compared before the 4K swap
+        picked = full_versions(picked, page.cards[i], ctx, d["s"]["num"])
+        if picked:
+            for c in removed:                         # you did not want it: not offered again in this run
+                mv.BLOCKED.append(c.stem.lower())
+            d["clips"] = picked
+            print(f"[{d['s']['num']}] your choice: {len(picked)} clip(s)"
+                  + (f", {len(removed)} taken out" if removed else ""))
+    print("Thanks - building the video from your choice ...\n")
+
+
+def main():
+    if "--library" not in sys.argv:
+        sys.argv.append("--library")               # clips you approved go to the library
+    if "--preview-first" not in sys.argv:
+        sys.argv.append("--preview-first")         # small copies first, 4K only for your choice
+    mv.REVIEW = review
+    mv.main()
+
+
+if __name__ == "__main__":
+    main()
