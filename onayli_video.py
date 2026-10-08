@@ -104,7 +104,7 @@ class Page:
                 "source": "senin videon" if c in self.mine else m.get("source", "").split(" (")[0],
                 "score": round(d["scores"].get(c, 0), 2), "chosen": chosen, "warn": warn,
                 "full": m.get("full_url", ""), "used": ", ".join(mv.used_in(c)),
-                "secs": round(min(8.0, max_clip) if dur == math.inf
+                "secs": round(min(mv.STILL_SECS[0], max_clip) if dur == math.inf
                               else self.lens.get(mv.clip_id(c), min(dur, max_clip)), 1),   # photos: 8 s
                 "max": 0 if dur == math.inf else int(dur)}                               # usable seconds
 

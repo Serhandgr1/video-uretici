@@ -2222,6 +2222,7 @@ def render_still_seg(src, dst, length, dim, variant, work):
     return dst
 
 
+STILL_SECS = [8.0]      # longest time a photo is on screen (12 s in long videos)
 PER_CLIP = {}           # clip id -> seconds you want it on screen (approval page), instead of max_clip
 
 
@@ -2259,7 +2260,7 @@ def plan_section(length, clips, durs, max_clip, xfade, firsts=None, lens=None):
             ss = 0.0
         avail = durs[c] - ss
         if c.suffix.lower() in IMG_EXT:
-            avail = min(avail, 8.0)                 # a still picture is never on screen longer than 8 s
+            avail = min(avail, STILL_SECS[0])       # a photo is on screen 8 s at most (12 s in long videos)
         rem = length - t
         d = min(lens.get(c, max_clip), avail, rem)
         if 0 < rem - d < min_seg:               # do not leave a tiny piece at the end
@@ -2967,9 +2968,10 @@ def main():
         sys.exit("No text found in the script.")
     apply_settings(a, all_sections)
     GPU[0] = a.gpu
+    long_video = sum(estimate_minutes(x, a) for x in all_sections) > 15
     if not a.max_clip:                              # long sleep videos: longer shots, half as many clips
-        long_video = sum(estimate_minutes(x, a) for x in all_sections) > 15
         a.max_clip = 25.0 if long_video else 15.0
+    STILL_SECS[0] = 12.0 if long_video else 8.0     # and photos stay longer
     self_test()
     if not a.plan_only:
         memory_check()
