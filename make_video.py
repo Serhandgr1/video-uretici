@@ -56,7 +56,7 @@ from uretici.kaynaklar import *  # noqa: F401,F403  (make_video.X keeps working)
 from uretici.toplama import *  # noqa: F401,F403  (make_video.X keeps working)
 from uretici.muzik import *  # noqa: F401,F403  (make_video.X keeps working)
 from uretici.montaj import *  # noqa: F401,F403  (make_video.X keeps working)
-from uretici.ortak import (ARCHIVE, FALLBACK_QUERIES, GPU, HERE, IMG_EXT, LIBRARY, META, POOL_LOG, PRE_LEN, PROBES, PROBE_FILE, REJECTED, TIMES, USED_BEFORE, VIDEOS, VIDEO_EXT, blocked, clip_id, duration, load_blocklist, memory_check, run, save_json, save_probes, short_hash, tick, time_report, write_list)
+from uretici.ortak import (APPROVED, ARCHIVE, FALLBACK_QUERIES, GPU, HERE, IMG_EXT, LIBRARY, META, POOL_LOG, PRE_LEN, PROBES, PROBE_FILE, REJECTED, TIMES, USED_BEFORE, VIDEOS, VIDEO_EXT, blocked, clip_id, duration, load_blocklist, memory_check, run, save_json, save_probes, short_hash, tick, time_report, write_list)
 from uretici.metin import (AVOID, AVOID_ALWAYS, BLOCK, COLLAGE, LOOK, PROFILES, RULES, SETTINGS, SOUND_BLOCK, auto_ambient, compile_block, detect_category, parse_script, section_style)
 from uretici.ses import (LEXICON_HEADER, _WHISPER, check_voice, estimate_minutes, load_lexicon, synth_section, voice_chain)
 from uretici.analiz import (MODERN_OBJECTS, OBJECTS, Objects, Quality, STYLE, Style, VEHICLES, clip_length, object_names)
@@ -422,6 +422,7 @@ def main():
             files = [c for c in (find_clip(x) for x in ids) if c]
             if files:
                 d["clips"] = files
+                APPROVED.update(files)                  # you chose them: a look guess does not replace them
             if len(files) < len(ids):
                 print(f"[{d['s']['num']}] note: {len(ids) - len(files)} chosen clip(s) not found any more")
 
