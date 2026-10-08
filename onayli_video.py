@@ -486,8 +486,10 @@ def review(secs, ctx):
             print(f"[{d['s']['num']}] your choice: {len(picked)} clip(s)"
                   + (f", {len(removed)} taken out" if removed else ""))
     if page.choice_file:                              # remembered: a restart opens the page with this choice
-        saved = {str(d["s"]["num"]): [mv.clip_id(c) for c in d["clips"]] for d in secs}
-        saved["_lens"] = dict(mv.PER_CLIP)
+        f = page.choice_file                          # keep the choice of sections not on this page
+        saved = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        saved.update({str(d["s"]["num"]): [mv.clip_id(c) for c in d["clips"]] for d in secs})
+        saved["_lens"] = {**saved.get("_lens", {}), **mv.PER_CLIP}
         page.choice_file.write_text(json.dumps(saved), encoding="utf-8")
     print("Thanks - building the video from your choice ...\n")
 
