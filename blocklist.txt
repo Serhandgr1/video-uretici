@@ -35,3 +35,5 @@ pixabay_134511_3840    # auto: does not match the wanted look (looks like 'a blu
 pixabay_188108_3840    # auto: not allowed in this video: person
 pixabay_16134_3840    # auto: does not match the wanted look (looks like 'a blurry, low qu
 commonsimg_567179950b    # auto: does not match the wanted look (looks like 'a noisy low reso
+
+commonsimg_96599799b0    # auto: does not match the wanted look (looks like 'a blurry, low qu

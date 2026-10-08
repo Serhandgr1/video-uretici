@@ -14,7 +14,7 @@ import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
-from .ortak import (BLOCKED, CLIP_START, FPS, IMG_EXT, LOCKS, PROBES, SHARED_N, TRUSTED, WORKERS, frames, run, short_hash, venc, write_list)
+from .ortak import (APPROVED, BLOCKED, CLIP_START, FPS, IMG_EXT, LOCKS, PROBES, SHARED_N, TRUSTED, WORKERS, frames, run, short_hash, venc, write_list)
 from .analiz import (STYLE, clip_frames, forbidden_objects, ocr_engine)
 from .muzik import (measure_lufs)
 
@@ -263,6 +263,9 @@ def final_check(out, res, a, work):
         mm = f"{int(t // 60)}:{int(t % 60):02d}"
         if c in TRUSTED:
             notes.append(f"{mm}  {reason}  ({c.name}, your own clip - kept)")
+            return
+        if c in APPROVED and "wanted look" in reason:   # you saw it and chose it: CLIP's guess does not overrule you
+            notes.append(f"{mm}  {reason}  ({c.name}, you chose it - kept)")
             return
         notes.append(f"{mm}  {reason}  ({c.name if c else '?'})")
         if c and c not in problems:
