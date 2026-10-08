@@ -70,8 +70,8 @@ class Page:
         saved = json.loads(self.choice_file.read_text(encoding="utf-8")) \
             if self.choice_file and self.choice_file.exists() else {}
         for d, cards, old in zip(secs, self.cards, self.old):      # your choice of an earlier run comes back
-            ids = set(saved.get(str(d["s"]["num"]), []))
-            again = [c for c in cards + old if mv.clip_id(c) in ids]
+            ids = saved.get(str(d["s"]["num"]), [])
+            again = sorted((c for c in cards + old if mv.clip_id(c) in ids), key=lambda c: ids.index(mv.clip_id(c)))
             if again:
                 d["clips"] = again
         self.lens = saved.get("_lens", {})            # seconds you chose per clip last time
@@ -115,7 +115,8 @@ class Page:
                         "text": " ".join(d["s"]["text"].split()[:40]), "voice": self.file_id(d["wav"]),
                         "terms": ", ".join(d["queries"]),
                         "cards": [self.card(c, d, c in d["clips"]) for c in self.cards[i]],
-                        "old": [self.card(c, d, c in d["clips"]) for c in self.old[i]]})
+                        "old": [self.card(c, d, c in d["clips"]) for c in self.old[i]],
+                        "order": [self.file_id(c) for c in d["clips"]]})
         return out
 
     def retake(self, i):
@@ -229,7 +230,7 @@ flex-direction:column;gap:10px}
 #modal .bar{display:flex;gap:12px;align-items:center;color:var(--muted);font-size:14px}
 </style></head><body>
 <header><h1>Video onayı</h1>
-<span class="hint">Yeşil = videoda kullanılacak. Karta tıkla: çıkar / ekle. Üzerine gel: önizleme. ⤢ = büyük izle.</span>
+<span class="hint">Yeşil = videoda kullanılacak, numara = videodaki sırası (tıklama sıran). Karta tıkla: çıkar / ekle. Üzerine gel: önizleme. ⤢ = büyük izle.</span>
 <span style="flex:1"></span>
 <label>Fon müziği <audio controls preload="none" src="/file?id=__MUSIC__"></audio></label>
 <label><input type="checkbox" id="music" checked> müzik olsun</label>
@@ -260,11 +261,16 @@ function closeBig(){document.getElementById('mbox').innerHTML='';document.getEle
 document.getElementById('mclose').onclick=closeBig;
 document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeBig()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});
+function renumber(sec){        // the video uses the clips in this order (the order you clicked them)
+  sec.cards.forEach(c=>{ if(!c.el) return; const n=sec.order.indexOf(c.id);
+    c.el.querySelector('.badge').textContent = c.chosen && n>=0 ? `${n+1}. sıra` : 'yedek'; });
+}
 function addCard(sec,c,grid,first){
   const k=document.createElement('div'); k.className='cardx'+(c.chosen?' on':'');
   const media = c.still ? `<img src="/file?id=${c.preview}" loading="lazy">`
     : `<video muted loop playsinline preload="none" src="/file?id=${c.preview}"></video>`;
-  k.innerHTML=`${media}<span class="badge">${c.chosen?'seçili':'yedek'}</span><button class="big" title="Büyük izle">⤢</button>
+  c.el=k; if(c.chosen && !sec.order.includes(c.id)) sec.order.push(c.id);
+  k.innerHTML=`${media}<span class="badge">yedek</span><button class="big" title="Büyük izle">⤢</button>
     <div class="meta">${esc(c.source)} · ${c.res} · <span class="sx">${c.secs}</span> sn · uyum ${c.score}${c.still?' · fotoğraf':''}
     ${c.warn?`<br><span class="w">⚠ ${esc(c.warn)}</span>`:''}</div>`;
   const v=k.querySelector('video');
@@ -280,10 +286,13 @@ function addCard(sec,c,grid,first){
     const m=k.querySelector('.meta'); m.append(' · göster: '); m.appendChild(sel);
   }
   k.onclick=()=>{c.chosen=!c.chosen;k.classList.toggle('on',c.chosen);
-    k.querySelector('.badge').textContent=c.chosen?'seçili':'yedek';count(sec);};
+    sec.order=sec.order.filter(x=>x!==c.id); if(c.chosen) sec.order.push(c.id);
+    renumber(sec);count(sec);};
   if(first) grid.prepend(k); else grid.appendChild(k);
+  renumber(sec);
 }
 S.forEach(sec=>{
+  sec.order=(sec.order||[]).slice();     // chosen clips in video order (saved order comes back)
   const box=document.createElement('section');
   box.innerHTML=`<h2>${sec.num}. ${esc(sec.title)}</h2><div class="text">${esc(sec.text)} …</div>
    <div class="row"><audio controls preload="none" id="v${sec.i}" src="/file?id=${sec.voice}"></audio>
@@ -341,7 +350,7 @@ document.getElementById('go').onclick=async()=>{
   const short=S.filter(s=>{let t=0;s.cards.forEach(c=>{if(c.chosen)t+=c.secs});return t<s.length*0.6});
   if(short.length && !confirm('Bazı bölümlerde görüntü az ('+short.map(s=>s.num).join(', ')+'), klipler tekrar edecek. Yine de devam?'))return;
   const body={music:document.getElementById('music').checked,
-    sections:Object.fromEntries(S.map(s=>[s.i,s.cards.filter(c=>c.chosen).map(c=>c.id)])),
+    sections:Object.fromEntries(S.map(s=>[s.i,s.order.filter(id=>s.cards.some(c=>c.id===id&&c.chosen))])),
     lens:Object.fromEntries(S.flatMap(s=>s.cards.filter(c=>c.chosen&&!c.still).map(c=>[c.id,c.secs])))};
   await fetch('/done',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   m.style.display='none'; document.querySelector('header').style.display='none';
