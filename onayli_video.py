@@ -103,7 +103,7 @@ class Page:
                 "source": "senin videon" if c in self.mine else m.get("source", "").split(" (")[0],
                 "score": round(d["scores"].get(c, 0), 2), "chosen": chosen, "warn": warn,
                 "full": m.get("full_url", ""), "used": ", ".join(mv.used_in(c)),
-                "secs": round(max_clip if dur == math.inf else min(dur, max_clip), 1)}
+                "secs": round(min(8.0, max_clip) if dur == math.inf else min(dur, max_clip), 1)}   # photos: 8 s
 
     def data(self):
         out = []
