@@ -1,0 +1,480 @@
+"""Voice-over: text to speech, pauses, pronunciation dictionary and check (Whisper)."""
+import argparse
+import asyncio
+import hashlib
+import html
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from pathlib import Path
+from .ortak import (ELLIPSIS, PROBES, UA, duration, norm, run, save_probes, short_hash, snap_up, write_list)
+
+
+def load_lexicon(path):
+    """telaffuz.txt: 'word = how to write it for the voice' per line, # starts a comment."""
+    lex, p = [], Path(path)
+    if p.exists():
+        for line in p.read_text(encoding="utf-8-sig").splitlines():
+            line = line.split("#")[0]
+            if "=" in line:
+                word, say = (x.strip() for x in line.split("=", 1))
+                if word and say:
+                    lex.append((word, say))
+    return lex
+
+
+def apply_lexicon(text, lex):
+    for word, say in lex:
+        text = re.sub(rf"(?<!\w){re.escape(word)}(?!\w)", say, text, flags=re.I)
+    return text
+
+
+def letters(s):
+    return len(re.sub(r"\W", "", norm(s)))
+
+
+def speech_paragraphs(text, a, lex):
+    """Each paragraph is spoken in one go. '...' before a capital letter ends a sentence: it is spoken as '.'
+    and a real pause is put there afterwards; '...' inside a sentence becomes a comma (no cut - cutting there
+    left the sentence hanging and sounded robotic). The voice then has the whole
+    sentence as context (short pieces like 'Hos geldiniz.' alone were read as English) and '...' itself
+    made it swallow or add sounds. The pauses are put back afterwards at the cut points.
+    A multilingual voice guesses the language from the start of the text, so a short, clearly Turkish
+    lead-in (a.lead_in, e.g. 'Ve şimdi,') is spoken first and cut away afterwards.
+    -> [(original text, text for the voice, cut points as letter counts, pause after the paragraph, lead-in letters)]"""
+    paras = [" ".join(p.split()) for p in text.split("\n\n") if p.strip()]
+    lead = (getattr(a, "lead_in", "") or "").strip()
+    out = []
+    for i, para in enumerate(paras):
+        parts = [x.strip(" ,;") for x in (ELLIPSIS.split(apply_lexicon(para, lex)) if a.ellipsis_pause > 0
+                                           else [apply_lexicon(para, lex)])]
+        trailing = not parts[-1]
+        parts = [x for x in parts if x]
+        spoken, cuts, n = lead, [], letters(lead)
+        for j, part in enumerate(parts):
+            spoken += (" " if spoken else "") + part
+            n += letters(part)
+            if j < len(parts) - 1:
+                if parts[j + 1][:1].isupper():     # '...' ends a sentence: falling tone, then a real pause
+                    cuts.append(n)
+                    if part[-1] not in ".!?":
+                        spoken += "."
+                elif part[-1] not in ".!?,;:":     # '...' inside a sentence: the voice's own short pause
+                    spoken += ","
+        if spoken and spoken[-1] not in ".!?":
+            spoken += "."
+        pause = max(a.ellipsis_pause, a.para_pause) if trailing else a.para_pause
+        if i == len(paras) - 1:
+            pause = max(pause, a.pause)
+        out.append((ELLIPSIS.sub(",", para), spoken, cuts, pause, letters(lead)))
+    return out
+
+
+def estimate_minutes(s, a):
+    try:
+        speed = 1 + float(a.rate.strip("%")) / 100
+    except ValueError:
+        speed = 1.0
+    paras = speech_paragraphs(s["text"], a, [])
+    pauses = sum(len(c) * a.ellipsis_pause + p for _, _, c, p, _ in paras)
+    return len(s["text"].split()) / (145 * speed) + pauses / 60
+
+
+# ---------- 2. voice ----------
+async def _tts_many(jobs, voice, rate, pitch):
+    """Speak each text to an mp3 and keep the word timings (.json) next to it."""
+    import edge_tts
+    sem = asyncio.Semaphore(4)
+
+    async def one(text, out):
+        err = "empty audio"
+        async with sem:
+            for attempt in range(4):
+                try:
+                    bounds, tmp = [], out.with_name(out.name + ".part")
+                    c = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, boundary="WordBoundary")
+                    with open(tmp, "wb") as fh:
+                        async for ch in c.stream():
+                            if ch["type"] == "audio":
+                                fh.write(ch["data"])
+                            elif ch["type"] == "WordBoundary":
+                                bounds.append([ch["offset"] / 1e7, ch["duration"] / 1e7, ch["text"]])
+                    if tmp.stat().st_size > 0:
+                        out.with_suffix(".json").write_text(json.dumps(bounds, ensure_ascii=False), encoding="utf-8")
+                        tmp.replace(out)
+                        return
+                except Exception as e:
+                    err = e
+                await asyncio.sleep(3 * (attempt + 1))
+        raise RuntimeError(f"voice generation failed ({voice}) for '{text[:40]}': {err}")
+
+    await asyncio.gather(*(one(t, o) for t, o in jobs))
+
+
+def tts_files(texts, vdir, a):
+    """mp3 (+ word timings) for every text, cached by voice settings and text."""
+    files = [vdir / f"t_{short_hash(a.voice, a.rate, a.pitch, t)}.mp3" for t in texts]
+    todo = [(t, f) for t, f in zip(texts, files) if not f.exists() or not f.with_suffix(".json").exists()]
+    if todo:
+        try:
+            asyncio.run(_tts_many(todo, a.voice, a.rate, a.pitch))
+        except Exception as e:
+            sys.exit(str(e))
+    return files
+
+
+def azure_body(para, a, lex):
+    """SSML for one paragraph: '...' becomes a real pause (<break>), the text is XML-escaped."""
+    from xml.sax.saxutils import escape
+    parts = [x.strip(" ,;") for x in ELLIPSIS.split(apply_lexicon(" ".join(para.split()), lex))]
+    parts = [x for x in parts if x]
+    gap = f'<break time="{int(a.ellipsis_pause * 1000)}ms"/>' if a.ellipsis_pause > 0 else " "
+    out = ""
+    for j, x in enumerate(parts):                   # same rule as speech_paragraphs
+        out += escape(x)
+        if j < len(parts) - 1:
+            if parts[j + 1][:1].isupper():
+                out += ("." if x[-1] not in ".!?" else "") + gap
+            else:
+                out += ("," if x[-1] not in ".!?,;:" else "") + " "
+    return out
+
+
+def azure_tts(body, out, a):
+    import requests
+    key = os.environ.get("AZURE_SPEECH_KEY", "").strip()
+    region = os.environ.get("AZURE_SPEECH_REGION", "").strip()
+    ssml = (f'<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="{a.voice_lang}">'
+            f'<voice name="{a.voice}"><lang xml:lang="{a.voice_lang}"><prosody rate="{a.rate}" pitch="{a.pitch}">'
+            f'{body}</prosody></lang></voice></speak>')
+    err = ""
+    for attempt in range(6):
+        try:
+            r = requests.post(f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1",
+                              data=ssml.encode("utf-8"), timeout=120,
+                              headers={"Ocp-Apim-Subscription-Key": key, "Content-Type": "application/ssml+xml",
+                                       "X-Microsoft-OutputFormat": "riff-48khz-16bit-mono-pcm", **UA})
+            if r.status_code == 429:                # free tier: 20 requests per minute
+                err = "429 rate limit"
+                time.sleep(15)
+                continue
+            if r.status_code in (400, 401, 403):
+                sys.exit(f"Azure Speech refused the request ({r.status_code}): {r.text[:300]}\n"
+                         "Check AZURE_SPEECH_KEY / AZURE_SPEECH_REGION and the voice name.")
+            r.raise_for_status()
+            out.write_bytes(r.content)
+            return
+        except requests.RequestException as e:
+            err = e
+            time.sleep(5 * (attempt + 1))
+    sys.exit(f"Azure Speech failed: {err}")
+
+
+def speak_once(text, vdir, a):
+    """Audio file for a short text with the current voice settings (used by the pronunciation check)."""
+    if a.tts == "azure":
+        f = vdir / f"az_{short_hash(a.voice, a.voice_lang, a.rate, a.pitch, a.ellipsis_pause, text)}.wav"
+        if not f.exists():
+            azure_tts(azure_body(text, a, []), f, a)
+        return f
+    lead = (a.lead_in or "").strip()
+    return tts_files([f"{lead} {text}".strip()], vdir, a)[0]
+
+
+def silence(sec, vdir):
+    p = vdir / f"silence_{int(round(sec * 1000))}.wav"
+    if not p.exists():
+        run(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", f"{sec:.3f}",
+             "-c:a", "pcm_s16le", str(p)])
+    return p
+
+
+def pcm(path, sr=44100):
+    """Decode any audio file to raw 16-bit mono samples."""
+    return subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "s16le", "-ac", "1", "-ar", str(sr), "-"],
+                          capture_output=True, check=True).stdout
+
+
+def render_paragraph(mp3, cuts, ell_pause, dst, lead_letters=0):
+    """Cut away the lead-in, insert silence at the '...' points (found through the word timings), trim the edges."""
+    import wave
+    bounds = json.loads(mp3.with_suffix(".json").read_text(encoding="utf-8"))
+    sr, raw = 44100, pcm(mp3)
+    cum, acc = [], 0
+    for b in bounds:
+        acc += letters(b[2])
+        cum.append(acc)
+    out, prev = bytearray(), 0
+    if lead_letters:
+        j = next((k for k, v in enumerate(cum) if v >= lead_letters), None)
+        if j is not None and j < len(bounds) - 1:
+            end, nxt = bounds[j][0] + bounds[j][1], bounds[j + 1][0]
+            prev = int((end + nxt) / 2 * sr) * 2
+    for c in cuts:
+        j = next((k for k, v in enumerate(cum) if v >= c), None)
+        if j is None or j >= len(bounds) - 1:
+            continue
+        end, nxt = bounds[j][0] + bounds[j][1], bounds[j + 1][0]
+        k = int((end + nxt) / 2 * sr) * 2              # middle of the gap between the two words
+        out += raw[prev:k] + b"\0\0" * int(max(0.0, ell_pause - max(0.0, nxt - end)) * sr)
+        prev = k
+    out += raw[prev:]
+    tmp = dst.with_name(dst.stem + "_untrimmed.wav")
+    with wave.open(str(tmp), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(bytes(out))
+    trim = "silenceremove=start_periods=1:start_threshold=-50dB"
+    run(["ffmpeg", "-y", "-i", str(tmp), "-af", f"{trim},areverse,{trim},areverse", "-c:a", "pcm_s16le", str(dst)])
+
+
+def synth_section(num, text, work, a, lex):
+    """Voice for one section with real pauses -> (wav whose length is a whole number of video frames,
+    length, [(original paragraph, paragraph wav)])."""
+    vdir = work / "voice"
+    vdir.mkdir(exist_ok=True)
+    paras = speech_paragraphs(text, a, lex)
+    seq, checks = [], []
+    if a.tts == "azure":
+        raw_paras = [p for p in text.split("\n\n") if p.strip()]
+        for (orig, _, _, pause, _), para in zip(paras, raw_paras):
+            body = azure_body(para, a, lex)
+            f = vdir / f"az_{short_hash(a.voice, a.voice_lang, a.rate, a.pitch, body)}.wav"
+            if not f.exists():
+                azure_tts(body, f, a)
+            w = f.with_name(f.stem + "_trim.wav")
+            if not w.exists():
+                trim = "silenceremove=start_periods=1:start_threshold=-50dB"
+                run(["ffmpeg", "-y", "-i", str(f), "-af", f"{trim},areverse,{trim},areverse",
+                     "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", str(w)])
+            seq += [w, silence(pause, vdir)]
+            checks.append((orig, w))
+    else:
+        files = tts_files([sp for _, sp, _, _, _ in paras], vdir, a)
+        for (orig, _, cuts, pause, lead_n), f in zip(paras, files):
+            w = vdir / f"{f.stem}_{short_hash(cuts, a.ellipsis_pause, lead_n)}.wav"
+            if not w.exists():
+                render_paragraph(f, cuts, a.ellipsis_pause, w, lead_n)
+            seq += [w, silence(pause, vdir)]
+            checks.append((orig, w))
+    lst = vdir / f"s{num:02d}.txt"
+    write_list(seq, lst)
+    raw = vdir / f"s{num:02d}_raw.wav"
+    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c:a", "pcm_s16le", str(raw)])
+    length = snap_up(duration(raw))
+    out = vdir / f"s{num:02d}.wav"
+    run(["ffmpeg", "-y", "-i", str(raw), "-af", "apad", "-t", f"{length:.4f}",
+         "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", str(out)])
+    return out, length, checks
+
+
+# ---------- 2b. pronunciation check (Whisper listens to the voice and compares with the text) ----------
+_WHISPER = []
+
+
+def whisper(model_name):
+    if not _WHISPER:
+        from faster_whisper import WhisperModel
+        print(f"loading Whisper ({model_name}) ...")
+        # leave two processor cores free so the computer stays usable while the voice is checked
+        _WHISPER.append(WhisperModel(model_name, device="cpu", compute_type="int8",
+                                     cpu_threads=max(2, (os.cpu_count() or 4) - 2)))
+    return _WHISPER[0]
+
+
+def listen(path, model_name):
+    """-> (detected language, its probability, Turkish transcript)   (remembered in the probe cache)"""
+    key = f"W|{model_name}|{Path(path).name}|{Path(path).stat().st_size}"
+    if key in PROBES:
+        return tuple(PROBES[key])
+    r = _listen(path, model_name)
+    PROBES[key] = list(r)
+    save_probes()
+    return r
+
+
+def _listen(path, model_name):
+    import numpy as np
+    audio = np.frombuffer(pcm(path, 16000), np.int16).astype(np.float32) / 32768
+    m = whisper(model_name)
+    lang, prob, _ = m.detect_language(audio)
+    segs, _ = m.transcribe(audio, language="tr", beam_size=5, condition_on_previous_text=False)
+    return lang, prob, " ".join(s.text.strip() for s in segs)
+
+
+def words_of(s):
+    """Words for comparing text with what Whisper heard: no punctuation, apostrophes or circumflexes
+    (Whisper writes 'rüzgar' for 'rüzgâr'; that is not a pronunciation error)."""
+    s = norm(s).translate(str.maketrans("âîû", "aiu"))
+    return [w for w in re.sub(r"[^\w\s']", " ", s).replace("'", "").split() if w]
+
+
+def compare(expected, heard):
+    """Words of the text that the listener did not hear as written -> [(text words, heard words)]."""
+    import difflib
+    exp, got = words_of(expected), words_of(heard)
+    bad = []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, exp, got, autojunk=False).get_opcodes():
+        if op == "equal" or i1 == i2:
+            continue                                # inserted words are usually listener noise
+        e, g = " ".join(exp[i1:i2]), " ".join(got[j1:j2])
+        if g.isdigit() or re.fullmatch(r"[\d\s.,]+", g):
+            continue                                # the listener wrote a number word as digits
+        if g and difflib.SequenceMatcher(None, e, g).ratio() >= 0.85:
+            continue                                # same word, small spelling difference
+        bad.append((e, g))
+    return bad
+
+
+def syllables(word):
+    """Turkish syllables: a consonant before a vowel starts a new syllable."""
+    v = set("aeıioöuüâîû")
+    idx = [i for i, ch in enumerate(word.lower()) if ch in v]
+    cuts = []
+    for a_, b_ in zip(idx, idx[1:]):
+        cuts.append(a_ + 1 if b_ - a_ == 1 else b_ - 1)
+    parts, prev = [], 0
+    for c in cuts:
+        parts.append(word[prev:c])
+        prev = c
+    return parts + [word[prev:]]
+
+
+def para_files(wav):
+    """All cached files behind one paragraph's audio (so it can be recorded again)."""
+    if wav.stem.endswith("_trim"):                           # Azure
+        return [f for f in (wav, wav.with_name(wav.stem[:-5] + ".wav")) if f.exists()]
+    base = wav.stem.rsplit("_", 1)[0]                          # edge-tts: t_<hash>_<cuts>.wav
+    return [f for f in (wav, wav.with_name(base + ".mp3"), wav.with_name(base + ".json")) if f.exists()]
+
+
+def check_voice(sections, work, a, lex, fix):
+    """Report words the voice says badly. With fix=True: record bad paragraphs again (keeping the best take),
+    then try other spellings for words that are still wrong and save the ones that work."""
+    report, problems, retakes_log = [], {}, []
+    for s in sections:
+        _, _, checks = synth_section(s["num"], s["text"], work, a, lex)
+        for i, (orig, wav) in enumerate(checks):
+            lang, prob, heard = listen(wav, a.whisper_model)
+            bad = compare(orig, heard)
+            takes = 1
+            if bad and fix:
+                # The voice does not read a text the same way every time: record the paragraph again
+                # (up to a.voice_retakes times) and keep the take with the fewest wrong words.
+                files = para_files(wav)
+                best = (len(bad), lang, prob, heard, bad)
+                for f in files:
+                    shutil.copy(f, f.with_name(f.name + ".best"))
+                for _ in range(a.voice_retakes):
+                    takes += 1
+                    for f in files:
+                        f.unlink(missing_ok=True)
+                    _, _, new_checks = synth_section(s["num"], s["text"], work, a, lex)
+                    l2, p2, h2 = listen(new_checks[i][1], a.whisper_model)
+                    b2 = compare(orig, h2)
+                    if len(b2) < best[0]:
+                        best = (len(b2), l2, p2, h2, b2)
+                        for f in files:
+                            shutil.copy(f, f.with_name(f.name + ".best"))
+                    if not b2:
+                        break
+                for f in files:                     # put the best take in place
+                    b = f.with_name(f.name + ".best")
+                    if b.exists():
+                        b.replace(f)
+                _, lang, prob, heard, bad = best
+                synth_section(s["num"], s["text"], work, a, lex)     # section audio with the best takes
+            flag = f"   language heard: {lang} ({prob:.0%})" if lang != "tr" or prob < 0.8 else ""
+            if takes > 1:
+                retakes_log.append(f"[{s['num']}] {orig[:60]}...  {takes} takes -> "
+                                   + ("fixed" if not bad else f"{len(bad)} word(s) still differ"))
+            if bad or flag:
+                report.append(f"[{s['num']}] {orig[:90]}{'...' if len(orig) > 90 else ''}\n   heard: {heard}{flag}")
+                for e, g in bad:
+                    report.append(f"     '{e}'  ->  heard as '{g or '(nothing)'}'")
+                    for w in e.split():
+                        problems.setdefault(w, (orig, g))
+    path = work.parent / "telaffuz_raporu.txt"
+    head = [f"Voice: {a.voice}  rate {a.rate}  pitch {a.pitch}"] + retakes_log + [
+            f"{len(problems)} word(s) still heard differently from the text.", ""]
+    if fix and problems:
+        head.append("Trying other spellings (a spelling is kept only if the original fails again and the new one works twice):")
+        vdir = work / "voice"
+
+        def heard_ok(word, text):
+            f = speak_once(text, vdir, a)
+            heard = listen(f, a.whisper_model)[2]
+            return any(difflib_ratio(word, h) >= 0.85 for h in words_of(heard)), heard
+
+        found = []
+        for w, (orig, _) in problems.items():
+            if len(w) < 4:
+                continue
+            original = next((x for x in re.findall(r"[\w']+", orig) if words_of(x) == [w]), None)
+            if not original or heard_ok(w, orig + " ")[0]:
+                head.append(f"   {w}: fine on a second try, left as it is")
+                continue
+            syl = syllables(original)
+            if len(syl) < 2:
+                continue
+            cands = ["-".join(syl), " ".join(syl)]
+            if "italian" in a.voice.lower() or a.voice.lower().startswith("it-"):
+                hard = re.sub(r"g(?=[eiı])", "gh", original)          # Italian reads 'ge' as 'je'
+                if hard != original:
+                    cands.insert(0, hard)
+            for cand in cands:
+                trial = re.sub(rf"(?<!\w){re.escape(original)}(?!\w)", cand, orig, count=1)
+                ok1, heard = heard_ok(w, trial)
+                ok2 = ok1 and heard_ok(w, trial + " ")[0]
+                head.append(f"   {original}: '{cand}' -> {'OK' if ok2 else 'no'}   (heard: {heard[:60]})")
+                if ok2:
+                    found.append((original, cand))
+                    break
+            else:
+                head.append(f"   {original}: no spelling helped - write another word for it in {a.lexicon}")
+        if found:
+            lex_path = Path(a.lexicon)
+            old = lex_path.read_text(encoding="utf-8-sig") if lex_path.exists() else LEXICON_HEADER
+            lex_path.write_text(old.rstrip("\n") + "\n" + "".join(f"{w} = {c}    # found by --fix-voice\n"
+                                                                     for w, c in found), encoding="utf-8")
+            head.append(f"Saved {len(found)} spelling(s) to {lex_path}. Build the video again to use them.")
+        head.append("")
+    path.write_text("\n".join(head + report), encoding="utf-8")
+    print("\n".join(head + report[:60]))
+    print(f"\nFull report: {path}")
+
+
+def difflib_ratio(x, y):
+    import difflib
+    return difflib.SequenceMatcher(None, x, y).ratio()
+
+
+LEXICON_HEADER = """# Telaffuz sozlugu: sese gonderilmeden once metindeki kelimeler buradaki yazimla degistirilir.
+# Metin dosyan degismez, sadece seslendirme etkilenir. Ornek:
+#   Pangea = Pancea
+#   biyolüminesans = biyo lüminesans
+"""
+
+
+def voice_chain(a):
+    chain = ["aresample=44100"]
+    if a.raw_voice:
+        return chain
+    if a.deeper > 0:
+        f = 1 - a.deeper / 100
+        chain += [f"asetrate={int(44100 * f)}", "aresample=44100", f"atempo={1 / f:.5f}"]
+    return chain + ["highpass=f=70",
+                    "equalizer=f=130:t=q:w=1:g=4",          # warmth
+                    "equalizer=f=3000:t=q:w=1.5:g=-3",      # less harsh
+                    "equalizer=f=6500:t=q:w=2:g=-6",
+                    "deesser",                               # soft "s" sounds
+                    "lowpass=f=7000",
+                    "acompressor=threshold=-26dB:ratio=3:attack=15:release=300"]

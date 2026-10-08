@@ -27,3 +27,5 @@ telaffuz_raporu.txt
 .env
 *.key
 _mv_baseline.py
+models
+work/

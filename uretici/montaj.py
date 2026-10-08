@@ -1,0 +1,309 @@
+"""Editing: shots, sections, final check of the finished video, clean-up."""
+import argparse
+import asyncio
+import hashlib
+import html
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from pathlib import Path
+from .ortak import (BLOCKED, CLIP_START, FPS, IMG_EXT, LOCKS, PROBES, SHARED_N, TRUSTED, WORKERS, frames, run, short_hash, venc, write_list)
+from .analiz import (STYLE, clip_frames, forbidden_objects, ocr_engine)
+from .muzik import (measure_lufs)
+
+
+def cleanup(work, keep, cap_gb=15.0):
+    """Delete what is only needed while a video is made, and keep the download cache under cap_gb."""
+    for d in ("segs", "sections", "frames", "qc", "review", "previews"):
+        shutil.rmtree(work / d, ignore_errors=True)
+    for f in ("visuals.mp4", "audio_mix.wav", "voice_all.wav", "voice_final.wav"):
+        (work / f).unlink(missing_ok=True)
+    for f in (work / "footage").glob("*_preview.mp4"):
+        if f not in keep:
+            f.unlink(missing_ok=True)
+    files = sorted((f for f in (work / "footage").iterdir() if f.is_file()), key=lambda f: f.stat().st_mtime)
+    size = sum(f.stat().st_size for f in files)
+    freed = 0
+    for f in files:
+        if size <= cap_gb * 2 ** 30:
+            break
+        if f in keep:
+            continue
+        n = f.stat().st_size
+        f.unlink(missing_ok=True)
+        size -= n
+        freed += n
+    return freed
+
+
+# ---------- 4. video ----------
+ANCHORS = [(0.5, 0.5), (0.25, 0.35), (0.75, 0.65), (0.5, 0.25), (0.3, 0.7), (0.7, 0.3)]
+DIM = ",eq=brightness=-0.06:saturation=0.9"
+
+
+def dim_filter(src):
+    """Darken every clip towards the same calm level: bright footage gets more, dark footage less."""
+    avg = (PROBES.get(f"Y2|{src}") or [70, 0])[0]
+    b = -0.06 - max(0.0, avg - 80) / 450                 # e.g. average 140 -> -0.19
+    gamma = 1.0 if avg <= 100 else 0.85
+    return f",eq=brightness={b:.3f}:saturation=0.9:gamma={gamma}"
+
+
+def render_video_seg(src, dst, start, length, dim):
+    vf = "scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,crop=1920:1080,setsar=1"
+    vf += (dim_filter(src) if dim else "") + f",fps={FPS},tpad=stop_mode=clone:stop_duration=10,scale=out_range=tv,format=yuv420p"
+    run(["ffmpeg", "-y", "-ss", f"{start:.3f}", "-i", str(src), "-frames:v", str(frames(length)), "-an",
+         "-vf", vf, *venc(16), str(dst)])
+
+
+def render_still_seg(src, dst, length, dim, variant, work):
+    """Slow 10% zoom (in or out) over a still that was cropped to 16:9 4K once."""
+    prep = work / "footage" / f"prep_{src.stem}.jpg"
+    if not prep.exists():
+        run(["ffmpeg", "-y", "-i", str(src), "-vf",
+             "scale=3840:2160:force_original_aspect_ratio=increase:flags=lanczos,crop=3840:2160",
+             "-q:v", "2", str(prep)])
+    n = max(1, frames(length))
+    z = f"1+{0.10 / n:.8f}*on" if variant % 2 == 0 else f"1.10-{0.10 / n:.8f}*on"
+    ax, ay = ANCHORS[variant % len(ANCHORS)]
+    vf = f"zoompan=z='{z}':x='(iw-iw/zoom)*{ax}':y='(ih-ih/zoom)*{ay}':d=1:s=1920x1080:fps={FPS}"
+    vf += (dim_filter(src) if dim else "") + ",setsar=1,scale=out_range=tv,format=yuv420p"
+    run(["ffmpeg", "-y", "-loop", "1", "-framerate", str(FPS), "-i", str(prep), "-frames:v", str(n),
+         "-an", "-vf", vf, *venc(16), str(dst)])
+
+
+PER_CLIP = {}           # clip id -> seconds you want it on screen (approval page), instead of max_clip
+
+
+def best_offset(c, d, win, style, work):
+    """Where in the usable part of a clip a window of `win` seconds matches the wanted look best
+    (its frames are scored with CLIP). -> seconds after the start of the usable part."""
+    if c.suffix.lower() in IMG_EXT or not STYLE or not style or d == math.inf or d <= win + 1:
+        return 0.0
+    key = f"BEST|{short_hash(*style[0], '|', *style[1])}|{c}|{d:.1f}|{win:.1f}"
+    if key not in PROBES:
+        frames_ = clip_frames(c, CLIP_START.get(c, 0.0), d, SHARED_N[0], work)
+        n, best = len(frames_), (-1.0, 0.0)
+        times = [d * (i + 0.5) / max(n, 1) for i in range(n)]
+        scores = [STYLE[0].score(f, *style)[0] for f in frames_]
+        for t in times:
+            s0 = min(max(0.0, t - win / 2), d - win)
+            inside = [x for x, tt in zip(scores, times) if s0 <= tt <= s0 + win]
+            if inside and sum(inside) / len(inside) > best[0]:
+                best = (sum(inside) / len(inside), s0)
+        PROBES[key] = best[1]
+    return PROBES[key]
+
+
+def plan_section(length, clips, durs, max_clip, xfade, firsts=None, lens=None):
+    """Cut the section time into pieces (clip, start, seconds). No piece is shorter than min_seg.
+    firsts: where each clip starts (its best part), lens: seconds wanted per clip (else max_clip)."""
+    min_seg = max(2 * xfade, 3.0)
+    plan, t, k, offs = [], 0.0, 0, dict(firsts or {})
+    lens = lens or {}
+    while length - t > 1e-6:
+        c = clips[k % len(clips)]
+        k += 1
+        ss = offs.get(c, 0.0)
+        if durs[c] - ss < min_seg:
+            ss = 0.0
+        avail = durs[c] - ss
+        if c.suffix.lower() in IMG_EXT:
+            avail = min(avail, 8.0)                 # a still picture is never on screen longer than 8 s
+        rem = length - t
+        d = min(lens.get(c, max_clip), avail, rem)
+        if 0 < rem - d < min_seg:               # do not leave a tiny piece at the end
+            short = min_seg - (rem - d)
+            d = rem if (rem <= avail or d - short < min_seg) else d - short
+        d = min(rem, math.floor(d * FPS + 1e-6) / FPS)
+        plan.append((c, CLIP_START.get(c, 0.0) + ss, d))
+        offs[c] = ss + d
+        t += d
+    return plan
+
+
+def build_section(num, length, plan, work, a, fade_in=0.0, fade_out=0.0):
+    sdir = work / "segs"
+    sdir.mkdir(exist_ok=True)
+    xfade = a.xfade
+    segs = []
+    for n, (c, ss, d) in enumerate(plan):
+        ext = d + (xfade if n < len(plan) - 1 else 0)   # extra time that the crossfade overlaps
+        seg = sdir / f"seg_{short_hash(c, ss, ext, a.dim and dim_filter(c), n + num)}.mp4"
+        if not seg.exists():
+            if c.suffix.lower() in IMG_EXT:
+                render_still_seg(c, seg, ext, a.dim, n + num, work)
+            else:
+                render_video_seg(c, seg, ss, ext, a.dim)
+        segs.append(seg)
+
+    out = work / "sections" / f"section_{num:02d}_{short_hash(*segs, length, xfade, a.crf, a.preset, fade_in, fade_out)}.mp4"
+    out.parent.mkdir(exist_ok=True)
+    if out.exists():
+        return out
+    graph = [f"[{i}:v]settb=AVTB,fps={FPS},setsar=1,scale=out_range=tv,format=yuv420p[s{i}]" for i in range(len(segs))]
+    if xfade > 0 and len(segs) > 1:
+        prev, offset = "s0", 0.0
+        for i in range(1, len(segs)):
+            offset += plan[i - 1][2]
+            graph.append(f"[{prev}][s{i}]xfade=transition=fade:duration={xfade}:offset={offset:.4f}[x{i}]")
+            prev = f"x{i}"
+    else:
+        graph.append("".join(f"[s{i}]" for i in range(len(segs))) + f"concat=n={len(segs)}:v=1:a=0[x0]")
+        prev = "x0"
+    fades = ""
+    if fade_in:
+        fades += f",fade=t=in:st=0:d={fade_in}"
+    if fade_out:
+        fades += f",fade=t=out:st={max(0.0, length - fade_out):.3f}:d={fade_out}"
+    graph.append(f"[{prev}]tpad=stop_mode=clone:stop_duration=2{fades},format=yuv420p[v]")
+    cmd = ["ffmpeg", "-y"]
+    for s in segs:
+        cmd += ["-i", str(s)]
+    run(cmd + ["-filter_complex", ";".join(graph), "-map", "[v]", "-frames:v", str(frames(length)),
+               *venc(a.crf, a.preset), "-r", str(FPS),
+               "-pix_fmt", "yuv420p", "-color_range", "tv", str(out)])
+    return out
+
+
+def extend_video(main_out, visuals, ambient, drone, total, hours, work):
+    """Long version: after the narration the visuals and the ambience keep looping (video is copied, not re-encoded)."""
+    target = hours * 3600
+    tail = target - total
+    if tail <= 0:
+        print(f"  --extend {hours}h is shorter than the video itself, skipped")
+        return None
+    n = math.ceil(tail / total)
+    write_list([visuals] * n, work / "loop_list.txt")
+    inputs, labels, graph = [], [], []
+    if ambient:
+        inputs += ["-stream_loop", "-1", "-i", str(ambient)]
+        labels.append("[0:a]")
+    if drone:
+        inp, chain = drone
+        graph.append(f"[{len(labels)}:a]{chain},afade=t=in:d=4,afade=t=out:st={tail - 10:.3f}:d=10[dr]")
+        inputs += inp
+        labels.append("[dr]")
+    if not labels:
+        inputs += ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
+        labels.append("[0:a]")
+    graph.append("".join(labels) + (f"amix=inputs={len(labels)}:normalize=0," if len(labels) > 1 else "")
+                 + f"alimiter=limit=0.89:level=disabled,afade=t=out:st={tail - 10:.3f}:d=10[a]")
+    tail_audio = work / "tail_audio.m4a"
+    print(f"  making {tail / 3600:.1f} h of ambience")
+    run(["ffmpeg", "-y"] + inputs + ["-filter_complex", ";".join(graph), "-map", "[a]", "-t", f"{tail:.3f}",
+                                     "-c:a", "aac", "-b:a", "192k", "-ar", "48000", str(tail_audio)])
+    tail_video = work / "tail.mp4"
+    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(work / "loop_list.txt"), "-i", str(tail_audio),
+         "-map", "0:v", "-map", "1:a", "-c", "copy", "-t", f"{tail:.3f}", str(tail_video)])
+    out = main_out.with_name(f"{main_out.stem}_{hours:g}h{main_out.suffix}")
+    write_list([main_out, tail_video], work / "extended_list.txt")
+    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(work / "extended_list.txt"),
+         "-c", "copy", "-movflags", "+faststart", str(out)])
+    return out
+
+
+# ---------- main ----------
+def final_check(out, res, a, work):
+    """Look at the finished video like a viewer would: a frame every 3 s is checked for text/logos (OCR),
+    too much brightness and empty/black pictures; the sound for loudness, peaks and length.
+    -> ({clip: reason} for clips that must be replaced, [notes for the report])"""
+    total, timeline = res["total"], res["timeline"]
+    step = 3.0
+    qdir = work / "qc"
+    shutil.rmtree(qdir, ignore_errors=True)
+    qdir.mkdir()
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(out), "-filter_complex",
+                        f"[0:v]fps=1/{step},scale=1280:-2,split[a][b];"
+                        "[a]format=yuv420p,signalstats,metadata=print,nullsink;[b]null[o]",
+                        "-map", "[o]", "-q:v", "3", str(qdir / "f_%05d.jpg")],
+                       capture_output=True, text=True, encoding="utf-8", errors="ignore")
+    stats = list(zip(*(map(float, re.findall(k + r"=([\d.]+)", r.stderr)) for k in ("YAVG", "YHIGH", "YMAX"))))
+    frames_ = sorted(qdir.glob("f_*.jpg"))
+    problems, notes = {}, []
+
+    def clip_at(t):
+        return next((c for t0, t1, c, _ in timeline if t0 <= t < t1), None)
+
+    def section_at(t):
+        return next((n for t0, t1, _, n in timeline if t0 <= t < t1), None)
+
+    def flag(t, reason):
+        c = clip_at(t)
+        mm = f"{int(t // 60)}:{int(t % 60):02d}"
+        if c in TRUSTED:
+            notes.append(f"{mm}  {reason}  ({c.name}, your own clip - kept)")
+            return
+        notes.append(f"{mm}  {reason}  ({c.name if c else '?'})")
+        if c and c not in problems:
+            problems[c] = reason
+
+    use_ocr = a.ocr_frames > 0
+
+    def frame_issue(i, f):
+        t = i * step
+        if t < 2.5 or t > total - 3.5:          # fade in / fade out
+            return None
+        if i < len(stats):
+            avg, high, ymax = stats[i]
+            if a.max_brightness and avg > a.max_brightness * 1.25 or a.max_highlights and high > a.max_highlights * 1.15:
+                return f"too bright (average {avg:.0f}, highlights {high:.0f})"
+            if ymax < 45:
+                return "empty / black picture"
+        why_obj = forbidden_objects(f)
+        if why_obj:
+            return f"not allowed in this video: {why_obj}"
+        style = res.get("styles", {}).get(section_at(t))
+        if STYLE and a.style_min and style:
+            sc, why = STYLE[0].score(f, *style)
+            if sc < a.style_min * 0.8:
+                return f"does not match the wanted look (looks like '{why}')"
+        if use_ocr:
+            eng = ocr_engine()
+            with LOCKS["ocr"]:
+                found, _ = eng(str(f))
+            words = [x[1] for x in (found or []) if float(x[2]) >= 0.5 and len(x[1].strip()) >= 2]
+            if words:
+                return f"text/logo on screen: '{' '.join(words)[:40]}'"
+        return None
+
+    with ThreadPoolExecutor(WORKERS) as ex:
+        issues = list(ex.map(lambda x: frame_issue(*x), enumerate(frames_)))
+    for i, why in enumerate(issues):
+        if why:
+            flag(i * step, why)
+
+    m = measure_lufs(["-i", str(out)], [])
+    if m:
+        li, tp = float(m["input_i"]), float(m["input_tp"])
+        notes.append(f"sound: loudness {li:.1f} LUFS (target about {a.loudness}), peak {tp:.1f} dBTP"
+                     + ("  <- check" if abs(li - a.loudness) > 2 or tp > -1 else "  OK"))
+    if res.get("music_note"):
+        notes.append(res["music_note"])
+    vd_txt = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration",
+                             "-of", "csv=p=0", str(out)], capture_output=True, text=True).stdout
+    vd = float((re.findall(r"[\d.]+", vd_txt) or ["0"])[0])     # ffprobe may add a trailing comma
+    notes.append(f"length: video {vd:.1f}s, voice {total:.1f}s" + ("  OK" if abs(vd - total) < 0.5 else "  <- check"))
+    if not problems:
+        notes.insert(0, f"pictures: {len(frames_)} frames checked, no text, logos, black or too bright pictures")
+    return problems, notes
+
+
+def ban_clips(problems, blocklist):
+    """Never use these clips again: add them to the block list (memory and blocklist.txt)."""
+    lines = []
+    for c, reason in problems.items():
+        name = c.stem.lower()
+        if name not in BLOCKED:
+            BLOCKED.append(name)
+            lines.append(f"{c.stem}    # auto: {reason[:60]}")
+    if lines:
+        with open(blocklist, "a", encoding="utf-8") as fh:
+            fh.write("\n" + "\n".join(lines) + "\n")

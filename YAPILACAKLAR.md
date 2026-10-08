@@ -63,7 +63,8 @@ adres, boyut, süre, tür) → önizleme eleme, küçük kopya/4K, kartlar, kayn
 Otomatik çeviri sonra.
 
 Aşamalar (her biri sonunda çalışan sistem + 3 test metniyle karşılaştırma + onay akışı gerçek tarayıcıda):
-- [ ] A1 Kodu parçalara böl (davranış aynı)
+- [x] A1 Kodu parçalara böl: `uretici/` (ortak, metin, ses, analiz, kaynaklar, toplama, muzik, montaj); 180 tanım erişilebilir, 7 metinde plan birebir aynı, doğa metniyle uçtan uca video OK
+- [ ] Belgesel tarzı için parlaklık/karartma ayarı (doğa kategorisi uyku için karartıyor, gün doğumu eleniyor)
 - [ ] A2 Parçalar tek başına + .bat'lar + proje dosyası + kaldığı yerden devam
 - [ ] A3 Kaynak/ses arayüzleri, ayarlar.txt, ses kataloğu (kadın/erkek), Azure
 - [ ] A4 İngilizce desteği
