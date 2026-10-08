@@ -3154,6 +3154,9 @@ def main():
             s, idx, wav, length, clips, queries = d["s"], d["idx"], d["wav"], d["length"], d["clips"], d["queries"]
             for c in clips:
                 clip_text[c] = " ".join([clip_text.get(c, ""), s["title"], *queries, *s.get("look", [])])
+            for c in clips:                         # e.g. clips added on the approval page (library, your own)
+                if not durs.get(c):
+                    durs[c] = clip_length(c, q) or (math.inf if c.suffix.lower() in IMG_EXT else duration(c))
             plan = plan_section(length, clips, durs, a.max_clip, a.xfade)
             t_shot = t_section
             for c, _, dd in plan:
