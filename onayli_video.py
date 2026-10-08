@@ -74,6 +74,7 @@ class Page:
             again = [c for c in cards + old if mv.clip_id(c) in ids]
             if again:
                 d["clips"] = again
+        self.lens = saved.get("_lens", {})            # seconds you chose per clip last time
         self.mine = set()                             # clips you uploaded yourself
         for d, cards in zip(secs, self.cards):        # (kept when the page opens again after the final check)
             for c in MY_CLIPS.get(d["s"]["num"], []):
@@ -103,7 +104,9 @@ class Page:
                 "source": "senin videon" if c in self.mine else m.get("source", "").split(" (")[0],
                 "score": round(d["scores"].get(c, 0), 2), "chosen": chosen, "warn": warn,
                 "full": m.get("full_url", ""), "used": ", ".join(mv.used_in(c)),
-                "secs": round(min(8.0, max_clip) if dur == math.inf else min(dur, max_clip), 1)}   # photos: 8 s
+                "secs": round(min(8.0, max_clip) if dur == math.inf
+                              else self.lens.get(mv.clip_id(c), min(dur, max_clip)), 1),   # photos: 8 s
+                "max": 0 if dur == math.inf else int(dur)}                               # usable seconds
 
     def data(self):
         out = []
@@ -262,11 +265,20 @@ function addCard(sec,c,grid,first){
   const media = c.still ? `<img src="/file?id=${c.preview}" loading="lazy">`
     : `<video muted loop playsinline preload="none" src="/file?id=${c.preview}"></video>`;
   k.innerHTML=`${media}<span class="badge">${c.chosen?'seçili':'yedek'}</span><button class="big" title="Büyük izle">⤢</button>
-    <div class="meta">${esc(c.source)} · ${c.res} · ${c.secs} sn · uyum ${c.score}${c.still?' · fotoğraf':''}
+    <div class="meta">${esc(c.source)} · ${c.res} · <span class="sx">${c.secs}</span> sn · uyum ${c.score}${c.still?' · fotoğraf':''}
     ${c.warn?`<br><span class="w">⚠ ${esc(c.warn)}</span>`:''}</div>`;
   const v=k.querySelector('video');
   if(v){k.onmouseenter=()=>v.play().catch(()=>{});k.onmouseleave=()=>v.pause();}
   k.querySelector('.big').onclick=e=>{e.stopPropagation();openBig(c)};
+  if(!c.still && c.max > Math.min(c.secs,15) + 3){        // longer clip: choose how long it is shown
+    const def=Math.min(c.max,15), sel=document.createElement('select');
+    [...new Set([def,20,30,45,60,c.secs,c.max])].filter(x=>x>=def&&x<=c.max).sort((a,b)=>a-b).forEach(x=>{
+      const o=document.createElement('option'); o.value=x;
+      o.textContent = x===c.max ? `tamamı (${x} sn)` : `${x} sn`; if(x===c.secs) o.selected=true; sel.appendChild(o)});
+    sel.onclick=e=>e.stopPropagation();
+    sel.onchange=()=>{c.secs=+sel.value; k.querySelector('.sx').textContent=c.secs; count(sec)};
+    const m=k.querySelector('.meta'); m.append(' · göster: '); m.appendChild(sel);
+  }
   k.onclick=()=>{c.chosen=!c.chosen;k.classList.toggle('on',c.chosen);
     k.querySelector('.badge').textContent=c.chosen?'seçili':'yedek';count(sec);};
   if(first) grid.prepend(k); else grid.appendChild(k);
@@ -329,7 +341,8 @@ document.getElementById('go').onclick=async()=>{
   const short=S.filter(s=>{let t=0;s.cards.forEach(c=>{if(c.chosen)t+=c.secs});return t<s.length*0.6});
   if(short.length && !confirm('Bazı bölümlerde görüntü az ('+short.map(s=>s.num).join(', ')+'), klipler tekrar edecek. Yine de devam?'))return;
   const body={music:document.getElementById('music').checked,
-    sections:Object.fromEntries(S.map(s=>[s.i,s.cards.filter(c=>c.chosen).map(c=>c.id)]))};
+    sections:Object.fromEntries(S.map(s=>[s.i,s.cards.filter(c=>c.chosen).map(c=>c.id)])),
+    lens:Object.fromEntries(S.flatMap(s=>s.cards.filter(c=>c.chosen&&!c.still).map(c=>[c.id,c.secs])))};
   await fetch('/done',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   m.style.display='none'; document.querySelector('header').style.display='none';
   document.getElementById('done').style.display='block';
@@ -450,6 +463,9 @@ def review(secs, ctx):
         a.music = "none"
     for i, d in enumerate(secs):
         ids = choice.get("sections", {}).get(str(i)) or []
+        for x, secs in choice.get("lens", {}).items():           # seconds you chose per clip
+            if x in page.files:
+                mv.PER_CLIP[mv.clip_id(page.files[x])] = float(secs)
         picked = [page.files[x] for x in ids if x in page.files]
         removed = [c for c in d["clips"] if c not in picked]       # compared before the 4K swap
         picked = full_versions(picked, page.cards[i], ctx, d["s"]["num"])
@@ -460,8 +476,9 @@ def review(secs, ctx):
             print(f"[{d['s']['num']}] your choice: {len(picked)} clip(s)"
                   + (f", {len(removed)} taken out" if removed else ""))
     if page.choice_file:                              # remembered: a restart opens the page with this choice
-        page.choice_file.write_text(json.dumps({str(d["s"]["num"]): [mv.clip_id(c) for c in d["clips"]]
-                                                for d in secs}), encoding="utf-8")
+        saved = {str(d["s"]["num"]): [mv.clip_id(c) for c in d["clips"]] for d in secs}
+        saved["_lens"] = dict(mv.PER_CLIP)
+        page.choice_file.write_text(json.dumps(saved), encoding="utf-8")
     print("Thanks - building the video from your choice ...\n")
 
 

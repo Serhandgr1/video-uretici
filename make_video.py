@@ -2193,10 +2193,35 @@ def render_still_seg(src, dst, length, dim, variant, work):
          "-an", "-vf", vf, *venc(16), str(dst)])
 
 
-def plan_section(length, clips, durs, max_clip, xfade):
-    """Cut the section time into pieces (clip, start, seconds). No piece is shorter than min_seg."""
+PER_CLIP = {}           # clip id -> seconds you want it on screen (approval page), instead of max_clip
+
+
+def best_offset(c, d, win, style, work):
+    """Where in the usable part of a clip a window of `win` seconds matches the wanted look best
+    (its frames are scored with CLIP). -> seconds after the start of the usable part."""
+    if c.suffix.lower() in IMG_EXT or not STYLE or not style or d == math.inf or d <= win + 1:
+        return 0.0
+    key = f"BEST|{short_hash(*style[0], '|', *style[1])}|{c}|{d:.1f}|{win:.1f}"
+    if key not in PROBES:
+        frames_ = clip_frames(c, CLIP_START.get(c, 0.0), d, SHARED_N[0], work)
+        n, best = len(frames_), (-1.0, 0.0)
+        times = [d * (i + 0.5) / max(n, 1) for i in range(n)]
+        scores = [STYLE[0].score(f, *style)[0] for f in frames_]
+        for t in times:
+            s0 = min(max(0.0, t - win / 2), d - win)
+            inside = [x for x, tt in zip(scores, times) if s0 <= tt <= s0 + win]
+            if inside and sum(inside) / len(inside) > best[0]:
+                best = (sum(inside) / len(inside), s0)
+        PROBES[key] = best[1]
+    return PROBES[key]
+
+
+def plan_section(length, clips, durs, max_clip, xfade, firsts=None, lens=None):
+    """Cut the section time into pieces (clip, start, seconds). No piece is shorter than min_seg.
+    firsts: where each clip starts (its best part), lens: seconds wanted per clip (else max_clip)."""
     min_seg = max(2 * xfade, 3.0)
-    plan, t, k, offs = [], 0.0, 0, {}
+    plan, t, k, offs = [], 0.0, 0, dict(firsts or {})
+    lens = lens or {}
     while length - t > 1e-6:
         c = clips[k % len(clips)]
         k += 1
@@ -2207,7 +2232,7 @@ def plan_section(length, clips, durs, max_clip, xfade):
         if c.suffix.lower() in IMG_EXT:
             avail = min(avail, 8.0)                 # a still picture is never on screen longer than 8 s
         rem = length - t
-        d = min(max_clip, avail, rem)
+        d = min(lens.get(c, max_clip), avail, rem)
         if 0 < rem - d < min_seg:               # do not leave a tiny piece at the end
             short = min_seg - (rem - d)
             d = rem if (rem <= avail or d - short < min_seg) else d - short
@@ -2828,6 +2853,8 @@ def main():
     g.add_argument("--min-width", type=int, default=1920, help="videos: minimum width (1920 = Full HD)")
     g.add_argument("--preview-first", action="store_true",
                    help="(approval mode) download small copies of the candidates; 4K only for the clips you choose")
+    g.add_argument("--no-best-part", dest="best_part", action="store_false",
+                   help="use every clip from the start of its usable part (not the part that fits the look best)")
     g.add_argument("--keep-work", dest="cleanup", action="store_false",
                    help="do not delete the in-between files in the work folder after the video is finished")
     g.add_argument("--no-gpu", dest="gpu", action="store_false",
@@ -3157,7 +3184,10 @@ def main():
             for c in clips:                         # e.g. clips added on the approval page (library, your own)
                 if not durs.get(c):
                     durs[c] = clip_length(c, q) or (math.inf if c.suffix.lower() in IMG_EXT else duration(c))
-            plan = plan_section(length, clips, durs, a.max_clip, a.xfade)
+            lens = {c: PER_CLIP[clip_id(c)] for c in clips if clip_id(c) in PER_CLIP}
+            firsts = {c: best_offset(c, durs[c], lens.get(c, a.max_clip), section_style(s), work)
+                      for c in clips} if a.best_part else {}
+            plan = plan_section(length, clips, durs, a.max_clip, a.xfade, firsts, lens)
             t_shot = t_section
             for c, _, dd in plan:
                 timeline.append((t_shot, t_shot + dd, c, s["num"]))
