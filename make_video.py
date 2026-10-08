@@ -63,7 +63,7 @@ from uretici.analiz import (MODERN_OBJECTS, OBJECTS, Objects, Quality, STYLE, St
 from uretici.kaynaklar import (previously_used, record_video, save_to_library)
 from uretici.toplama import (gather_clips, local_clips)
 from uretici.muzik import (build_ambient_track, build_music_bed, combine_beds, drone_source, loudnorm_2pass, mix_layers, pick_ambient)
-from uretici.montaj import (PER_CLIP, ban_clips, best_offset, build_section, cleanup, extend_video, final_check, plan_section)
+from uretici.montaj import (STILL_SECS, PER_CLIP, ban_clips, best_offset, build_section, cleanup, extend_video, final_check, plan_section)
 
 REVIEW = None           # onayli_video.py puts its approval page here; None = fully automatic
 
@@ -270,9 +270,10 @@ def main():
         sys.exit("No text found in the script.")
     apply_settings(a, all_sections)
     GPU[0] = a.gpu
+    long_video = sum(estimate_minutes(x, a) for x in all_sections) > 15
     if not a.max_clip:                              # long sleep videos: longer shots, half as many clips
-        long_video = sum(estimate_minutes(x, a) for x in all_sections) > 15
         a.max_clip = 25.0 if long_video else 15.0
+    STILL_SECS[0] = 12.0 if long_video else 8.0     # and photos stay longer
     self_test()
     if not a.plan_only:
         memory_check()
