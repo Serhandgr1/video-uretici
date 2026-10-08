@@ -2695,7 +2695,8 @@ def final_check(out, res, a, work):
         if why_obj:
             return f"not allowed in this video: {why_obj}"
         style = res.get("styles", {}).get(section_at(t))
-        if STYLE and a.style_min and style:
+        in_fade = any(t0 > 0 and abs(t - t0) <= a.xfade for t0, _, _, _ in res.get("timeline", []))
+        if STYLE and a.style_min and style and not in_fade:     # crossfade: two pictures blended, not the clip's fault
             sc, why = STYLE[0].score(f, *style)
             if sc < a.style_min * 0.8:
                 return f"does not match the wanted look (looks like '{why}')"
