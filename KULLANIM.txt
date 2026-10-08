@@ -159,3 +159,15 @@ Dakikada yaklasik 110-120 kelime + sessizlikler. 1 saatlik anlatim icin ~6500-70
 - Her klipten, tarife (look) EN UYGUN kismi kullanilir (eskiden: kullanilabilir kismin basi). Kapatmak: --no-best-part
 - Onay sayfasinda uzun kliplerin kartinda "goster:" menusu: 15 sn (varsayilan), 20, 30, 45, 60 sn ya da "tamami".
   Cok begendigin bir klibi daha uzun kullanmak icin. Secimin secim.json'a kaydedilir.
+
+
+PARCA PARCA CALISTIRMA (surum 2)
+--------------------------------
+Her parca tek basina da calisir; sonuclar videolar\<metin_adi>\ klasorunde toplanir (proje.json hangi
+parcanin ne zaman bittigini yazar):
+  seslendir.bat metin.txt      -> ses\ses_tam.wav ve ses\bolum_01.wav ... (+ telaffuz_raporu.txt)
+  goruntu_bul.bat metin.txt    -> onay sayfasi; secimin secim.json'a kaydedilir (video yapilmaz)
+  muzik_yap.bat metin.txt      -> muzik\muzik.m4a (bu klasore kendi muzigini de koyabilirsin)
+  montaj.bat metin.txt         -> kayitli ses + secilen klipler + muzik ile video (arama / onay sayfasi yok)
+Hepsi birden: onayli_video_yap.bat metin.txt  ya da  video_yap.bat metin.txt (eskisi gibi).
+Ornek: sadece seslendirme istiyorsan seslendir.bat yeter. Montaji tekrar yapmak icin montaj.bat yeterli.

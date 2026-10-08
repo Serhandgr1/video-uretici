@@ -189,6 +189,9 @@ def main():
                    help="(approval mode) download small copies of the candidates; 4K only for the clips you choose")
     g.add_argument("--no-best-part", dest="best_part", action="store_false",
                    help="use every clip from the start of its usable part (not the part that fits the look best)")
+    g.add_argument("--stage", default="all", choices=["all", "voice", "footage", "music", "assemble"],
+                   help="run one part only: voice (ses/ folder), footage (clips chosen and saved), "
+                        "music (muzik/ folder), assemble (video from the saved voice, clips and music)")
     g.add_argument("--keep-work", dest="cleanup", action="store_false",
                    help="do not delete the in-between files in the work folder after the video is finished")
     g.add_argument("--no-gpu", dest="gpu", action="store_false",
@@ -301,6 +304,12 @@ def main():
     if a.check_voice or a.fix_voice:
         check_voice(sections, Path(a.work), a, lex, a.fix_voice)
         return
+    proj_file = (Path(a.out).parent if a.out else VIDEOS / Path(a.script).stem) / "proje.json"
+    proj = json.loads(proj_file.read_text(encoding="utf-8")) if proj_file.exists() else {}
+    proj_file.parent.mkdir(parents=True, exist_ok=True)
+    a.report_dir = str(proj_file.parent)            # telaffuz_raporu.txt goes into the video folder
+    if a.stage in ("footage", "music") or (a.stage == "assemble" and "ses" in proj.get("asamalar", {})):
+        a.voice_check = False
     voice_job = {}
     if a.voice_check:
         try:
@@ -385,6 +394,36 @@ def main():
 
     durs, quality_log, section_notes, clip_text = {}, [], [], {}
 
+    def project_note(stage, **info):
+        """proje.json in the video folder: which parts are done (and when), section lengths, notes."""
+        data = json.loads(proj_file.read_text(encoding="utf-8")) if proj_file.exists() else {}
+        data.setdefault("asamalar", {})[stage] = time.strftime("%Y-%m-%d %H:%M")
+        data["metin"] = Path(a.script).name
+        data.update(info)
+        save_json(proj_file, data)
+
+    def find_clip(cid):
+        """The file of a saved clip id (the full-size one, not a preview copy)."""
+        hits = [f for d in (work / "footage", LIBRARY / a.category) if d.exists()
+                for pat in (cid + "_*", cid + ".*") for f in d.glob(pat) if not f.name.endswith(".part")]
+        full = [f for f in hits if "_preview" not in f.name]
+        return max(full or hits, key=lambda f: f.stat().st_size) if hits else None
+
+    def saved_choice(secs):
+        """assemble: use the clips chosen earlier (secim.json) instead of choosing again."""
+        f = out.parent / "secim.json"
+        if not f.exists():
+            return
+        saved = json.loads(f.read_text(encoding="utf-8"))
+        PER_CLIP.update({k: float(v) for k, v in saved.get("_lens", {}).items()})
+        for d in secs:
+            ids = saved.get(str(d["s"]["num"]), [])
+            files = [c for c in (find_clip(x) for x in ids) if c]
+            if files:
+                d["clips"] = files
+            if len(files) < len(ids):
+                print(f"[{d['s']['num']}] note: {len(ids) - len(files)} chosen clip(s) not found any more")
+
     def voice_done():
         """Wait for the background pronunciation check (if any). True when it ran."""
         nonlocal lex
@@ -401,6 +440,42 @@ def main():
             print(f"Note: the pronunciation check stopped with an error: {voice_job['error']}")
         lex = load_lexicon(a.lexicon)
         return True
+
+    if a.stage == "voice":                          # only the voice-over: ses/ folder of the video
+        voice_done()
+        vdir = out.parent / "ses"
+        vdir.mkdir(exist_ok=True)
+        parts, info = [], []
+        for s in sections:
+            wav, length, _ = synth_section(s["num"], s["text"], work, a, lex)
+            dst = vdir / f"bolum_{s['num']:02d}.wav"
+            shutil.copy2(wav, dst)
+            parts.append(wav)
+            info.append({"num": s["num"], "baslik": s["title"], "sure": round(length, 2), "ses": f"ses/{dst.name}"})
+        write_list(parts, work / "audio_list.txt")
+        run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(work / "audio_list.txt"),
+             "-c", "copy", str(work / "voice_all.wav")])
+        loudnorm_2pass(work / "voice_all.wav", vdir / "ses_tam.wav", voice_chain(a), a.loudness)
+        project_note("ses", bolumler=info, ses_suresi=round(sum(x["sure"] for x in info), 1))
+        print(f"Voice-over written: {vdir}  (ses_tam.wav = the whole narration, bolum_NN.wav = one per section)")
+        print(time_report())
+        return
+    if a.stage == "music":                          # only the background music: muzik/ folder of the video
+        total = sum(synth_section(s["num"], s["text"], work, a, lex)[1] for s in sections)
+        seed = int(hashlib.md5("".join(s["text"] for s in sections).encode()).hexdigest()[:8], 16)
+        music, _, note = build_music_bed(total, a, work, fs_key, seed)
+        mdir = out.parent / "muzik"
+        mdir.mkdir(exist_ok=True)
+        if music:
+            run(["ffmpeg", "-y", "-i", str(music), "-c:a", "aac", "-b:a", "192k", str(mdir / "muzik.m4a")])
+        project_note("muzik", muzik_notu=note)
+        print(f"Music written: {mdir / 'muzik.m4a'}" if music else "No music (music: none)")
+        return
+    if a.stage == "assemble":
+        if not resume_file.exists() and not (out.parent / "secim.json").exists():
+            sys.exit("No clips chosen for this video yet. Run goruntu_bul.bat first (or video_yap.bat for everything).")
+        if not a.music_dir and (out.parent / "muzik").is_dir():
+            a.music_dir = str(out.parent / "muzik")     # music made by muzik_yap.bat (or put there by you)
 
     def build_once():
         used, used_amb = set(), set()
@@ -501,13 +576,24 @@ def main():
         if voice_done():                            # final takes (after the pronunciation check)
             for d in secs:
                 d["wav"], d["length"] = synth_section(d["s"]["num"], d["s"]["text"], work, a, lex)[:2]
-        if REVIEW:                                  # approval page (onayli_video.py)
+        if a.stage == "assemble":
+            saved_choice(secs)
+            used = {c for d in secs for c in d["clips"]}
+        if REVIEW and a.stage != "assemble":        # approval page (onayli_video.py)
             _t = time.time()
             REVIEW(secs, {"work": work, "a": a, "lex": lex, "durs": durs, "fs_key": fs_key, "sections": sections,
                           "out": out,
                           "max_clip": a.max_clip, "q": q, "sources": sources, "keys": keys, "fallback": fallback})
             used = {c for d in secs for c in d["clips"]}
             tick("3 onay sayfasi + 4K indirme", _t)
+        if a.stage == "footage":                     # only choosing the clips: saved, no video yet
+            f = out.parent / "secim.json"
+            if not REVIEW:
+                save_json(f, {str(d["s"]["num"]): [clip_id(c) for c in d["clips"]] for d in secs})
+            project_note("goruntu", bolumler=[{"num": d["s"]["num"], "baslik": d["s"]["title"],
+                                               "sure": round(d["length"], 2), "klipler": [c.name for c in d["clips"]]}
+                                              for d in secs])
+            return None
 
         _t = time.time()
         t_section = 0.0
@@ -575,6 +661,10 @@ def main():
     problems = {}
     for attempt in range(1, a.qc_rounds + 2):
         res = build_once()
+        if res is None:                             # --stage footage
+            print(f"Clips chosen and saved: {out.parent / 'secim.json'}  (montaj.bat makes the video)")
+            print(time_report())
+            return
         if not a.final_check:
             break
         print(f"Final check of the finished video (round {attempt}) ...")
@@ -624,6 +714,7 @@ def main():
     if a.cleanup:
         freed = cleanup(work, set(final_clips))
         print(f"cleaned up the work folder ({freed / 2 ** 30:.1f} GB of old downloads removed)")
+    project_note("montaj", video=out.name)
     tr = time_report()
     out.with_name(out.stem + "_zaman_raporu.txt").write_text(tr, encoding="utf-8")
     print(tr)

@@ -402,7 +402,7 @@ def check_voice(sections, work, a, lex, fix):
                     report.append(f"     '{e}'  ->  heard as '{g or '(nothing)'}'")
                     for w in e.split():
                         problems.setdefault(w, (orig, g))
-    path = work.parent / "telaffuz_raporu.txt"
+    path = Path(getattr(a, "report_dir", "") or work.parent) / "telaffuz_raporu.txt"   # in the video folder
     head = [f"Voice: {a.voice}  rate {a.rate}  pitch {a.pitch}"] + retakes_log + [
             f"{len(problems)} word(s) still heard differently from the text.", ""]
     if fix and problems:
