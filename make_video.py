@@ -44,7 +44,9 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
 FPS = 30
@@ -128,7 +130,7 @@ PROFILES = {
         "clip_good": ["a historical painting", "an old Ottoman mosque", "an old manuscript with calligraphy",
                       "a candle in a dark old room", "old historic architecture at night",
                       "an orientalist painting of Istanbul", "a medieval castle"],
-        "clip_bad": ["a modern city street with cars", "a modern building or skyscraper",
+        "clip_bad": ["a large modern cruise ship, ferry or motor boat", "a modern city street with cars", "a modern building or skyscraper",
                      "an electric light bulb or chandelier", "a crowd of people at a festival",
                      "a modern bookshelf with new books", "a highway or bridge with traffic", "a cartoon or 3d render",
                      "a horror scene", "a painting in a golden picture frame hanging on a museum wall", "christmas decorations and ornaments"],
@@ -152,7 +154,7 @@ PROFILES["ancient"] = {
     "objects": "modern", "people": "crowd",
     "clip_good": ["ancient ruins", "an ancient Greek temple", "Roman ruins and columns", "the pyramids of Egypt",
                   "a classical painting of antiquity", "an ancient marble statue", "an ancient amphitheatre at dusk"],
-    "clip_bad": ["a modern city", "cars or traffic", "tourists taking photos", "a modern building",
+    "clip_bad": ["a large modern cruise ship, ferry or motor boat", "a modern city", "cars or traffic", "tourists taking photos", "a modern building",
                  "an electric light", "a cartoon or 3d render", "a horror scene",
                  "a painting in a golden picture frame hanging on a museum wall", "christmas decorations and ornaments"],
 }
@@ -171,7 +173,7 @@ PROFILES["prehistory"] = {
     "clip_good": ["a primeval forest with giant ferns in fog", "ancient untouched wild nature", "a volcano or glowing lava at night",
                   "the earth seen from space", "a fossil in stone", "waves on an empty ancient coastline",
                   "a dinosaur in a prehistoric landscape", "misty ancient mountains"],
-    "clip_bad": ["a modern city", "people", "cars or roads", "a modern building", "a cartoon for children",
+    "clip_bad": ["a large modern cruise ship, ferry or motor boat", "a modern city", "people", "cars or roads", "a modern building", "a cartoon for children",
                  "a plastic toy", "text or a diagram", "a horror scene", "a museum hall with visitors"],
 }
 PROFILES["modern"] = {
@@ -781,7 +783,17 @@ def whisper(model_name):
 
 
 def listen(path, model_name):
-    """-> (detected language, its probability, Turkish transcript)"""
+    """-> (detected language, its probability, Turkish transcript)   (remembered in the probe cache)"""
+    key = f"W|{model_name}|{Path(path).name}|{Path(path).stat().st_size}"
+    if key in PROBES:
+        return tuple(PROBES[key])
+    r = _listen(path, model_name)
+    PROBES[key] = list(r)
+    save_probes()
+    return r
+
+
+def _listen(path, model_name):
     import numpy as np
     audio = np.frombuffer(pcm(path, 16000), np.int16).astype(np.float32) / 32768
     m = whisper(model_name)
@@ -999,12 +1011,24 @@ def fetch_full(p, q, durs):
     if q.max_blur:
         b = blur(full, CLIP_START.get(full, 0.0), min(durs[full], 60))
         if b > q.max_blur:
+            REJECTED.add(clip_id(full))
             return None, f"blurry or upscaled at full size (blur {b:.1f})"
     return full, ""
 MAX_DOWNLOAD = 300e6           # bytes; longer files are skipped (we only use a few seconds of each clip)
 
 
+_DEST_LOCKS, _DL_LOCK, _WIKI_LOCK = {}, threading.Lock(), threading.Lock()
+
+
 def fetch(url, dest):
+    """Download to dest (one thread per file; Wikimedia one at a time, 2 s apart)."""
+    with _DL_LOCK:
+        lock = _DEST_LOCKS.setdefault(str(dest), threading.Lock())
+    with lock:
+        return _fetch(url, dest)
+
+
+def _fetch(url, dest):
     """Download to dest; returns None for files bigger than MAX_DOWNLOAD (remembered, not tried again)."""
     import requests
     if dest.exists() and dest.stat().st_size > 0:
@@ -1012,10 +1036,11 @@ def fetch(url, dest):
     if PROBES.get(f"BIG|{url}"):
         return None
     if "wikimedia.org" in url:                      # be gentle with Wikimedia's servers
-        wait = 2.0 - (time.time() - LAST_WIKI[0])
-        if wait > 0:
-            time.sleep(wait)
-        LAST_WIKI[0] = time.time()
+        with _WIKI_LOCK:
+            wait = 2.0 - (time.time() - LAST_WIKI[0])
+            if wait > 0:
+                time.sleep(wait)
+            LAST_WIKI[0] = time.time()
     print(f"      download {dest.name}")
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_name(dest.name + ".part")
@@ -1092,15 +1117,86 @@ def brightness(p):
 
 
 _OCR = []
+_GPU_LOCK = threading.RLock()  # DirectML crashes when two models use the graphics card at the same moment
+LOCKS = {"ocr": _GPU_LOCK, "clip": threading.RLock(), "obj": _GPU_LOCK}
+WORKERS = 4             # candidates checked at the same time
+SHARED_N = [8]          # frames taken from every candidate (shared by all checks)
+GPU = [True]            # use the graphics card (DirectML for the models, AMF for video encoding)
+_AMF = []
 
 
-def ort_session(path):
+def ort_providers():
+    import onnxruntime as ort
+    dml = GPU[0] and "DmlExecutionProvider" in ort.get_available_providers()
+    return (["DmlExecutionProvider"] if dml else []) + ["CPUExecutionProvider"]
+
+
+def amf_ok():
+    """Can FFmpeg encode H.264 on the AMD graphics card? (tested once)"""
+    if not _AMF:
+        r = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=black:s=1920x1080:d=0.2",
+                            "-c:v", "h264_amf", "-f", "null", "-"], capture_output=True)
+        _AMF.append(r.returncode == 0)
+    return GPU[0] and _AMF[0]
+
+
+def venc(crf, preset="veryfast"):
+    """Video encoder options: AMD hardware encoder when available (much faster), otherwise x264."""
+    if amf_ok():
+        qp = max(12, int(crf) - 1)
+        return ["-c:v", "h264_amf", "-quality", "quality", "-rc", "cqp",
+                "-qp_i", str(qp), "-qp_p", str(qp + 2), "-qp_b", str(qp + 4)]
+    return ["-c:v", "libx264", "-preset", preset, "-crf", str(crf)]
+
+
+def ocr_engine():
+    with LOCKS["ocr"]:
+        if not _OCR:
+            from rapidocr_onnxruntime import RapidOCR
+            import rapidocr_onnxruntime.utils as ru
+            if GPU[0] and ort_providers()[0] == "DmlExecutionProvider" and not hasattr(ru, "_cpu_session"):
+                import onnxruntime as ort
+                ru._cpu_session = ru.InferenceSession
+
+                def dml_session(path, sess_options=None, providers=None):     # RapidOCR on the graphics card
+                    so = sess_options or ort.SessionOptions()
+                    so.enable_mem_pattern = False
+                    so.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+                    return ru._cpu_session(path, sess_options=so, providers=ort_providers())
+                ru.InferenceSession = dml_session
+            _OCR.append(RapidOCR())
+    return _OCR[0]
+
+
+def clip_frames(p, start, length, n, work):
+    """n frames (1280 px JPEG) of a clip, taken with ONE FFmpeg run; the text, object, look checks share them."""
+    if p.suffix.lower() in IMG_EXT:
+        return [small_copy(p, work)]
+    d = work / "frames"
+    d.mkdir(exist_ok=True)
+    tag = short_hash(str(p), f"{start:.2f}", f"{length:.2f}", n)
+    out = [d / f"{p.stem}_{tag}_{i}.jpg" for i in range(n)]
+    if not all(f.exists() for f in out):
+        cmd = ["ffmpeg", "-y", "-v", "error"]
+        for i in range(n):
+            cmd += ["-ss", f"{start + length * (i + 0.5) / n:.2f}", "-i", str(p)]
+        for i in range(n):
+            cmd += ["-map", f"{i}:v:0", "-frames:v", "1", "-vf", "scale=1280:-2", "-q:v", "3", str(out[i])]
+        subprocess.run(cmd, capture_output=True)
+    return [f for f in out if f.exists()]
+
+
+def ort_session(path, gpu=True):
     """onnxruntime session that gives memory back after each picture (no growing memory arena)."""
     import onnxruntime as ort
     so = ort.SessionOptions()
     so.enable_cpu_mem_arena = False
     so.intra_op_num_threads = 4
-    return ort.InferenceSession(str(path), sess_options=so, providers=["CPUExecutionProvider"])
+    prov = ort_providers() if gpu else ["CPUExecutionProvider"]
+    if prov[0] == "DmlExecutionProvider":           # DirectML wants these two settings
+        so.enable_mem_pattern = False
+        so.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+    return ort.InferenceSession(str(path), sess_options=so, providers=prov)
 
 
 def small_copy(p, work):
@@ -1119,23 +1215,18 @@ def text_on_screen(p, start, length, n_frames, work):
     key = f"T|{p}|{n_frames}"
     if key in PROBES:
         return PROBES[key]
-    if not _OCR:
-        from rapidocr_onnxruntime import RapidOCR
-        _OCR.append(RapidOCR())
-    tmp = work / "ocr_frame.jpg"
+    eng = ocr_engine()
     found = ""
-    times = [None] if p.suffix.lower() in IMG_EXT else \
-        [start + length * (i + 0.5) / n_frames for i in range(n_frames)]
-    for t in times:
-        seek = [] if t is None else ["-ss", f"{t:.2f}"]
-        run(["ffmpeg", "-y"] + seek + ["-i", str(p), "-frames:v", "1", "-vf", "scale=1280:-2", str(tmp)])
+    for tmp in clip_frames(p, start, length, n_frames, work):
         try:
-            res, _ = _OCR[0](str(tmp))
+            with LOCKS["ocr"]:
+                res, _ = eng(str(tmp))
         except Exception:
             import gc
             gc.collect()
             try:
-                res, _ = _OCR[0](str(tmp))
+                with LOCKS["ocr"]:
+                    res, _ = eng(str(tmp))
             except Exception:
                 found = "(could not be checked)"
                 break
@@ -1164,8 +1255,8 @@ class Style:
             for f in self.FILES:
                 hf_hub_download(self.REPO, f, local_dir=str(mdir))
         opts = ["CPUExecutionProvider"]
-        self.vis = ort_session(mdir / self.FILES[0])
-        self.txt = ort_session(mdir / self.FILES[1])
+        self.vis = ort_session(mdir / self.FILES[0], gpu=False)   # (this quantized model crashes DirectML)
+        self.txt = ort_session(mdir / self.FILES[1], gpu=False)
         self.tok = Tokenizer.from_file(str(mdir / self.FILES[2]))
         self.tok.enable_padding(length=77, pad_id=49407)
         self.tok.enable_truncation(77)
@@ -1323,12 +1414,8 @@ def style_check(p, start, length, n, work, min_score, good, bad):
     if p.suffix.lower() in IMG_EXT:
         images = [small_copy(p, work)]
     else:
-        images = []
-        for i in range(n):
-            f = work / f"style_{i}.jpg"
-            run(["ffmpeg", "-y", "-ss", f"{start + length * (i + 0.5) / n:.2f}", "-i", str(p), "-frames:v", "1",
-                 "-vf", "scale=-2:448", str(f)])
-            images.append(f)
+        frames_ = clip_frames(p, start, length, SHARED_N[0], work)
+        images = frames_[len(frames_) // (2 * n)::max(1, len(frames_) // n)][:n] or frames_[:n]
     worst = (1.0, "")
     for f in images:
         sc = STYLE[0].score(f, good, bad)
@@ -1389,6 +1476,7 @@ class Quality:
         self.painting_aspect = 1.25
         self.min_bpp = a.min_img_bytes
         self.ocr_frames = a.ocr_frames
+        SHARED_N[0] = a.ocr_frames or 8
         self.work = Path(a.work)
 
     def video_ok(self, w, h):
@@ -1491,6 +1579,8 @@ def pixabay_iter(query, work, key, q):
             if q.no_animation and h.get("type") == "animation":
                 continue                            # computer animation / AI render: not for this category
             f = sharpest(files)
+            if f"pixabay_{h['id']}" in REJECTED:
+                continue                            # failed a lasting check earlier (text, blur, size)
             dest = work / "footage" / f"pixabay_{h['id']}_{f['width']}.mp4"
             if q.preview_mode and not dest.exists():
                 small = [v for v in (h.get("videos") or {}).values() if v.get("url") and (v.get("width") or 0) >= 900]
@@ -1601,6 +1691,21 @@ def commons_iter(query, work, q):
         yield fetch(src, dest)
 
 
+def commons_thumb(ii):
+    """Wikimedia only serves pictures at its standard thumbnail widths (3840, 1920, 1280, 960 ...); asking for
+    the original file (what MediaWiki returns when the picture is smaller than 3840 px) gets '429 Too many
+    requests'. -> URL of the largest standard width that is not wider than the picture."""
+    url, w = ii.get("url", ""), ii.get("width", 0)
+    thumb = ii.get("thumburl", "")
+    if "/thumb/" in thumb:
+        return thumb
+    step = next((x for x in (3840, 1920, 1280, 960) if x < w), 0)
+    m = re.match(r"(https://upload\.wikimedia\.org/wikipedia/commons)/(\w/\w\w)/(.+)$", url.split("?")[0])
+    if not step or not m:
+        return ""                                   # too small anyway
+    return f"{m.group(1)}/thumb/{m.group(2)}/{m.group(3)}/{step}px-{m.group(3)}"
+
+
 def commons_image_iter(query, work, q):
     """Wikimedia Commons pictures: public-domain paintings, miniatures, photos (PD / CC0 / CC BY only).
     A 3840 px copy is downloaded; the picture gets the same slow zoom as other stills."""
@@ -1622,7 +1727,7 @@ def commons_image_iter(query, work, q):
         text = f"{title} {desc} {cats}"
         if not relevant(query, text, strict=False) or BLOCK.search(title) or COLLAGE.search(desc) or avoided(text):
             continue
-        src = ii.get("thumburl") or ii.get("url")
+        src = commons_thumb(ii)
         if not src or not src.lower().split("?")[0].endswith((".jpg", ".jpeg", ".png")):
             continue
         dest = work / "footage" / f"commonsimg_{short_hash(title)}{Path(src.split('?')[0]).suffix.lower()}"
@@ -1683,7 +1788,127 @@ def take_turns(gens):
                 gens.remove(g)
 
 
+TIMES = {}              # stage -> seconds (zaman raporu)
+PRE_LEN = {}            # section number -> length of the first take (known before the pronunciation check)
+
+
+def tick(stage, t0):
+    TIMES[stage] = TIMES.get(stage, 0.0) + time.time() - t0
+    return time.time()
+
+
+def time_report():
+    total = sum(v for k, v in TIMES.items() if "paralel" not in k)
+    lines = ["Zaman raporu (dakika):"] + [f"  {k:<30} {v / 60:6.1f}" for k, v in TIMES.items()]
+    return chr(10).join(lines + [f"  {'TOPLAM':<30} {total / 60:6.1f}"])
+
+
 LIBRARY = HERE / "kutuphane"
+VIDEOS = HERE / "videolar"
+ARCHIVE = {}            # clip id -> {"file", "videos", "text", "category"}   (work/arsiv.json)
+REJECTED = set()        # clip ids that failed a check that never changes (text, blur, size): not downloaded again
+USED_BEFORE = set()     # clip ids used in an EARLIER video: not chosen automatically (fresh footage first)
+PROBE_FILE = [None]
+_SAVE_LOCK = threading.Lock()
+
+
+def clip_id(p):
+    """Same id for the preview copy and the 4K file of one Pixabay video."""
+    name = Path(p).name
+    m = re.match(r"(pixabay_\d+)_", name)
+    return m.group(1) if m else Path(name).stem
+
+
+def save_probes():
+    if PROBE_FILE[0]:
+        with _SAVE_LOCK:
+            PROBE_FILE[0].write_text(json.dumps(PROBES.copy()), encoding="utf-8")
+
+
+def save_json(path, data):
+    with _SAVE_LOCK:
+        Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def permanent_reject(p, q):
+    """True when a clip failed a check that does not depend on the video (text/logo, blur, size)."""
+    if p.suffix.lower() not in IMG_EXT and not q.video_ok(*probe_dims(p)):
+        return True
+    if PROBES.get(f"T|{p}|{q.ocr_frames}"):
+        return True
+    return bool(q.max_blur and PROBES.get(f"B|{p}", 0) > q.max_blur)
+
+
+def previously_used(queries, extra_text, category, exclude=(), limit=8):
+    """Clips of earlier videos (library first, then the local archive) that fit this section - offered on the
+    approval page in their own row, never chosen automatically."""
+    words = {w for x in list(queries) + [extra_text] for w in re.findall(r"[a-z0-9]+", x.lower()) if w not in FILLER}
+    found, seen = [], {clip_id(x) for x in exclude}
+    folder, entries = library_index(category)
+    items = [(folder / e["file"], e.get("text", ""), e) for e in entries]
+    items += [(Path(e["file"]), e.get("text", ""), e) for e in ARCHIVE.values() if e.get("category") == category]
+    for f, text, e in items:
+        cid = clip_id(f)
+        if cid in seen or not f.exists() or blocked(f):
+            continue
+        hit = len(words & set(re.findall(r"[a-z0-9]+", text.lower())))
+        if hit:
+            seen.add(cid)
+            META.setdefault(f, {"source": e.get("source", "earlier video"), "title": e.get("title", f.name),
+                                "credit": e.get("credit", "")})
+            found.append((hit, f))
+    found.sort(key=lambda x: -x[0])
+    return [f for _, f in found[:limit]]
+
+
+def used_in(f):
+    return ARCHIVE.get(clip_id(f), {}).get("videos", [])
+
+
+def record_video(out, clips, clip_text, category):
+    """After a finished video: usage history (work/arsiv.json) and hard links in videolar/<video>/klipler/."""
+    folder = out.parent / "klipler"
+    folder.mkdir(exist_ok=True)
+    for c in clips:
+        cid = clip_id(c)
+        e = ARCHIVE.setdefault(cid, {"videos": []})
+        lib = LIBRARY / category / c.name
+        m = META.get(c, {})
+        e.update({"file": str(lib if lib.exists() else c), "category": category,
+                  "text": " ".join([e.get("text", ""), clip_text.get(c, "")])[-600:],
+                  "source": m.get("source", ""), "title": m.get("title", c.name), "credit": m.get("credit", "")})
+        if out.stem not in e["videos"]:
+            e["videos"].append(out.stem)
+        link = folder / c.name
+        if not link.exists():
+            try:
+                os.link(lib if lib.exists() else c, link)      # no extra disk space
+            except OSError:
+                pass
+
+
+def cleanup(work, keep, cap_gb=15.0):
+    """Delete what is only needed while a video is made, and keep the download cache under cap_gb."""
+    for d in ("segs", "sections", "frames", "qc", "review", "previews"):
+        shutil.rmtree(work / d, ignore_errors=True)
+    for f in ("visuals.mp4", "audio_mix.wav", "voice_all.wav", "voice_final.wav"):
+        (work / f).unlink(missing_ok=True)
+    for f in (work / "footage").glob("*_preview.mp4"):
+        if f not in keep:
+            f.unlink(missing_ok=True)
+    files = sorted((f for f in (work / "footage").iterdir() if f.is_file()), key=lambda f: f.stat().st_mtime)
+    size = sum(f.stat().st_size for f in files)
+    freed = 0
+    for f in files:
+        if size <= cap_gb * 2 ** 30:
+            break
+        if f in keep:
+            continue
+        n = f.stat().st_size
+        f.unlink(missing_ok=True)
+        size -= n
+        freed += n
+    return freed
 POOL_LOG = []           # (score, clip) of every suitable candidate of the section being filled
 REVIEW = None           # onayli_video.py puts its approval page here; None = fully automatic
 TRUSTED = set()         # clips you added yourself: the final check reports them but never replaces them
@@ -1735,7 +1960,6 @@ def save_to_library(clips, clip_text, category):
 def footage_iter(sources, query, work, keys, q):
     """Your clip library first, then real 16:9 videos (taking turns between the sites); NASA stills only after
     them - or, with --mix-stills, taking turns with the videos."""
-    yield from library_iter(query, q)
     makers = {"commons": lambda: commons_iter(query, work, q),
               "commons_images": lambda: commons_image_iter(query, work, q),
               "pexels": lambda: pexels_iter(query, work, keys["pexels"], q),
@@ -1746,6 +1970,17 @@ def footage_iter(sources, query, work, keys, q):
     yield from take_turns((s, query, makers[s]()) for s in sources if s in makers and s not in DISABLED)
     if "images" in sources and "images" not in DISABLED and not q.mix_stills:
         yield from take_turns([("images", query, nasa_image_iter(query, work, q))])
+
+
+def _locked(fn, lock):
+    def w(*args, **kw):
+        with lock:
+            return fn(*args, **kw)
+    return w
+
+
+Style.score = _locked(Style.score, LOCKS["clip"])
+Objects.find = _locked(Objects.find, LOCKS["obj"])
 
 
 def clip_length(p, q):
@@ -1787,14 +2022,8 @@ def clip_length(p, q):
         key = f"O|{short_hash(*sorted(RULES['forbid']), RULES['people'])}|{p}"
         if key not in PROBES:
             PROBES[key] = ""
-            start, n = CLIP_START.get(p, 0.0), 1 if still else 4
-            for i in range(n):
-                if still:
-                    f = small_copy(p, q.work)
-                else:
-                    f = q.work / f"obj_{i}.jpg"
-                    run(["ffmpeg", "-y", "-ss", f"{start + d * (i + 0.5) / n:.2f}", "-i", str(p), "-frames:v", "1",
-                         "-vf", "scale=1280:-2", str(f)])
+            frames_ = clip_frames(p, CLIP_START.get(p, 0.0), 0 if still else d, SHARED_N[0], q.work)
+            for f in frames_[::max(1, len(frames_) // 4)][:4]:
                 why = forbidden_objects(f, q.category)
                 if why:
                     PROBES[key] = why
@@ -1813,34 +2042,71 @@ def gather_clips(queries, need, work, sources, keys, q, max_clip, used, durs, ma
     for x in queries:
         print(f"    search: {x}")
     iters = [footage_iter(sources, x, work, keys, q) for x in queries]
-    while iters and total < need * max(1.0, choose):
-        for it in list(iters):
-            try:
-                p = next(it)
-            except StopIteration:
-                iters.remove(it)
-                continue
-            if p is None or p in used or p in seen or blocked(p):
-                continue
-            seen.add(p)
+    target = need * max(1.0, choose)
+
+    def judge(p):
+        try:
             if p not in durs:
                 durs[p] = clip_length(p, q)
             if not durs[p]:
-                continue
+                if permanent_reject(p, q):
+                    REJECTED.add(clip_id(p))
+                save_probes()
+                return None
             if p.suffix.lower() not in IMG_EXT and not p.name.startswith("commonsimg_") \
                     and probe_dims(p)[0] < q.min_w:
-                continue                            # below the resolution wanted in this pass
+                return None                         # below the resolution wanted in this pass
             score = 1.0
             if style and q.style_min:
                 score, why = style_check(p, CLIP_START.get(p, 0.0), 0 if p.suffix.lower() in IMG_EXT else durs[p],
                                          3, q.work, q.style_min, *style)
                 if score < q.style_min:
                     print(f"      skip (does not match the wanted look, looks like '{why}', {score:.2f}): {p.name}")
-                    continue
-            pool.append((score, p))
-            total += min(durs[p], max_clip)
-            if total >= need * max(1.0, choose):
+                    return None
+            save_probes()
+            return score
+        except Exception as e:                      # one broken file must not stop the video
+            print(f"      skip (could not be checked: {e}): {p.name}")
+            return None
+
+    def advance(it):
+        try:
+            return next(it)                         # searches and downloads the next candidate of this term
+        except StopIteration:
+            return StopIteration
+        except Exception as e:
+            print(f"      (search stopped: {e})")
+            return StopIteration
+
+    running, loading = {}, {}                       # check jobs, download jobs (one per search term)
+    with ThreadPoolExecutor(WORKERS) as ex, ThreadPoolExecutor(WORKERS) as dl:
+        while (iters or running or loading) and total < target:
+            for it in iters:                        # keep up to WORKERS downloads going
+                if len(loading) >= WORKERS or len(running) >= WORKERS * 2:
+                    break
+                if it not in loading.values():
+                    loading[dl.submit(advance, it)] = it
+            if not running and not loading:
                 break
+            done, _ = wait(list(running) + list(loading), return_when=FIRST_COMPLETED)
+            for fut in done:
+                if fut in loading:
+                    it = loading.pop(fut)
+                    p = fut.result()
+                    if p is StopIteration:
+                        iters.remove(it)
+                    elif p is not None and p not in used and p not in seen and not blocked(p) \
+                            and clip_id(p) not in USED_BEFORE:
+                        seen.add(p)
+                        running[ex.submit(judge, p)] = p
+                    continue
+                p = running.pop(fut)
+                score = fut.result()
+                if score is not None:
+                    pool.append((score, p))
+                    total += min(durs[p], max_clip)
+        for fut in list(running) + list(loading):
+            fut.cancel()
     clips, have, scenes = [], 0.0, {}
     for score, p in sorted(pool, key=lambda x: -x[0]):     # best match with the wanted look first
         if max_stills is not None and p.suffix.lower() in IMG_EXT and \
@@ -1908,7 +2174,7 @@ def render_video_seg(src, dst, start, length, dim):
     vf = "scale=1920:1080:force_original_aspect_ratio=increase:flags=lanczos,crop=1920:1080,setsar=1"
     vf += (dim_filter(src) if dim else "") + f",fps={FPS},tpad=stop_mode=clone:stop_duration=10,scale=out_range=tv,format=yuv420p"
     run(["ffmpeg", "-y", "-ss", f"{start:.3f}", "-i", str(src), "-frames:v", str(frames(length)), "-an",
-         "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", str(dst)])
+         "-vf", vf, *venc(16), str(dst)])
 
 
 def render_still_seg(src, dst, length, dim, variant, work):
@@ -1924,7 +2190,7 @@ def render_still_seg(src, dst, length, dim, variant, work):
     vf = f"zoompan=z='{z}':x='(iw-iw/zoom)*{ax}':y='(ih-ih/zoom)*{ay}':d=1:s=1920x1080:fps={FPS}"
     vf += (dim_filter(src) if dim else "") + ",setsar=1,scale=out_range=tv,format=yuv420p"
     run(["ffmpeg", "-y", "-loop", "1", "-framerate", str(FPS), "-i", str(prep), "-frames:v", str(n),
-         "-an", "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", str(dst)])
+         "-an", "-vf", vf, *venc(16), str(dst)])
 
 
 def plan_section(length, clips, durs, max_clip, xfade):
@@ -1991,7 +2257,7 @@ def build_section(num, length, plan, work, a, fade_in=0.0, fade_out=0.0):
     for s in segs:
         cmd += ["-i", str(s)]
     run(cmd + ["-filter_complex", ";".join(graph), "-map", "[v]", "-frames:v", str(frames(length)),
-               "-c:v", "libx264", "-preset", a.preset, "-crf", str(a.crf), "-r", str(FPS),
+               *venc(a.crf, a.preset), "-r", str(FPS),
                "-pix_fmt", "yuv420p", "-color_range", "tv", str(out)])
     return out
 
@@ -2356,36 +2622,39 @@ def final_check(out, res, a, work):
             problems[c] = reason
 
     use_ocr = a.ocr_frames > 0
-    for i, f in enumerate(frames_):
+
+    def frame_issue(i, f):
         t = i * step
         if t < 2.5 or t > total - 3.5:          # fade in / fade out
-            continue
+            return None
         if i < len(stats):
             avg, high, ymax = stats[i]
             if a.max_brightness and avg > a.max_brightness * 1.25 or a.max_highlights and high > a.max_highlights * 1.15:
-                flag(t, f"too bright (average {avg:.0f}, highlights {high:.0f})")
-                continue
+                return f"too bright (average {avg:.0f}, highlights {high:.0f})"
             if ymax < 45:
-                flag(t, "empty / black picture")
-                continue
+                return "empty / black picture"
         why_obj = forbidden_objects(f)
         if why_obj:
-            flag(t, f"not allowed in this video: {why_obj}")
-            continue
+            return f"not allowed in this video: {why_obj}"
         style = res.get("styles", {}).get(section_at(t))
         if STYLE and a.style_min and style:
             sc, why = STYLE[0].score(f, *style)
             if sc < a.style_min * 0.8:
-                flag(t, f"does not match the wanted look (looks like '{why}')")
-                continue
+                return f"does not match the wanted look (looks like '{why}')"
         if use_ocr:
-            if not _OCR:
-                from rapidocr_onnxruntime import RapidOCR
-                _OCR.append(RapidOCR())
-            found, _ = _OCR[0](str(f))
+            eng = ocr_engine()
+            with LOCKS["ocr"]:
+                found, _ = eng(str(f))
             words = [x[1] for x in (found or []) if float(x[2]) >= 0.5 and len(x[1].strip()) >= 2]
             if words:
-                flag(t, f"text/logo on screen: '{' '.join(words)[:40]}'")
+                return f"text/logo on screen: '{' '.join(words)[:40]}'"
+        return None
+
+    with ThreadPoolExecutor(WORKERS) as ex:
+        issues = list(ex.map(lambda x: frame_issue(*x), enumerate(frames_)))
+    for i, why in enumerate(issues):
+        if why:
+            flag(i * step, why)
 
     m = measure_lufs(["-i", str(out)], [])
     if m:
@@ -2559,6 +2828,10 @@ def main():
     g.add_argument("--min-width", type=int, default=1920, help="videos: minimum width (1920 = Full HD)")
     g.add_argument("--preview-first", action="store_true",
                    help="(approval mode) download small copies of the candidates; 4K only for the clips you choose")
+    g.add_argument("--keep-work", dest="cleanup", action="store_false",
+                   help="do not delete the in-between files in the work folder after the video is finished")
+    g.add_argument("--no-gpu", dest="gpu", action="store_false",
+                   help="do not use the graphics card (models and video encoding on the processor only)")
     g.add_argument("--choose", type=float, default=2.5,
                    help="look at this many times the footage a section needs and keep the best (1 = first found)")
     g.add_argument("--mix-stills", action="store_true",
@@ -2596,7 +2869,8 @@ def main():
                    help="save the clips of the finished video to kutuphane/<category>/ (used first next time; "
                         "onayli_video.py does this with the clips you approved)")
     g = ap.add_argument_group("video")
-    g.add_argument("--max-clip", type=float, default=15.0, help="max seconds of one clip in a row")
+    g.add_argument("--max-clip", type=float, default=0,
+                   help="max seconds of one clip in a row (0 = automatic: 15 s, 25 s for videos over 15 minutes)")
     g.add_argument("--xfade", type=float, default=1.5, help="crossfade seconds between clips (0 = hard cuts)")
     g.add_argument("--no-dim", dest="dim", action="store_false", help="do not darken the footage")
     g.add_argument("--crf", type=int, default=20, help="video quality (lower = better, bigger file)")
@@ -2631,6 +2905,10 @@ def main():
     if not sections:
         sys.exit("No text found in the script.")
     apply_settings(a, all_sections)
+    GPU[0] = a.gpu
+    if not a.max_clip:                              # long sleep videos: longer shots, half as many clips
+        long_video = sum(estimate_minutes(x, a) for x in all_sections) > 15
+        a.max_clip = 25.0 if long_video else 15.0
     self_test()
     if not a.plan_only:
         memory_check()
@@ -2662,15 +2940,29 @@ def main():
     if a.check_voice or a.fix_voice:
         check_voice(sections, Path(a.work), a, lex, a.fix_voice)
         return
+    voice_job = {}
     if a.voice_check:
         try:
             import faster_whisper  # noqa: F401
-            print("Checking the pronunciation (Whisper) ...")
-            check_voice(sections, Path(a.work), a, lex, True)
-            lex = load_lexicon(a.lexicon)
-            _WHISPER.clear()                            # free its memory before the picture checks
-            import gc
-            gc.collect()
+            _t = time.time()
+            for s in sections:                          # first takes: every section's length is known now
+                PRE_LEN[s["num"]] = synth_section(s["num"], s["text"], Path(a.work), a, lex)[1]
+            tick("1 seslendirme", _t)
+            print("Checking the pronunciation (Whisper) in the background - the footage search starts now ...")
+
+            def _voice_check():
+                t0 = time.time()
+                try:
+                    check_voice(sections, Path(a.work), a, lex, True)
+                except Exception as e:
+                    voice_job["error"] = e
+                voice_job["secs"] = time.time() - t0
+                _WHISPER.clear()                        # free its memory
+                import gc
+                gc.collect()
+
+            voice_job["thread"] = threading.Thread(target=_voice_check, daemon=True)
+            voice_job["thread"].start()
         except ImportError:
             print("Note: faster-whisper is not installed, pronunciation is not checked.")
     keys = {"pexels": os.environ.get("PEXELS_API_KEY", "").strip(),
@@ -2711,11 +3003,43 @@ def main():
     work = Path(a.work)
     (work / "footage").mkdir(parents=True, exist_ok=True)
     probe_file = work / "probe_cache.json"
+    PROBE_FILE[0] = probe_file
     if probe_file.exists():
         PROBES.update(json.loads(probe_file.read_text(encoding="utf-8")))
-    out = Path(a.out) if a.out else Path(a.script).with_suffix(".mp4")
+    if a.out:
+        out = Path(a.out)
+    else:                                           # every video gets its own folder
+        stem = Path(a.script).stem
+        out = VIDEOS / stem / f"{stem}.mp4"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if not a.out and Path(a.script).resolve() != (out.parent / "metin.txt").resolve():
+        shutil.copy2(a.script, out.parent / "metin.txt")
+    arch_file, rej_file, resume_file = work / "arsiv.json", work / "rejected.json", out.parent / "bolumler.json"
+    if arch_file.exists():
+        ARCHIVE.update(json.loads(arch_file.read_text(encoding="utf-8")))
+    if rej_file.exists():
+        REJECTED.update(json.loads(rej_file.read_text(encoding="utf-8")))
+    USED_BEFORE.update(cid for cid, e in ARCHIVE.items() if any(v != out.stem for v in e.get("videos", [])))
+    RESUME = json.loads(resume_file.read_text(encoding="utf-8")) if resume_file.exists() else {}
 
     durs, quality_log, section_notes, clip_text = {}, [], [], {}
+
+    def voice_done():
+        """Wait for the background pronunciation check (if any). True when it ran."""
+        nonlocal lex
+        th = voice_job.pop("thread", None)
+        if not th:
+            return False
+        if th.is_alive():
+            print("waiting for the pronunciation check to finish ...")
+        t0 = time.time()
+        th.join()
+        TIMES["1b telaffuz kontrolu (paralel)"] = voice_job.get("secs", 0.0)
+        tick("1c telaffuz icin bekleme", t0)
+        if "error" in voice_job:
+            print(f"Note: the pronunciation check stopped with an error: {voice_job['error']}")
+        lex = load_lexicon(a.lexicon)
+        return True
 
     def build_once():
         used, used_amb = set(), set()
@@ -2724,14 +3048,33 @@ def main():
         secs = []
         for idx, s in enumerate(sections):
             print(f"[{s['num']}] {s['title']}")
-            wav, length, _ = synth_section(s["num"], s["text"], work, a, lex)
+            _t = time.time()
+            if "thread" in voice_job and s["num"] in PRE_LEN:
+                wav, length = None, PRE_LEN[s["num"]]  # final take comes after the pronunciation check
+            else:
+                wav, length, _ = synth_section(s["num"], s["text"], work, a, lex)
+            _t = tick("1 seslendirme", _t)
             print(f"  voice: {length:.0f}s")
 
             queries = s["queries"] or fallback
             style = section_style(s)
             POOL_LOG.clear()
             q.style = style
-            if a.clips_dir:
+            rkey = short_hash(s["text"], *queries, *s.get("look", []), a.category)
+            rs = RESUME.get(str(s["num"]), {})
+            resumed = None
+            if rs.get("key") == rkey and rs.get("clips") and all(Path(x).exists() and not blocked(Path(x)) for x in rs["clips"]):
+                for x, m in rs.get("meta", {}).items():
+                    META.setdefault(Path(x), m)
+                resumed = [Path(x) for x in rs["clips"]]
+                POOL_LOG.extend((sc, Path(x)) for x, sc in rs.get("pool", []) if Path(x).exists())
+                for c in [c for _, c in POOL_LOG] + resumed:
+                    if c not in durs:
+                        durs[c] = clip_length(c, q) or duration(c) or 8.0
+                print(f"  footage of this section was already gathered in an earlier run ({len(resumed)} clips)")
+            if resumed:
+                clips = resumed
+            elif a.clips_dir:
                 clips = local_clips(a.clips_dir, queries, q, durs)
             else:
                 q.min_w = max(a.min_width, a.prefer_width)           # first: 2K or better only
@@ -2762,6 +3105,14 @@ def main():
                                           a.max_clip, used | set(clips), durs, None, style)
                     q.style_min = old_style
                     section_notes.append(f"section {s['num']}: few matching clips, search widened (look check relaxed)")
+                if len(clips) < need_n:                     # then: clips of earlier videos (not fresh)
+                    old = [c for c in previously_used(queries, " ".join(s.get("look", [])), a.category, clips)
+                           if c not in used]
+                    for c in old:
+                        durs.setdefault(c, clip_length(c, q) or duration(c))
+                    clips += old[:need_n - len(clips)]
+                    if old:
+                        section_notes.append(f"section {s['num']}: not enough fresh footage, used clip(s) of earlier videos")
                 if len(clips) < need_n:                     # last resort: good footage of other sections
                     extra = [c for c in sorted(used, key=str) if c not in clips and not blocked(c)]
                     clips += extra[:need_n - len(clips)]
@@ -2770,6 +3121,7 @@ def main():
             if not clips:
                 sys.exit(f"No footage found for section '{s['title']}'. Add terms: [TITLE | video_queries: ...]")
 
+            tick("2 goruntu toplama", _t)
             used |= set(clips)
             pool = {}
             for score, c in POOL_LOG:
@@ -2778,13 +3130,25 @@ def main():
                 pool.setdefault(c, 1.0)
             secs.append({"s": s, "idx": idx, "wav": wav, "length": length, "clips": list(clips), "queries": queries,
                          "pool": sorted(pool, key=lambda c: -pool[c]), "scores": pool})
+            RESUME[str(s["num"])] = {"key": rkey, "clips": [str(c) for c in clips],
+                                     "pool": [[str(c), sc] for c, sc in pool.items()],
+                                     "meta": {str(c): META[c] for c in pool if c in META}}
+            save_json(resume_file, RESUME)              # a crash later does not lose this section
+            save_json(rej_file, sorted(REJECTED))
             probe_file.write_text(json.dumps(PROBES), encoding="utf-8")
 
+        if voice_done():                            # final takes (after the pronunciation check)
+            for d in secs:
+                d["wav"], d["length"] = synth_section(d["s"]["num"], d["s"]["text"], work, a, lex)[:2]
         if REVIEW:                                  # approval page (onayli_video.py)
+            _t = time.time()
             REVIEW(secs, {"work": work, "a": a, "lex": lex, "durs": durs, "fs_key": fs_key, "sections": sections,
+                          "out": out,
                           "max_clip": a.max_clip, "q": q, "sources": sources, "keys": keys, "fallback": fallback})
             used = {c for d in secs for c in d["clips"]}
+            tick("3 onay sayfasi + 4K indirme", _t)
 
+        _t = time.time()
         t_section = 0.0
         for d in secs:
             s, idx, wav, length, clips, queries = d["s"], d["idx"], d["wav"], d["length"], d["clips"], d["queries"]
@@ -2810,6 +3174,7 @@ def main():
             plan_txt.append(f"{s['num']:2d}. {s['title']} ({length:.0f}s): " + ", ".join(c.name for c in clips)
                             + (f"\n      sound: {amb.name if isinstance(amb, Path) else f'synthetic {amb}'}" if amb else ""))
 
+        _t = tick("4 kurgu (bolumler)", _t)
         print("joining everything")
         (work / "plan.txt").write_text("\n".join(plan_txt), encoding="utf-8")
         write_list(audio_parts, work / "audio_list.txt")
@@ -2834,6 +3199,7 @@ def main():
         run(["ffmpeg", "-y", "-i", str(visuals), "-i", str(mix),
              "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
              "-movflags", "+faststart", "-t", f"{total:.3f}", str(out)])
+        tick("5 birlestirme + ses miksaji", _t)
         print(f"Video written: {out}  ({total / 60:.1f} min)")
         return {"visuals": visuals, "ambient": ambient, "drone": drone, "total": total,
                 "used": used, "used_amb": used_amb, "timeline": timeline, "music_note": music_note,
@@ -2845,7 +3211,9 @@ def main():
         if not a.final_check:
             break
         print(f"Final check of the finished video (round {attempt}) ...")
+        _t = time.time()
         problems, notes = final_check(out, res, a, work)
+        tick("6 son kontrol", _t)
         quality_log.append(f"Round {attempt}: " + (f"{len(problems)} clip(s) with problems" if problems else "OK"))
         quality_log += [f"   note: {n}" for n in section_notes]
         quality_log += [f"   {n}" for n in notes]
@@ -2877,6 +3245,21 @@ def main():
         m = META.get(c, {"source": "earlier run (see work/api_cache)", "title": c.name, "credit": ""})
         lines.append(f"- {m['source']}: {m['title']}" + (f"  - by/credit: {m['credit']}" if m["credit"] else ""))
     credits.write_text("\n".join(lines), encoding="utf-8")
+    final_clips = [c for c in res["used"] if c.suffix.lower() in VIDEO_EXT | IMG_EXT]
+    record_video(out, final_clips, clip_text, a.category)
+    save_json(arch_file, ARCHIVE)
+    save_json(rej_file, sorted(REJECTED))
+    mix = work / "audio_mix.wav"
+    if mix.exists() and not a.out:                  # the finished sound on its own (narration + music)
+        run(["ffmpeg", "-y", "-i", str(mix), "-c:a", "aac", "-b:a", "192k", str(out.parent / "ses_final.m4a")])
+    resume_file.unlink(missing_ok=True)
+    save_probes()
+    if a.cleanup:
+        freed = cleanup(work, set(final_clips))
+        print(f"cleaned up the work folder ({freed / 2 ** 30:.1f} GB of old downloads removed)")
+    tr = time_report()
+    out.with_name(out.stem + "_zaman_raporu.txt").write_text(tr, encoding="utf-8")
+    print(tr)
     print(f"Done: {out}\n  sources/credits: {credits}\n  footage per section: {work / 'plan.txt'}")
 
 if __name__ == "__main__":

@@ -20,3 +20,12 @@ pixabay_372910_3840    # auto: does not match the wanted look (looks like 'a noi
 
 pixabay_334401_3840    # auto: not allowed in this video: person
 pixabay_170137    # altin parilti duvar kagidi - uzay goruntusu degil
+
+pixabay_278197_1920    # auto: does not match the wanted look (looks like 'a noisy low reso
+
+pixabay_144043_3840    # auto: does not match the wanted look (looks like 'a noisy low reso
+
+commonsimg_7d33df96dd    # auto: does not match the wanted look (looks like 'a noisy low reso
+
+commonsimg_d93b42b148    # auto: does not match the wanted look (looks like 'a noisy low reso
+pixabay_364783_3840    # auto: does not match the wanted look (looks like 'a blurry, low qu

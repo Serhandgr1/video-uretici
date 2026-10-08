@@ -34,6 +34,41 @@ Ayrıntılı kullanım: `KULLANIM.txt`
 - Not: bir bölüme fazla klip seçilirse fazlasının kullanılmaması sorun değil (kullanıcı onayladı).
 - [ ] GitHub: proje private repo'ya konacak (aşağıya bak).
 
+- [x] GitHub: https://github.com/Serhandgr1/video-uretici (private). Kod değişince "GitHub'a gönder" denmesi yeterli.
+- [x] `yenivideofikriserhan.mp4` üretildi (7:45, 1080p). Son kontrol ~20+ dk sürünce kullanıcı isteğiyle durduruldu
+      (video sağlam). Kaynak listesi elle yeniden oluşturuldu: `yenivideofikriserhan_credits.txt`.
+- [ ] Onaylanan klipler bu videoda kütüphaneye KAYDEDİLMEDİ (son kontrol kesildi) — `work\plan.txt`'den kaydet.
+- [ ] Son kontrol çok yavaş (155 kare, düşük öncelikte 20+ dk): paralel + ekran kartı; onaylı modda daha hafif
+      son kontrol seçeneği (klipleri kullanıcı zaten gördü).
+- [ ] Windows Defender `work\` klasörünü taramasın mı? (4K indirmelerde ek yük) — kullanıcıya sorulacak.
+- Not: kullanıcı videonun kendisini izleyip yorumlayacak.
+
+## 8 Ekim (gündüz) — yapılanlar
+- [x] Test metni: `misir_test.txt` (2 bölüm, `ancient`). Testler kısa tutuluyor.
+- [x] Zaman raporu: her videonun yanında `<ad>_zaman_raporu.txt`.
+- [x] Hızlandırma: her adaydan tek FFmpeg ile 8 kare (OCR/nesne/CLIP aynı kareleri kullanır), adaylar 4'er
+      paralel kontrol, son kontrol paralel, telaffuz kontrolü görüntü toplamayla AYNI ANDA (arka planda).
+- [x] Ekran kartı: `onnxruntime-directml` kuruldu. RT-DETR 235→64 ms, OCR 795→270 ms (ekran kartında).
+      CLIP işlemcide kalır (quantize modeli DirectML'de çöküyor; işlemcide zaten 84 ms).
+      Ekran kartı modelleri tek kilitle sırayla çalışır (aynı anda kullanım çökme yapıyordu).
+      Video kodlama AMD `h264_amf`. Kapatmak için: `--no-gpu`.
+- [x] Ölçüm: eski kod 1 bölüm ~33 dk (video dosyasına kadar 32.8 dk); yeni kod 15.3 dk (daha çok indirmeyle).
+- [x] Her video kendi klasöründe: `videolar\<ad>\` (metin.txt, mp4, ses_final.m4a, raporlar, kaynaklar,
+      `klipler\` = kütüphane/arşiv dosyalarına bağlantı). `--out` verilirse eski davranış.
+- [x] Özgün içerik önce: önceki videolarda kullanılan klipler otomatik seçilmez (`work\arsiv.json` kullanım
+      geçmişi). Onay sayfasında ayrı, kesik çizgili satır: "Daha önce kullandıklarımız". Tam otomatik modda
+      sadece yeni içerik yetmezse kullanılır. Kütüphane artık aramada önce gelmiyor.
+- [x] Kesin elenen klipler (yazı, bulanık, düşük çözünürlük) `work\rejected.json` → tekrar indirilmez.
+- [x] Temizlik: video bitince ara dosyalar silinir, `work\footage` 15 GB sınırı (`--keep-work` ile kapatılır).
+- [x] Kaldığı yerden devam: her bölümün klip seçimi `videolar\<ad>\bolumler.json`; Whisper sonuçları ve
+      kontrol sonuçları anında kaydedilir; onay sayfasındaki seçim `secim.json` (sayfa yeniden açılırsa hazır gelir).
+- [x] Commons 429: orijinal yerine standart küçük resim genişliği (3840/1920/1280/960) isteniyor — çözüldü.
+- [x] Paralel indirme (4 aynı anda): 103 indirme 5.9 dk; 1 bölüm toplam 7.4 dk (sabah 33 dk idi).
+- [x] 15 dk'dan uzun videolarda sahne 25 sn (klip ihtiyacı yarıya iner). Tahmin: 1 saatlik video ~2-3 saat.
+- [x] Antik/tarih kategorilerinde modern yolcu gemisi yasak görünüm.
+- [ ] Sıradaki: ilk uzun (20-30 dk) gerçek video denemesi; Azure seslendirme.
+- [x] GitHub'a gönderildi (8 Ekim).
+
 ## Çalışan / son durum
 - `yenivideofikriserhan.txt` (kategori `prehistory`, 7 bölüm, ~8 dk) onaylı modda üretiliyordu.
   Sonucu izleyip değerlendir: özellikle 3. bölüm (lav/kanyon) ve 5. bölüm (fosiller).

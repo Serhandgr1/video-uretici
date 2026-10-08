@@ -64,6 +64,16 @@ class Page:
         self.cards = [list(d["pool"][:max(MAX_CANDIDATES, len(d["clips"]))]) for d in secs]
         for d, cards in zip(secs, self.cards):        # chosen clips are always on the page
             cards += [c for c in d["clips"] if c not in cards]
+        self.old = [mv.previously_used(d["queries"], " ".join(d["s"].get("look", [])), ctx["a"].category,
+                                       exclude=cards) for d, cards in zip(secs, self.cards)]
+        self.choice_file = ctx["out"].parent / "secim.json" if ctx.get("out") else None
+        saved = json.loads(self.choice_file.read_text(encoding="utf-8")) \
+            if self.choice_file and self.choice_file.exists() else {}
+        for d, cards, old in zip(secs, self.cards, self.old):      # your choice of an earlier run comes back
+            ids = set(saved.get(str(d["s"]["num"]), []))
+            again = [c for c in cards + old if mv.clip_id(c) in ids]
+            if again:
+                d["clips"] = again
         self.mine = set()                             # clips you uploaded yourself
         for d, cards in zip(secs, self.cards):        # (kept when the page opens again after the final check)
             for c in MY_CLIPS.get(d["s"]["num"], []):
@@ -92,7 +102,7 @@ class Page:
                 "still": c.suffix.lower() in mv.IMG_EXT, "name": c.name, "res": f"{w}x{h}",
                 "source": "senin videon" if c in self.mine else m.get("source", "").split(" (")[0],
                 "score": round(d["scores"].get(c, 0), 2), "chosen": chosen, "warn": warn,
-                "full": m.get("full_url", ""),
+                "full": m.get("full_url", ""), "used": ", ".join(mv.used_in(c)),
                 "secs": round(max_clip if dur == math.inf else min(dur, max_clip), 1)}
 
     def data(self):
@@ -101,7 +111,8 @@ class Page:
             out.append({"i": i, "num": d["s"]["num"], "title": d["s"]["title"], "length": round(d["length"], 1),
                         "text": " ".join(d["s"]["text"].split()[:40]), "voice": self.file_id(d["wav"]),
                         "terms": ", ".join(d["queries"]),
-                        "cards": [self.card(c, d, c in d["clips"]) for c in self.cards[i]]})
+                        "cards": [self.card(c, d, c in d["clips"]) for c in self.cards[i]],
+                        "old": [self.card(c, d, c in d["clips"]) for c in self.old[i]]})
         return out
 
     def retake(self, i):
@@ -192,6 +203,8 @@ section h2{margin:0 0 4px;font-size:17px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .cardx{background:var(--card);border:3px solid #444;border-radius:8px;overflow:hidden;cursor:pointer;position:relative}
 .cardx.on{border-color:var(--ok)}
+.cardx.old{border-style:dashed}
+.oldhead{margin:14px 0 6px;color:var(--muted);font-size:14px}
 .cardx video,.cardx img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
 .meta{padding:6px 8px;font-size:12px;color:var(--muted)}
 .meta .w{color:var(--warn)}
@@ -269,10 +282,17 @@ S.forEach(sec=>{
    <button id="up${sec.i}">Kendi videomu / fotoğrafımı ekle</button>
    <input type="file" id="f${sec.i}" accept="video/*,image/*" style="display:none">
    <span class="hint" id="h${sec.i}">Arama terimleri: ${esc(sec.terms)}</span></div>
-   <div class="grid" id="g${sec.i}"></div>`;
+   <div class="grid" id="g${sec.i}"></div>
+   <div class="oldhead" id="oh${sec.i}"></div><div class="grid" id="o${sec.i}"></div>`;
   m.appendChild(box);
   const g=box.querySelector('.grid');
   sec.cards.forEach(c=>addCard(sec,c,g,false));
+  if(sec.old.length){
+    document.getElementById('oh'+sec.i).textContent='Daha önce kullandıklarımız (bu bölümle ilgili) — istersen tıklayıp ekle:';
+    const og=document.getElementById('o'+sec.i);
+    sec.old.forEach(c=>{sec.cards.push(c);addCard(sec,c,og,false);og.lastChild.classList.add('old');
+      og.lastChild.querySelector('.meta').insertAdjacentHTML('beforeend',`<br>daha önce: ${esc(c.used||'kütüphane')}`)});
+  }
   count(sec);
   document.getElementById('r'+sec.i).onclick=async e=>{
     const b=e.target; b.disabled=true; b.textContent='Seslendiriliyor…';
@@ -439,6 +459,9 @@ def review(secs, ctx):
             d["clips"] = picked
             print(f"[{d['s']['num']}] your choice: {len(picked)} clip(s)"
                   + (f", {len(removed)} taken out" if removed else ""))
+    if page.choice_file:                              # remembered: a restart opens the page with this choice
+        page.choice_file.write_text(json.dumps({str(d["s"]["num"]): [mv.clip_id(c) for c in d["clips"]]
+                                                for d in secs}), encoding="utf-8")
     print("Thanks - building the video from your choice ...\n")
 
 

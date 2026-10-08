@@ -26,3 +26,4 @@ telaffuz_raporu.txt
 # local settings / secrets (API keys live in Windows environment variables, not in files)
 .env
 *.key
+_mv_baseline.py
