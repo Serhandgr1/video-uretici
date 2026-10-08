@@ -43,6 +43,32 @@ Ayrıntılı kullanım: `KULLANIM.txt`
 - [ ] Windows Defender `work\` klasörünü taramasın mı? (4K indirmelerde ek yük) — kullanıcıya sorulacak.
 - Not: kullanıcı videonun kendisini izleyip yorumlayacak.
 
+## SIRADAKİ BÜYÜK İŞ: Parçalı yapı (kullanıcı onayladı, 8 Ekim)
+Güvence: çalışan tek parça sürüm saklandı → git dalı `surum1-tek-parca`, tag `v1-tek-parca` (GitHub'da da),
+kopya `eski_kod/v1_tek_parca/` (OKU.txt geri dönüşü anlatıyor). Yeni sürüm kötü giderse oradan devam.
+Geliştirme ayrı klasörde (git worktree) yapılacak; kullanıcının çalışan klasörü bozulmayacak.
+
+Parçalar (her biri tek başına da çalışır; ortak masa = `videolar/<ad>/` proje klasörü):
+1. Seslendir: metin → bölüm sesleri + tam ses + bölüm süreleri + telaffuz raporu (`seslendir.bat`)
+2. Görüntü bul: metin (+ süreler; yoksa tahmin; dışarıdan ses gelirse Whisper ile bölüm başlarını bul) →
+   onay sayfası → seçilen klipler (`goruntu_bul.bat`)
+3. Müzik: süre + kategori → fon müziği (ayrı parça, kullanıcı uygun dedi)
+4. Montaj: ses + klipler + müzik → video + son kontrol + kaynaklar (`montaj.bat`)
+5. Hepsi: bugünkü gibi (`video_yap.bat`, `onayli_video_yap.bat`), paralellik korunur.
+Ayarlar: genel `ayarlar.txt` (anahtarlar, kaynak sırası, dil başına varsayılan ses) + metinde
+`[SETTINGS | voice_engine: azure | voice: kadin_1 | language: en | sources: pexels, pixabay]`; ses kataloğu.
+Kaynak arayüzü: her kaynak standart aday kartı döndürür (id, başlık, etiket, yazar, lisans, önizleme/küçük/tam
+adres, boyut, süre, tür) → önizleme eleme, küçük kopya/4K, kartlar, kaynak listesi, önceliklendirme hepsi ortak.
+İngilizce: ilk etapta İngilizce metni İngilizce okumak (dil ayarları: lead-in, sözlük, Whisper dili).
+Otomatik çeviri sonra.
+
+Aşamalar (her biri sonunda çalışan sistem + 3 test metniyle karşılaştırma + onay akışı gerçek tarayıcıda):
+- [ ] A1 Kodu parçalara böl (davranış aynı)
+- [ ] A2 Parçalar tek başına + .bat'lar + proje dosyası + kaldığı yerden devam
+- [ ] A3 Kaynak/ses arayüzleri, ayarlar.txt, ses kataloğu (kadın/erkek), Azure
+- [ ] A4 İngilizce desteği
+- [ ] A5 Etiketle önceliklendirme (kategori listesi + metinde `expect:`; hafif bonus; kartta "kubbe ✓"), sonra yapay zekâ görselleri (yerel, ayrı kaynak olarak; YouTube riski: az ve sadece gerçeği olmayan sahnelerde)
+
 ## 8 Ekim (gündüz) — yapılanlar
 - [x] Test metni: `misir_test.txt` (2 bölüm, `ancient`). Testler kısa tutuluyor.
 - [x] Zaman raporu: her videonun yanında `<ad>_zaman_raporu.txt`.
