@@ -2184,19 +2184,41 @@ def render_video_seg(src, dst, start, length, dim):
 
 
 def render_still_seg(src, dst, length, dim, variant, work):
-    """Slow 10% zoom (in or out) over a still that was cropped to 16:9 4K once."""
-    prep = work / "footage" / f"prep_{src.stem}.jpg"
-    if not prep.exists():
+    """Slow 10% zoom (in or out) over a still, drawn with sub-pixel accuracy (OpenCV, bicubic).
+    FFmpeg's zoompan rounds the crop to whole pixels every frame, which makes slow zooms jitter."""
+    import cv2
+    import numpy as np
+    W, H, Z = 1920, 1080, 0.10
+    base = work / "footage" / f"prep_{src.stem}.jpg"
+    if not base.exists():
         run(["ffmpeg", "-y", "-i", str(src), "-vf",
              "scale=3840:2160:force_original_aspect_ratio=increase:flags=lanczos,crop=3840:2160",
-             "-q:v", "2", str(prep)])
+             "-q:v", "2", str(base)])
+    img = cv2.imdecode(np.fromfile(str(base), np.uint8), cv2.IMREAD_COLOR)
+    sw, sh = round(W * (1 + Z)), round(H * (1 + Z))     # at the closest zoom 1 picture pixel = 1 video pixel
+    img = cv2.resize(img, (sw, sh), interpolation=cv2.INTER_AREA)
     n = max(1, frames(length))
-    z = f"1+{0.10 / n:.8f}*on" if variant % 2 == 0 else f"1.10-{0.10 / n:.8f}*on"
     ax, ay = ANCHORS[variant % len(ANCHORS)]
-    vf = f"zoompan=z='{z}':x='(iw-iw/zoom)*{ax}':y='(ih-ih/zoom)*{ay}':d=1:s=1920x1080:fps={FPS}"
-    vf += (dim_filter(src) if dim else "") + ",setsar=1,scale=out_range=tv,format=yuv420p"
-    run(["ffmpeg", "-y", "-loop", "1", "-framerate", str(FPS), "-i", str(prep), "-frames:v", str(n),
-         "-an", "-vf", vf, *venc(16), str(dst)])
+    vf = "setsar=1" + (dim_filter(src) if dim else "") + ",scale=out_range=tv,format=yuv420p"
+    proc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
+                             "-r", str(FPS), "-i", "-", "-frames:v", str(n), "-an", "-vf", vf, *venc(16), str(dst)],
+                            stdin=subprocess.PIPE)
+    try:
+        for i in range(n):
+            t = i / max(n - 1, 1)
+            zoom = 1 + Z * t if variant % 2 == 0 else 1 + Z * (1 - t)
+            cw, ch = sw / (1 + Z) * (1 + Z) / zoom, sh / (1 + Z) * (1 + Z) / zoom   # crop size in picture pixels
+            x0, y0 = (sw - cw) * ax, (sh - ch) * ay
+            k = W / cw
+            m = np.float32([[k, 0, -x0 * k], [0, k, -y0 * k]])
+            frame = cv2.warpAffine(img, m, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+            proc.stdin.write(frame.tobytes())
+    finally:
+        proc.stdin.close()
+        proc.wait()
+    if proc.returncode or not dst.exists():
+        raise RuntimeError(f"could not render the still {src.name}")
+    return dst
 
 
 PER_CLIP = {}           # clip id -> seconds you want it on screen (approval page), instead of max_clip
@@ -2256,7 +2278,8 @@ def build_section(num, length, plan, work, a, fade_in=0.0, fade_out=0.0):
     segs = []
     for n, (c, ss, d) in enumerate(plan):
         ext = d + (xfade if n < len(plan) - 1 else 0)   # extra time that the crossfade overlaps
-        seg = sdir / f"seg_{short_hash(c, ss, ext, a.dim and dim_filter(c), n + num)}.mp4"
+        smooth = "smooth1" if c.suffix.lower() in IMG_EXT else ""      # (new still motion: old parts not reused)
+        seg = sdir / f"seg_{short_hash(c, ss, ext, a.dim and dim_filter(c), n + num, smooth)}.mp4"
         if not seg.exists():
             if c.suffix.lower() in IMG_EXT:
                 render_still_seg(c, seg, ext, a.dim, n + num, work)
