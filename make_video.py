@@ -589,7 +589,9 @@ def main():
         if a.stage == "footage":                     # only choosing the clips: saved, no video yet
             f = out.parent / "secim.json"
             if not REVIEW:
-                save_json(f, {str(d["s"]["num"]): [clip_id(c) for c in d["clips"]] for d in secs})
+                saved = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+                saved.update({str(d["s"]["num"]): [clip_id(c) for c in d["clips"]] for d in secs})
+                save_json(f, saved)                 # other sections' choice (earlier --sections runs) is kept
             project_note("goruntu", bolumler=[{"num": d["s"]["num"], "baslik": d["s"]["title"],
                                                "sure": round(d["length"], 2), "klipler": [c.name for c in d["clips"]]}
                                               for d in secs])
