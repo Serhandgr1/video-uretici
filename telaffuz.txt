@@ -4,3 +4,5 @@
 #   biyolüminesans = biyo lüminesans
 Pangea = Pan-ge-a    # found by --fix-voice
 Pangea'nın = Pan ge a' nın    # found by --fix-voice
+Pangea = Pan-ge-a    # found by --fix-voice
+Pangea'nın = Pan ge a' nın    # found by --fix-voice

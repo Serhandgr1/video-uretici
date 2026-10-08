@@ -29,3 +29,9 @@ commonsimg_7d33df96dd    # auto: does not match the wanted look (looks like 'a n
 
 commonsimg_d93b42b148    # auto: does not match the wanted look (looks like 'a noisy low reso
 pixabay_364783_3840    # auto: does not match the wanted look (looks like 'a blurry, low qu
+
+pixabay_334434_3840    # auto: not allowed in this video: fire hydrant
+pixabay_134511_3840    # auto: does not match the wanted look (looks like 'a blurry, low qu
+pixabay_188108_3840    # auto: not allowed in this video: person
+pixabay_16134_3840    # auto: does not match the wanted look (looks like 'a blurry, low qu
+commonsimg_567179950b    # auto: does not match the wanted look (looks like 'a noisy low reso
