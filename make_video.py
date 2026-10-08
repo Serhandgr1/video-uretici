@@ -1918,6 +1918,7 @@ def cleanup(work, keep, cap_gb=15.0):
 POOL_LOG = []           # (score, clip) of every suitable candidate of the section being filled
 REVIEW = None           # onayli_video.py puts its approval page here; None = fully automatic
 TRUSTED = set()         # clips you added yourself: the final check reports them but never replaces them
+APPROVED = set()        # clips you chose on the approval page: a guess about their look does not replace them
 
 
 def library_index(category):
@@ -2670,6 +2671,9 @@ def final_check(out, res, a, work):
         mm = f"{int(t // 60)}:{int(t % 60):02d}"
         if c in TRUSTED:
             notes.append(f"{mm}  {reason}  ({c.name}, your own clip - kept)")
+            return
+        if c in APPROVED and "wanted look" in reason:   # you saw it and chose it: CLIP's guess does not overrule you
+            notes.append(f"{mm}  {reason}  ({c.name}, you chose it - kept)")
             return
         notes.append(f"{mm}  {reason}  ({c.name if c else '?'})")
         if c and c not in problems:

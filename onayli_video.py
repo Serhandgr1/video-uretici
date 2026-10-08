@@ -482,6 +482,7 @@ def review(secs, ctx):
             for c in removed:                         # you did not want it: not offered again in this run
                 mv.BLOCKED.append(c.stem.lower())
             d["clips"] = picked
+            mv.APPROVED.update(picked)
             print(f"[{d['s']['num']}] your choice: {len(picked)} clip(s)"
                   + (f", {len(removed)} taken out" if removed else ""))
     if page.choice_file:                              # remembered: a restart opens the page with this choice
