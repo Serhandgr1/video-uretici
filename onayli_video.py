@@ -472,9 +472,9 @@ def review(secs, ctx):
         a.music = "none"
     for i, d in enumerate(secs):
         ids = choice.get("sections", {}).get(str(i)) or []
-        for x, secs in choice.get("lens", {}).items():           # seconds you chose per clip
+        for x, seconds in choice.get("lens", {}).items():        # seconds you chose per clip
             if x in page.files:
-                mv.PER_CLIP[mv.clip_id(page.files[x])] = float(secs)
+                mv.PER_CLIP[mv.clip_id(page.files[x])] = float(seconds)
         picked = [page.files[x] for x in ids if x in page.files]
         removed = [c for c in d["clips"] if c not in picked]       # compared before the 4K swap
         picked = full_versions(picked, page.cards[i], ctx, d["s"]["num"])

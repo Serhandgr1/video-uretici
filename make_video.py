@@ -342,7 +342,8 @@ DRONES = {
 PROBES, META, DISABLED, BLOCKED = {}, {}, set(), []
 HERE = Path(__file__).resolve().parent
 CLIP_START = {}          # seconds skipped at the start of a video (intro, logo, title card)
-UA = {"User-Agent": "sleep-video-maker/1.0 (personal video project; python-requests)"}
+# Wikimedia asks for a User-Agent with a way to reach the author; generic ones get "429 Too many requests" sooner
+UA = {"User-Agent": "sleep-video-maker/1.1 (https://github.com/Serhandgr1/video-uretici; personal video project)"}
 # Commons licences that allow commercial use without share-alike: public domain, CC0, CC BY.
 COMMONS_OK = re.compile(r"^(public domain|pd|cc0|cc[ -]?zero|cc[ -]by(?![ -]?(sa|nc|nd))([ -][\d.]+)?)$", re.I)
 
@@ -1047,6 +1048,11 @@ def _fetch(url, dest):
     for attempt in range(3):
         try:
             with requests.get(url, stream=True, timeout=120, headers=UA) as r:
+                if r.status_code == 429 and attempt < 2:     # too many requests: wait as asked, then again
+                    wait = min(int(r.headers.get("Retry-After", "20") or 20), 60)
+                    print(f"      (server busy, waiting {wait} s): {dest.name}")
+                    time.sleep(wait)
+                    continue
                 r.raise_for_status()
                 if int(r.headers.get("Content-Length") or 0) > MAX_DOWNLOAD:
                     PROBES[f"BIG|{url}"] = True
