@@ -1,0 +1,9 @@
+Bu klasor: 8 Ekim 2026'daki CALISAN tek parca surumun kopyasi (sadece bakmak icin).
+
+Bu surume TAMAMEN geri donmek icin (proje klasorunde komut penceresinde):
+    git checkout surum1-tek-parca
+Yeni surume geri gecmek icin:
+    git checkout main
+
+Ayni surum GitHub'da da duruyor: dal "surum1-tek-parca", isaret (tag) "v1-tek-parca".
+Not: bu klasordeki dosyalar buradan calistirilmaz (modeller ve klasorler ana proje klasorunde).
