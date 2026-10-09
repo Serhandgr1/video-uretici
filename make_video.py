@@ -635,6 +635,15 @@ def main():
             keep = set(dedupe(list(clips) + sorted((c for c in pool if c not in clips), key=lambda c: -pool[c]), work,
                               also=[c for c in used if c not in clips]))
             pool = {c: v for c, v in pool.items() if c in keep}     # no near-identical cards on the page
+            pre, have = [], 0.0                     # pre-selection: no look-alikes, only as much as the section needs
+            for c in clips:                         # (also for sections gathered by an older version)
+                photo = c.suffix.lower() in IMG_EXT
+                if photo and a.max_stills and sum(x.suffix.lower() in IMG_EXT for x in pre) >= a.max_stills:
+                    continue                        # photo limit of the section
+                if c in keep and have < length:
+                    pre.append(c)
+                    have += min(STILL_SECS[0], a.max_clip) if durs.get(c) == math.inf else min(durs.get(c) or 8.0, a.max_clip)
+            clips = pre or clips
             secs.append({"s": s, "idx": idx, "wav": wav, "length": length, "clips": list(clips), "queries": queries,
                          "pool": sorted(pool, key=lambda c: -pool[c]), "scores": pool, "rkey": rkey})
             RESUME[s["id"]] = {"key": rkey, "num": s["num"], "title": s["title"], "clips": [str(c) for c in clips],
