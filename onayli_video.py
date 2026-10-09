@@ -70,7 +70,7 @@ class Page:
         saved = json.loads(self.choice_file.read_text(encoding="utf-8")) \
             if self.choice_file and self.choice_file.exists() else {}
         for d, cards, old in zip(secs, self.cards, self.old):      # your choice of an earlier run comes back
-            ids = saved.get(str(d["s"]["num"]), [])
+            ids = mv.choice_for(saved, d) or []
             again = sorted((c for c in cards + old if mv.clip_id(c) in ids), key=lambda c: ids.index(mv.clip_id(c)))
             if again:
                 d["clips"] = again
@@ -488,7 +488,7 @@ def review(secs, ctx):
     if page.choice_file:                              # remembered: a restart opens the page with this choice
         f = page.choice_file                          # keep the choice of sections not on this page
         saved = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-        saved.update({str(d["s"]["num"]): [mv.clip_id(c) for c in d["clips"]] for d in secs})
+        mv.remember_choice(saved, secs)
         saved["_lens"] = {**saved.get("_lens", {}), **mv.PER_CLIP}
         page.choice_file.write_text(json.dumps(saved), encoding="utf-8")
     print("Thanks - building the video from your choice ...\n")

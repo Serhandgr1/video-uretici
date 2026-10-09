@@ -283,18 +283,26 @@ def clean_md(s):
     return re.sub(r"\*+|__", "", s).strip()
 
 
+def section_slug(text):
+    """'THE CONTINENTS AT REST - PANGEA' -> 'the-continents-at-rest-pangea'"""
+    tr = str.maketrans("çğıöşüâîûÇĞİÖŞÜÂÎÛ", "cgiosuaiucgiosuaiu")
+    return re.sub(r"[^a-z0-9]+", "-", text.translate(tr).lower()).strip("-")[:50] or "bolum"
+
+
 def parse_header(h):
     """'SECTION 1: TITLE | video_queries: a, b | ambient_audio: c, d' -> title, video terms, sound terms"""
     parts = [p.strip() for p in h.split("|")]
     title = HEADER_PREFIX.sub("", parts[0]).strip()
-    video, ambient, look, not_look = [], [], [], []
+    video, ambient, look, not_look, sid = [], [], [], [], ""
     for p in parts[1:]:
         key, sep, val = p.partition(":")
         if not sep:
             key, val = "", p
         vals = [x.strip() for x in val.split(",") if x.strip()]
         key = norm(key).replace(" ", "_")
-        if any(k in key for k in ("ambi", "audio", "sound", "ses")):
+        if key in ("id", "kimlik"):              # a fixed name for the section (keeps its clips if the title changes)
+            sid = val.strip()
+        elif any(k in key for k in ("ambi", "audio", "sound", "ses")):
             ambient += vals
         elif key.startswith(("not_look", "no_look", "avoid_look", "olmasin")):
             not_look += vals
@@ -302,7 +310,7 @@ def parse_header(h):
             look += vals
         else:                                   # video_queries / queries / arama / plain list
             video += vals
-    return title, video, ambient, look, not_look
+    return title, video, ambient, look, not_look, sid
 
 
 def parse_script(path):
@@ -328,9 +336,9 @@ def parse_script(path):
                     SETTINGS[norm(key).strip().replace("-", "_").replace(" ", "_")] = val.strip()
             continue
         if h is not None:
-            title, video, ambient, look, not_look = parse_header(h)
+            title, video, ambient, look, not_look, sid = parse_header(h)
             cur = {"title": title, "queries": video, "ambient": ambient, "look": look, "not_look": not_look,
-                   "lines": []}
+                   "id": sid, "lines": []}
             sections.append(cur)
             continue
         if re.fullmatch(r"-{3,}|_{3,}", s):
@@ -362,9 +370,15 @@ def parse_script(path):
                 out.append(dict(sec, text=part.strip()))
         else:
             out.append(dict(sec, text=text))
+    seen = set()
     for n, s in enumerate(out, 1):
         s["num"] = n
         s["title"] = s["title"] or f"Part {n}"
+        sid = section_slug(s.get("id") or s["title"])       # stays the same when sections are added or moved
+        while sid in seen:
+            sid += "-2"
+        seen.add(sid)
+        s["id"] = sid
         s["auto"] = not s["queries"]
         if s["auto"]:
             s["queries"] = auto_queries(s["title"], s["text"])

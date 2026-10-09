@@ -14,7 +14,7 @@ import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
-from .ortak import (APPROVED, BLOCKED, CLIP_START, FPS, IMG_EXT, LOCKS, PROBES, SHARED_N, TRUSTED, WORKERS, frames, run, short_hash, venc, write_list)
+from .ortak import (STILL_SECS, APPROVED, BLOCKED, CLIP_START, FPS, IMG_EXT, LOCKS, PROBES, SHARED_N, TRUSTED, WORKERS, frames, run, short_hash, venc, write_list)
 from .analiz import (STYLE, clip_frames, forbidden_objects, ocr_engine)
 from .muzik import (measure_lufs)
 
@@ -101,7 +101,6 @@ def render_still_seg(src, dst, length, dim, variant, work):
     return dst
 
 
-STILL_SECS = [8.0]      # longest time a photo is on screen (12 s in long videos)
 PER_CLIP = {}           # clip id -> seconds you want it on screen (approval page), instead of max_clip
 
 

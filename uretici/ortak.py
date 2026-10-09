@@ -315,6 +315,7 @@ def save_json(path, data):
     with _SAVE_LOCK:
         Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
 POOL_LOG = []           # (score, clip) of every suitable candidate of the section being filled
+STILL_SECS = [8.0]      # longest time a photo is on screen (12 s in long videos)
 TRUSTED = set()         # clips you added yourself: the final check reports them but never replaces them
 APPROVED = set()        # clips you chose on the approval page: a guess about their look does not replace them
 

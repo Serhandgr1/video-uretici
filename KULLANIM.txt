@@ -171,3 +171,16 @@ parcanin ne zaman bittigini yazar):
   montaj.bat metin.txt         -> kayitli ses + secilen klipler + muzik ile video (arama / onay sayfasi yok)
 Hepsi birden: onayli_video_yap.bat metin.txt  ya da  video_yap.bat metin.txt (eskisi gibi).
 Ornek: sadece seslendirme istiyorsan seslendir.bat yeter. Montaji tekrar yapmak icin montaj.bat yeterli.
+
+METNI SONRADAN DEGISTIRMEK (bolum ekleme / silme / tasima)
+-----------------------------------------------------------
+Her bolum basligindan bir kimlik alir (ornek: "THE CONTINENTS AT REST - PANGEA" -> the-continents-at-rest-pangea).
+Secimlerin (secim.json) bu kimlikle, toplanan klipler bolumun icerigiyle hatirlanir; bolum numarasi onemli degil.
+  - Bolum ekle (araya ya da sona): seslendir.bat metin.txt  ->  goruntu_bul.bat metin.txt --sections <yeni no>
+    -> montaj.bat metin.txt
+  - Bolum sil (bastan, aradan, sondan): seslendir.bat metin.txt  ->  montaj.bat metin.txt
+  - Bolumun yazisini degistir: seslendir.bat (sadece degisen paragraflar seslendirilir); istersen
+    goruntu_bul.bat --sections <no> ile secimini kontrol et (sayfa eski secimle acilir); montaj.bat
+  - Basligi degistireceksen ve secimin kalsin istiyorsan, basliga sabit bir kimlik ver:
+      [SECTION 2: YENI BASLIK | id: pangea | video_queries: ...]
+Montaj, secimi olmayan bir bolum gorurse ya da bolum secimden sonra degistiyse ekrana yazar (WARNING / note).

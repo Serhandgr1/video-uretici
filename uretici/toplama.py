@@ -14,8 +14,8 @@ import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
-from .ortak import (CLIP_START, FILLER, IMG_EXT, META, POOL_LOG, REJECTED, USED_BEFORE, VIDEO_EXT, WORKERS, blocked, clip_id, probe_dims, save_probes)
-from .analiz import (clip_length, permanent_reject, style_check)
+from .ortak import (STILL_SECS, CLIP_START, FILLER, IMG_EXT, META, POOL_LOG, REJECTED, USED_BEFORE, VIDEO_EXT, WORKERS, blocked, clip_id, probe_dims, save_probes)
+from .analiz import (dedupe, clip_length, permanent_reject, style_check)
 from .kaynaklar import (footage_iter)
 
 
@@ -74,6 +74,7 @@ def gather_clips(queries, need, work, sources, keys, q, max_clip, used, durs, ma
             if not running and not loading:
                 break
             done, _ = wait(list(running) + list(loading), return_when=FIRST_COMPLETED)
+            on_screen = (lambda c: min(STILL_SECS[0], max_clip) if durs[c] == math.inf else min(durs[c], max_clip))
             for fut in done:
                 if fut in loading:
                     it = loading.pop(fut)
@@ -89,11 +90,16 @@ def gather_clips(queries, need, work, sources, keys, q, max_clip, used, durs, ma
                 score = fut.result()
                 if score is not None:
                     pool.append((score, p))
-                    total += min(durs[p], max_clip)
+                    total += on_screen(p)
         for fut in list(running) + list(loading):
             fut.cancel()
     clips, have, scenes = [], 0.0, {}
+    on_screen = (lambda c: min(STILL_SECS[0], max_clip) if durs[c] == math.inf else min(durs[c], max_clip))
+    near_dup = set(pool_paths := [p for _, p in sorted(pool, key=lambda x: -x[0])]) - \
+        set(dedupe(pool_paths, work, also=[c for c in used if c.exists()]))
     for score, p in sorted(pool, key=lambda x: -x[0]):     # best match with the wanted look first
+        if p in near_dup:
+            continue                                # looks nearly the same as a better one (photo series)
         if max_stills is not None and p.suffix.lower() in IMG_EXT and \
                 sum(1 for c in clips if c.suffix.lower() in IMG_EXT) >= max_stills:
             continue                                # enough paintings/photos in this section
@@ -103,7 +109,7 @@ def gather_clips(queries, need, work, sources, keys, q, max_clip, used, durs, ma
         if scene:
             scenes[scene] = scenes.get(scene, 0) + 1
         clips.append(p)
-        have += min(durs[p], max_clip)
+        have += on_screen(p)
         if have >= need:
             break
     if len(pool) > len(clips):

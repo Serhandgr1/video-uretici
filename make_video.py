@@ -56,16 +56,60 @@ from uretici.kaynaklar import *  # noqa: F401,F403  (make_video.X keeps working)
 from uretici.toplama import *  # noqa: F401,F403  (make_video.X keeps working)
 from uretici.muzik import *  # noqa: F401,F403  (make_video.X keeps working)
 from uretici.montaj import *  # noqa: F401,F403  (make_video.X keeps working)
-from uretici.ortak import (APPROVED, ARCHIVE, FALLBACK_QUERIES, GPU, HERE, IMG_EXT, LIBRARY, META, POOL_LOG, PRE_LEN, PROBES, PROBE_FILE, REJECTED, TIMES, USED_BEFORE, VIDEOS, VIDEO_EXT, blocked, clip_id, duration, load_blocklist, memory_check, run, save_json, save_probes, short_hash, tick, time_report, write_list)
+from uretici.ortak import (STILL_SECS, APPROVED, ARCHIVE, FALLBACK_QUERIES, GPU, HERE, IMG_EXT, LIBRARY, META, POOL_LOG, PRE_LEN, PROBES, PROBE_FILE, REJECTED, TIMES, USED_BEFORE, VIDEOS, VIDEO_EXT, blocked, clip_id, duration, load_blocklist, memory_check, run, save_json, save_probes, short_hash, tick, time_report, write_list)
 from uretici.metin import (AVOID, AVOID_ALWAYS, BLOCK, COLLAGE, LOOK, PROFILES, RULES, SETTINGS, SOUND_BLOCK, auto_ambient, compile_block, detect_category, parse_script, section_style)
 from uretici.ses import (LEXICON_HEADER, _WHISPER, check_voice, estimate_minutes, load_lexicon, synth_section, voice_chain)
 from uretici.analiz import (MODERN_OBJECTS, OBJECTS, Objects, Quality, STYLE, Style, VEHICLES, clip_length, object_names)
 from uretici.kaynaklar import (previously_used, record_video, save_to_library)
 from uretici.toplama import (gather_clips, local_clips)
 from uretici.muzik import (build_ambient_track, build_music_bed, combine_beds, drone_source, loudnorm_2pass, mix_layers, pick_ambient)
-from uretici.montaj import (STILL_SECS, PER_CLIP, ban_clips, best_offset, build_section, cleanup, extend_video, final_check, plan_section)
+from uretici.montaj import (PER_CLIP, ban_clips, best_offset, build_section, cleanup, extend_video, final_check, plan_section)
 
 REVIEW = None           # onayli_video.py puts its approval page here; None = fully automatic
+
+
+LEGACY = {}             # old saved files keyed by section number: number -> content key of that section
+
+
+def choice_for(saved, d):
+    """The saved clip ids of a section (secim.json): by the section's id. An old file keyed by numbers is
+    moved over only when that number had the same content - a removed or inserted section never gets the
+    clips of another one. -> list, or None when there is no choice for this section."""
+    sid = d["s"]["id"]
+    if sid in saved:
+        return saved[sid]
+    for n, key in LEGACY.items():
+        if key == d.get("rkey") and n in saved:
+            saved[sid] = saved.pop(n)
+            saved.setdefault("_keys", {})[sid] = key
+            return saved[sid]
+    return None
+
+
+def remember_choice(saved, secs):
+    """secim.json: this run's sections by id, with their content key (to notice a change later)."""
+    for d in secs:
+        choice_for(saved, d)                        # (moves an old numbered entry first)
+        saved[d["s"]["id"]] = [clip_id(c) for c in d["clips"]]
+        saved.setdefault("_keys", {})[d["s"]["id"]] = d.get("rkey", "")
+
+
+def pid_alive(pid):
+    """Is this process still running? (tasklist: os.kill would END the process on Windows)"""
+    r = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH", "/FO", "CSV"], capture_output=True, text=True)
+    return f'"{pid}"' in r.stdout
+
+
+def other_runs(work):
+    """Other runs of this program that use the same work folder right now (their 'running' marks)."""
+    found = []
+    for f in work.glob("calisiyor_*.txt"):
+        pid = f.stem.split("_")[-1]
+        if pid.isdigit() and int(pid) != os.getpid() and pid_alive(int(pid)):
+            found.append(f.read_text(encoding="utf-8", errors="ignore").strip() or pid)
+        elif pid.isdigit() and int(pid) != os.getpid():
+            f.unlink(missing_ok=True)               # left behind by a run that was closed
+    return found
 
 
 def pick_sections(sections, spec):
@@ -375,6 +419,10 @@ def main():
     (work / "footage").mkdir(parents=True, exist_ok=True)
     probe_file = work / "probe_cache.json"
     PROBE_FILE[0] = probe_file
+    mark = work / f"calisiyor_{os.getpid()}.txt"     # "this run is using the work folder"
+    mark.write_text(f"{Path(a.script).name} ({a.stage})", encoding="utf-8")
+    import atexit
+    atexit.register(lambda: mark.unlink(missing_ok=True))
     if probe_file.exists():
         PROBES.update(json.loads(probe_file.read_text(encoding="utf-8")))
     if a.out:
@@ -392,6 +440,7 @@ def main():
         REJECTED.update(json.loads(rej_file.read_text(encoding="utf-8")))
     USED_BEFORE.update(cid for cid, e in ARCHIVE.items() if any(v != out.stem for v in e.get("videos", [])))
     RESUME = json.loads(resume_file.read_text(encoding="utf-8")) if resume_file.exists() else {}
+    LEGACY.update({k: v.get("key") for k, v in RESUME.items() if k.isdigit() and isinstance(v, dict)})
 
     durs, quality_log, section_notes, clip_text = {}, [], [], {}
 
@@ -400,6 +449,8 @@ def main():
         data = json.loads(proj_file.read_text(encoding="utf-8")) if proj_file.exists() else {}
         data.setdefault("asamalar", {})[stage] = time.strftime("%Y-%m-%d %H:%M")
         data["metin"] = Path(a.script).name
+        if "klipler" in info:                       # chosen in groups (--sections): keep the others
+            info["klipler"] = {**data.get("klipler", {}), **info["klipler"]}
         data.update(info)
         save_json(proj_file, data)
 
@@ -418,7 +469,15 @@ def main():
         saved = json.loads(f.read_text(encoding="utf-8"))
         PER_CLIP.update({k: float(v) for k, v in saved.get("_lens", {}).items()})
         for d in secs:
-            ids = saved.get(str(d["s"]["num"]), [])
+            ids = choice_for(saved, d)
+            n, t = d["s"]["num"], d["s"]["title"]
+            if ids is None:
+                print(f"[{n}] WARNING: no saved choice for '{t}' - the automatic choice is used "
+                      f"(goruntu_bul.bat ... --sections {n} to choose)")
+                continue
+            if saved.get("_keys", {}).get(d["s"]["id"], d["rkey"]) != d["rkey"]:
+                print(f"[{n}] note: '{t}' was changed after you chose its clips - your choice is used "
+                      f"(goruntu_bul.bat ... --sections {n} to check it)")
             files = [c for c in (find_clip(x) for x in ids) if c]
             if files:
                 d["clips"] = files
@@ -448,12 +507,13 @@ def main():
         vdir = out.parent / "ses"
         vdir.mkdir(exist_ok=True)
         parts, info = [], []
-        for s in sections:
+        for s in all_sections:                      # (sections not in --sections come from the cache)
             wav, length, _ = synth_section(s["num"], s["text"], work, a, lex)
             dst = vdir / f"bolum_{s['num']:02d}.wav"
             shutil.copy2(wav, dst)
             parts.append(wav)
-            info.append({"num": s["num"], "baslik": s["title"], "sure": round(length, 2), "ses": f"ses/{dst.name}"})
+            info.append({"num": s["num"], "id": s["id"], "baslik": s["title"], "sure": round(length, 2),
+                         "ses": f"ses/{dst.name}"})
         write_list(parts, work / "audio_list.txt")
         run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(work / "audio_list.txt"),
              "-c", "copy", str(work / "voice_all.wav")])
@@ -499,7 +559,9 @@ def main():
             POOL_LOG.clear()
             q.style = style
             rkey = short_hash(s["text"], *queries, *s.get("look", []), a.category)
-            rs = RESUME.get(str(s["num"]), {})
+            rs = RESUME.get(s["id"], {})
+            if rs.get("key") != rkey:                   # moved / renamed section: find it by its content
+                rs = next((v for v in RESUME.values() if isinstance(v, dict) and v.get("key") == rkey), {})
             resumed = None
             if rs.get("key") == rkey and rs.get("clips") and all(Path(x).exists() and not blocked(Path(x)) for x in rs["clips"]):
                 for x, m in rs.get("meta", {}).items():
@@ -534,13 +596,17 @@ def main():
                                           keys, q, a.max_clip, used | set(clips), durs,
                                           max(0, a.max_stills - sum(1 for c in clips if c.suffix.lower() in IMG_EXT))
                                           if a.max_stills else None, style)
-                need_n = max(3, math.ceil(length / 12))     # never one picture looping for a whole section
+                need_n = max(3, math.ceil(length / a.max_clip))     # enough different clips: none has to repeat
                 if len(clips) < need_n:
                     print(f"  only {len(clips)} suitable clip(s), widening the search")
                     old_style = q.style_min
                     q.style_min = old_style * 0.7 if old_style else old_style
-                    clips += gather_clips(list(dict.fromkeys(queries + fallback)), length, work, sources, keys, q,
-                                          a.max_clip, used | set(clips), durs, None, style)
+                    have = sum(min(STILL_SECS[0], a.max_clip) if durs[c] == math.inf else min(durs[c], a.max_clip)
+                               for c in clips)
+                    clips += gather_clips(list(dict.fromkeys(queries + fallback)), max(length - have, length / need_n),
+                                          work, sources, keys, q, a.max_clip, used | set(clips), durs,
+                                          max(0, a.max_stills - sum(1 for c in clips if c.suffix.lower() in IMG_EXT))
+                                          if a.max_stills else None, style)
                     q.style_min = old_style
                     section_notes.append(f"section {s['num']}: few matching clips, search widened (look check relaxed)")
                 if len(clips) < need_n:                     # then: clips of earlier videos (not fresh)
@@ -566,9 +632,12 @@ def main():
                 pool[c] = max(score, pool.get(c, 0.0))
             for c in clips:
                 pool.setdefault(c, 1.0)
+            keep = set(dedupe(list(clips) + sorted((c for c in pool if c not in clips), key=lambda c: -pool[c]), work,
+                              also=[c for c in used if c not in clips]))
+            pool = {c: v for c, v in pool.items() if c in keep}     # no near-identical cards on the page
             secs.append({"s": s, "idx": idx, "wav": wav, "length": length, "clips": list(clips), "queries": queries,
-                         "pool": sorted(pool, key=lambda c: -pool[c]), "scores": pool})
-            RESUME[str(s["num"])] = {"key": rkey, "clips": [str(c) for c in clips],
+                         "pool": sorted(pool, key=lambda c: -pool[c]), "scores": pool, "rkey": rkey})
+            RESUME[s["id"]] = {"key": rkey, "num": s["num"], "title": s["title"], "clips": [str(c) for c in clips],
                                      "pool": [[str(c), sc] for c, sc in pool.items()],
                                      "meta": {str(c): META[c] for c in pool if c in META}}
             save_json(resume_file, RESUME)              # a crash later does not lose this section
@@ -592,11 +661,9 @@ def main():
             f = out.parent / "secim.json"
             if not REVIEW:
                 saved = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-                saved.update({str(d["s"]["num"]): [clip_id(c) for c in d["clips"]] for d in secs})
+                remember_choice(saved, secs)
                 save_json(f, saved)                 # other sections' choice (earlier --sections runs) is kept
-            project_note("goruntu", bolumler=[{"num": d["s"]["num"], "baslik": d["s"]["title"],
-                                               "sure": round(d["length"], 2), "klipler": [c.name for c in d["clips"]]}
-                                              for d in secs])
+            project_note("goruntu", klipler={d["s"]["id"]: [c.name for c in d["clips"]] for d in secs})
             return None
 
         _t = time.time()
@@ -715,7 +782,10 @@ def main():
         run(["ffmpeg", "-y", "-i", str(mix), "-c:a", "aac", "-b:a", "192k", str(out.parent / "ses_final.m4a")])
     resume_file.unlink(missing_ok=True)
     save_probes()
-    if a.cleanup:
+    busy = other_runs(work) if a.cleanup else []
+    if busy:
+        print(f"work folder not cleaned up: another run is using it ({', '.join(busy)}) - next time")
+    elif a.cleanup:
         freed = cleanup(work, set(final_clips))
         print(f"cleaned up the work folder ({freed / 2 ** 30:.1f} GB of old downloads removed)")
     project_note("montaj", video=out.name)

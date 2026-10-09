@@ -197,7 +197,55 @@ class Style:
         return float(share[worst]), bad_label
 
 
+    def embed(self, image_path):
+        """CLIP fingerprint of the centre of a picture (unit vector): near-identical pictures are close to 1."""
+        import numpy as np
+        from PIL import Image
+        im = Image.open(image_path).convert("RGB")
+        w, h = im.size
+        f = 224 / min(w, h)
+        im = im.resize((max(224, round(w * f)), max(224, round(h * f))), Image.BICUBIC)
+        w, h = im.size
+        c = im.crop(((w - 224) // 2, (h - 224) // 2, (w - 224) // 2 + 224, (h - 224) // 2 + 224))
+        a = ((np.asarray(c, np.float32) / 255 - self.mean) / self.std).transpose(2, 0, 1)[None]
+        e = self.vis.run(None, {"pixel_values": a})[0][0]
+        return e / np.linalg.norm(e)
+
+
 STYLE = []
+DUP_SIM = 0.88          # measured: same scene / same photo series 0.88-0.98, different scenes about 0.7
+_VEC = {}
+
+
+def picture_vec(p, work):
+    """Fingerprint of a clip (its middle frame) or a photo; None without the CLIP model."""
+    if not STYLE:
+        return None
+    if p not in _VEC:
+        try:
+            if p.suffix.lower() in IMG_EXT:
+                f = small_copy(p, work)
+            else:
+                start = CLIP_START.get(p, 0.0)
+                f = clip_frames(p, start, max(1.0, (duration(p) - start) * 0.85), 3, work)[1]
+            _VEC[p] = STYLE[0].embed(f)
+        except Exception:
+            _VEC[p] = None
+    return _VEC[p]
+
+
+def dedupe(paths, work, also=()):
+    """Keep the order, drop a picture that looks nearly the same as one kept before it (or as one in 'also',
+    e.g. the clips of other sections) - Commons has whole series of the same scene."""
+    keep, vecs = [], [v for v in (picture_vec(p, work) for p in also) if v is not None]
+    for p in paths:
+        v = picture_vec(p, work)
+        if v is not None and any(float(v @ u) >= DUP_SIM for u in vecs):
+            continue
+        keep.append(p)
+        if v is not None:
+            vecs.append(v)
+    return keep
 
 # Objects that must never be on screen (COCO class names, found by the object detector).
 VEHICLES = ["car", "bus", "truck", "motorbike", "bicycle", "train", "aeroplane"]   # names as the model uses them
@@ -417,6 +465,7 @@ def _locked(fn, lock):
 
 Style.score = _locked(Style.score, LOCKS["clip"])
 Objects.find = _locked(Objects.find, LOCKS["obj"])
+Style.embed = _locked(Style.embed, LOCKS["clip"])
 
 
 def clip_length(p, q):
