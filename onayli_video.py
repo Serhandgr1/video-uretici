@@ -203,7 +203,7 @@ section{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin
 section h2{margin:0 0 4px;font-size:17px}
 .text{color:var(--muted);font-size:14px;margin:4px 0 10px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-.count{font-weight:600}.count.bad{color:var(--warn)}
+.count{font-weight:600}.count.ok{color:var(--ok)}.count.warn{color:var(--warn)}.count.bad{color:#f85149}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .cardx{background:var(--card);border:3px solid #444;border-radius:8px;overflow:hidden;cursor:pointer;position:relative}
 .cardx.on{border-color:var(--ok)}
@@ -243,11 +243,20 @@ flex-direction:column;gap:10px}
 const S = __DATA__;
 const m = document.getElementById('m');
 function esc(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML}
+function cover(sec){   // t: seconds as chosen, m: seconds the clips can give at most (photos 1.5x)
+  let t=0,m=0,n=0;
+  sec.cards.forEach(c=>{if(c.chosen){n++;t+=c.secs;m+=c.still?c.secs*1.5:Math.max(c.max||0,c.secs)}});
+  return {t,m,n};
+}
 function count(sec){
-  const el=document.getElementById('c'+sec.i);
-  let t=0,n=0; sec.cards.forEach(c=>{if(c.chosen){t+=c.secs;n++}});
-  el.textContent=`Bölüm ${sec.length} sn — seçili ${n} klip, ${t.toFixed(0)} sn görüntü`;
-  el.classList.toggle('bad', n===0 || t < sec.length*0.6);
+  const el=document.getElementById('c'+sec.i), {t,m,n}=cover(sec), L=sec.length;
+  let msg=`Bölüm ${L} sn — seçili ${n} klip, ${t.toFixed(0)} sn görüntü`;
+  el.className='count';
+  if(n===0){msg+=' — klip seç'; el.classList.add('bad');}
+  else if(t>=L){el.classList.add('ok');}
+  else if(m>=L){msg+=` — ${(L-t).toFixed(0)} sn eksik: klipler biraz uzun gösterilecek (fark edilmez)`; el.classList.add('warn');}
+  else {msg+=` — ${(L-m).toFixed(0)} sn eksik: bazı klipler tekrar edecek, klip eklemen iyi olur`; el.classList.add('bad');}
+  el.textContent=msg;
 }
 function openBig(c){
   const box=document.getElementById('mbox');
@@ -347,8 +356,8 @@ S.forEach(sec=>{
 document.getElementById('go').onclick=async()=>{
   const empty=S.filter(s=>!s.cards.some(c=>c.chosen));
   if(empty.length){alert('Her bölümde en az bir klip seçili olmalı: '+empty.map(s=>s.num).join(', '));return}
-  const short=S.filter(s=>{let t=0;s.cards.forEach(c=>{if(c.chosen)t+=c.secs});return t<s.length*0.6});
-  if(short.length && !confirm('Bazı bölümlerde görüntü az ('+short.map(s=>s.num).join(', ')+'), klipler tekrar edecek. Yine de devam?'))return;
+  const short=S.filter(s=>{const {m,n}=cover(s);return n>0 && m<s.length});
+  if(short.length && !confirm('Şu bölümlerde görüntü yetmiyor, bazı klipler tekrar edecek: '+short.map(s=>s.num).join(', ')+'. Yine de devam?'))return;
   const body={music:document.getElementById('music').checked,
     sections:Object.fromEntries(S.map(s=>[s.i,s.order.filter(id=>s.cards.some(c=>c.id===id&&c.chosen))])),
     lens:Object.fromEntries(S.flatMap(s=>s.cards.filter(c=>c.chosen&&!c.still).map(c=>[c.id,c.secs])))};

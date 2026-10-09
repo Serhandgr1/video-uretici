@@ -124,12 +124,43 @@ def best_offset(c, d, win, style, work):
     return PROBES[key]
 
 
+STRETCH_STILL = 1.5     # a photo may stay up to 1.5x its normal time when a section is short of footage
+
+
+def stretch(length, clips, durs, max_clip, offs, lens):
+    """Seconds per clip. When the chosen clips are a little shorter than the section, each one is shown a bit
+    longer (as far as its usable part allows; a photo up to 1.5x) instead of repeating a clip at the end.
+    offs (where each clip starts) is moved earlier when a longer piece no longer fits after it."""
+    photo = {c: c.suffix.lower() in IMG_EXT for c in clips}
+    base = {c: min(STILL_SECS[0], max_clip) if photo[c] else min(lens.get(c, max_clip), durs[c]) for c in clips}
+    room = {c: base[c] * STRETCH_STILL if photo[c] else max(durs[c], base[c]) for c in clips}
+    want = dict(base)
+    for _ in range(4):                              # spread the missing seconds over the clips that can take more
+        missing = length - sum(want.values())
+        free = [c for c in clips if want[c] < room[c] - 1e-6]
+        if missing <= 1e-6 or not free:
+            break
+        weight = sum(base[c] for c in free)
+        for c in free:
+            want[c] = min(room[c], want[c] + missing * base[c] / weight)
+    out = dict(lens)
+    for c in clips:
+        if want[c] > base[c] + 1e-6:
+            out[c] = want[c]
+            if not photo[c]:
+                offs[c] = max(0.0, min(offs.get(c, 0.0), durs[c] - want[c]))
+        elif photo[c]:
+            out.setdefault(c, base[c])
+    return out
+
+
 def plan_section(length, clips, durs, max_clip, xfade, firsts=None, lens=None):
     """Cut the section time into pieces (clip, start, seconds). No piece is shorter than min_seg.
     firsts: where each clip starts (its best part), lens: seconds wanted per clip (else max_clip)."""
     min_seg = max(2 * xfade, 3.0)
-    plan, t, k, offs = [], 0.0, 0, dict(firsts or {})
-    lens = lens or {}
+    offs = dict(firsts or {})
+    lens = stretch(length, clips, durs, max_clip, offs, lens or {})
+    plan, t, k = [], 0.0, 0
     while length - t > 1e-6:
         c = clips[k % len(clips)]
         k += 1
@@ -138,12 +169,12 @@ def plan_section(length, clips, durs, max_clip, xfade, firsts=None, lens=None):
             ss = 0.0
         avail = durs[c] - ss
         if c.suffix.lower() in IMG_EXT:
-            avail = min(avail, STILL_SECS[0])       # a photo is on screen 8 s at most (12 s in long videos)
+            avail = min(avail, lens.get(c, STILL_SECS[0]))   # a photo: 8 s (12 s in long videos), a bit more if stretched
         rem = length - t
         d = min(lens.get(c, max_clip), avail, rem)
         if 0 < rem - d < min_seg:               # do not leave a tiny piece at the end
             short = min_seg - (rem - d)
-            d = rem if (rem <= avail or d - short < min_seg) else d - short
+            d = rem if (rem <= avail + 0.5 or d - short < min_seg) else d - short   # (0.5 s: frame rounding)
         d = min(rem, math.floor(d * FPS + 1e-6) / FPS)
         plan.append((c, CLIP_START.get(c, 0.0) + ss, d))
         offs[c] = ss + d
