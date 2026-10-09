@@ -37,3 +37,9 @@ pixabay_16134_3840    # auto: does not match the wanted look (looks like 'a blur
 commonsimg_567179950b    # auto: does not match the wanted look (looks like 'a noisy low reso
 
 commonsimg_96599799b0    # auto: does not match the wanted look (looks like 'a blurry, low qu
+
+pixabay_219833_3840    # auto: not allowed in this video: train
+pixabay_282939_3840    # auto: too bright (average 72, highlights 222)
+pixabay_50214_2560    # auto: not allowed in this video: person
+commonsimg_a1ea1d6569    # auto: not allowed in this video: person
+pixabay_45341_1920    # auto: not allowed in this video: person

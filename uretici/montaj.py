@@ -198,7 +198,7 @@ def build_section(num, length, plan, work, a, fade_in=0.0, fade_out=0.0):
                 render_video_seg(c, seg, ss, ext, a.dim)
         segs.append(seg)
 
-    out = work / "sections" / f"section_{num:02d}_{short_hash(*segs, length, xfade, a.crf, a.preset, fade_in, fade_out)}.mp4"
+    out = work / "sections" / f"section_{num:02d}_{short_hash(*segs, length, xfade, a.crf, a.preset, fade_in, fade_out, a.bitrate)}.mp4"
     out.parent.mkdir(exist_ok=True)
     if out.exists():
         return out
@@ -222,7 +222,7 @@ def build_section(num, length, plan, work, a, fade_in=0.0, fade_out=0.0):
     for s in segs:
         cmd += ["-i", str(s)]
     run(cmd + ["-filter_complex", ";".join(graph), "-map", "[v]", "-frames:v", str(frames(length)),
-               *venc(a.crf, a.preset), "-r", str(FPS),
+               *venc(a.crf, a.preset, a.bitrate), "-r", str(FPS),
                "-pix_fmt", "yuv420p", "-color_range", "tv", str(out)])
     return out
 
@@ -295,7 +295,7 @@ def final_check(out, res, a, work):
         if c in TRUSTED:
             notes.append(f"{mm}  {reason}  ({c.name}, your own clip - kept)")
             return
-        if c in APPROVED and "wanted look" in reason:   # you saw it and chose it: CLIP's guess does not overrule you
+        if c in APPROVED and ("wanted look" in reason or "too bright" in reason):   # you saw it and chose it
             notes.append(f"{mm}  {reason}  ({c.name}, you chose it - kept)")
             return
         notes.append(f"{mm}  {reason}  ({c.name if c else '?'})")

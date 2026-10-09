@@ -282,6 +282,9 @@ def main():
     g.add_argument("--xfade", type=float, default=1.5, help="crossfade seconds between clips (0 = hard cuts)")
     g.add_argument("--no-dim", dest="dim", action="store_false", help="do not darken the footage")
     g.add_argument("--crf", type=int, default=20, help="video quality (lower = better, bigger file)")
+    g.add_argument("--bitrate", default="8M",
+                   help="finished video: about this many bits per second (YouTube advises 8M for 1080p; "
+                        "30 min = about 1.8 GB)")
     g.add_argument("--preset", default="medium", help="x264 preset (veryfast = quicker, slow = smaller)")
     g.add_argument("--extend", type=float, help="also write a long version of this many hours, e.g. 3 or 8")
     g.add_argument("--no-final-check", dest="final_check", action="store_false",
@@ -482,11 +485,17 @@ def main():
                 print(f"[{n}] note: '{t}' was changed after you chose its clips - your choice is used "
                       f"(goruntu_bul.bat ... --sections {n} to check it)")
             files = [c for c in (find_clip(x) for x in ids) if c]
+            missing = len(ids) - len(files)         # files deleted meanwhile (not the ones taken out below)
+            gone = [c for c in files if blocked(c)]
+            files = [c for c in files if not blocked(c)]
+            if gone:
+                print(f"[{n}] {len(gone)} of your clips taken out by the final check (see the quality report); "
+                      f"the others are shown a bit longer - goruntu_bul.bat ... --sections {n} to pick others")
             if files:
                 d["clips"] = files
                 APPROVED.update(files)                  # you chose them: a look guess does not replace them
-            if len(files) < len(ids):
-                print(f"[{d['s']['num']}] note: {len(ids) - len(files)} chosen clip(s) not found any more")
+            if missing:
+                print(f"[{d['s']['num']}] note: {missing} chosen clip(s) not found any more")
 
     def voice_done():
         """Wait for the background pronunciation check (if any). True when it ran."""
@@ -544,6 +553,15 @@ def main():
 
     def build_once():
         used, used_amb = set(), set()
+        saved_f = out.parent / "secim.json"
+        saved_all = json.loads(saved_f.read_text(encoding="utf-8")) if saved_f.exists() else {}
+        here = {s["id"] for s in sections}
+        taken = set()                               # clip ids chosen for sections not in this run
+        for k, ids in saved_all.items():
+            if not k.startswith("_") and not k.isdigit() and k not in here:
+                taken |= set(ids)
+                used |= {c for c in (find_clip(x) for x in ids) if c}
+        USED_BEFORE.update(taken)                   # (preview copies and 4K files share the clip id)
         section_notes.clear()
         audio_parts, video_parts, amb_parts, plan_txt, timeline = [], [], [], [], []
         secs = []
@@ -575,7 +593,16 @@ def main():
                     if c not in durs:
                         durs[c] = clip_length(c, q) or duration(c) or 8.0
                 print(f"  footage of this section was already gathered in an earlier run ({len(resumed)} clips)")
-            if resumed:
+            mine = None
+            if a.stage == "assemble":                   # your saved choice: no new search for this section
+                ids = choice_for(dict(saved_all), {"s": s, "rkey": rkey})
+                mine = [c for c in (find_clip(x) for x in ids or []) if c and not blocked(c)]
+                for c in mine:
+                    if c not in durs:
+                        durs[c] = clip_length(c, q) or (math.inf if c.suffix.lower() in IMG_EXT else duration(c))
+            if mine:
+                clips = mine
+            elif resumed:
                 clips = resumed
             elif a.clips_dir:
                 clips = local_clips(a.clips_dir, queries, q, durs)
@@ -641,6 +668,8 @@ def main():
             pre, have = [], 0.0                     # pre-selection: no look-alikes, only as much as the section needs
             for c in clips:                         # (also for sections gathered by an older version)
                 photo = c.suffix.lower() in IMG_EXT
+                if clip_id(c) in taken:
+                    continue                        # already chosen for another section
                 if photo and a.max_stills and sum(x.suffix.lower() in IMG_EXT for x in pre) >= a.max_stills:
                     continue                        # photo limit of the section
                 if c in keep and have < length:

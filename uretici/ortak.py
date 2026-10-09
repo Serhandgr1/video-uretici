@@ -237,8 +237,16 @@ def amf_ok():
     return GPU[0] and _AMF[0]
 
 
-def venc(crf, preset="veryfast"):
-    """Video encoder options: AMD hardware encoder when available (much faster), otherwise x264."""
+def venc(crf, preset="veryfast", rate=None):
+    """Video encoder options: AMD hardware encoder when available (much faster), otherwise x264.
+    rate (e.g. '8M'): the finished video - about that many bits per second, never much more."""
+    if rate:
+        mbit = float(str(rate).rstrip("Mm"))
+        peak, buf = f"{mbit * 1.5:g}M", f"{mbit * 2:g}M"
+        if amf_ok():
+            return ["-c:v", "h264_amf", "-quality", "quality", "-rc", "vbr_peak",
+                    "-b:v", rate, "-maxrate", peak, "-bufsize", buf]
+        return ["-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-maxrate", peak, "-bufsize", buf]
     if amf_ok():
         qp = max(12, int(crf) - 1)
         return ["-c:v", "h264_amf", "-quality", "quality", "-rc", "cqp",
