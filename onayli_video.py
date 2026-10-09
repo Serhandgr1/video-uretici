@@ -252,10 +252,11 @@ function count(sec){
   const el=document.getElementById('c'+sec.i), {t,m,n}=cover(sec), L=sec.length;
   let msg=`Bölüm ${L} sn — seçili ${n} klip, ${t.toFixed(0)} sn görüntü`;
   el.className='count';
+  // (under 2 s difference is only rounding and frame timing: not worth a warning)
   if(n===0){msg+=' — klip seç'; el.classList.add('bad');}
-  else if(t>=L){el.classList.add('ok');}
-  else if(m>=L){msg+=` — ${(L-t).toFixed(0)} sn eksik: klipler biraz uzun gösterilecek (fark edilmez)`; el.classList.add('warn');}
-  else {msg+=` — ${(L-m).toFixed(0)} sn eksik: bazı klipler tekrar edecek, klip eklemen iyi olur`; el.classList.add('bad');}
+  else if(t>=L-2){el.classList.add('ok');}
+  else if(m>=L-2){msg+=` — ${(L-t).toFixed(0)} sn eksik: klipler biraz daha uzun gösterilecek, sorun değil`; el.classList.add('warn');}
+  else {msg+=` — ${(L-t).toFixed(0)} sn eksik; klipler uzatılsa bile ${(L-m).toFixed(0)} sn kalıyor: o kadar süre bir klip tekrar edecek. Klip eklemen iyi olur.`; el.classList.add('bad');}
   el.textContent=msg;
 }
 function openBig(c){
@@ -356,7 +357,7 @@ S.forEach(sec=>{
 document.getElementById('go').onclick=async()=>{
   const empty=S.filter(s=>!s.cards.some(c=>c.chosen));
   if(empty.length){alert('Her bölümde en az bir klip seçili olmalı: '+empty.map(s=>s.num).join(', '));return}
-  const short=S.filter(s=>{const {m,n}=cover(s);return n>0 && m<s.length});
+  const short=S.filter(s=>{const {m,n}=cover(s);return n>0 && m<s.length-2});
   if(short.length && !confirm('Şu bölümlerde görüntü yetmiyor, bazı klipler tekrar edecek: '+short.map(s=>s.num).join(', ')+'. Yine de devam?'))return;
   const body={music:document.getElementById('music').checked,
     sections:Object.fromEntries(S.map(s=>[s.i,s.order.filter(id=>s.cards.some(c=>c.id===id&&c.chosen))])),
@@ -499,6 +500,7 @@ def review(secs, ctx):
         saved = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
         mv.remember_choice(saved, secs)
         saved["_lens"] = {**saved.get("_lens", {}), **mv.PER_CLIP}
+        saved["_music"] = bool(choice.get("music", True))          # 'music on/off' on the page (montaj uses it)
         page.choice_file.write_text(json.dumps(saved), encoding="utf-8")
     print("Thanks - building the video from your choice ...\n")
 

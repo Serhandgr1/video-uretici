@@ -40,6 +40,39 @@ def letters(s):
     return len(re.sub(r"\W", "", norm(s)))
 
 
+SPLIT = set()           # paragraphs read sentence by sentence (the voice drifted into another language)
+_SPLIT_FILE = []
+SENTENCE_PAUSE = 0.6    # pause between the sentences of such a paragraph
+
+
+def para_key(orig):
+    return short_hash(" ".join(orig.split()))
+
+
+def load_split(a):
+    if not _SPLIT_FILE:
+        f = Path(a.work) / "voice" / "cumle_cumle.json"
+        _SPLIT_FILE.append(f)
+        if f.exists():
+            SPLIT.update(json.loads(f.read_text(encoding="utf-8")))
+
+
+def save_split():
+    if _SPLIT_FILE:
+        _SPLIT_FILE[0].write_text(json.dumps(sorted(SPLIT)), encoding="utf-8")
+
+
+def sentences(para):
+    """A paragraph cut into sentences (very short ones stay with the next)."""
+    out = []
+    for p in re.split(r"(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜÂÎÛ])", para):
+        if out and len(out[-1].split()) < 5:
+            out[-1] += " " + p
+        else:
+            out.append(p)
+    return out
+
+
 def speech_paragraphs(text, a, lex):
     """Each paragraph is spoken in one go. '...' before a capital letter ends a sentence: it is spoken as '.'
     and a real pause is put there afterwards; '...' inside a sentence becomes a comma (no cut - cutting there
@@ -51,8 +84,13 @@ def speech_paragraphs(text, a, lex):
     -> [(original text, text for the voice, cut points as letter counts, pause after the paragraph, lead-in letters)]"""
     paras = [" ".join(p.split()) for p in text.split("\n\n") if p.strip()]
     lead = (getattr(a, "lead_in", "") or "").strip()
+    load_split(a)
     out = []
+    units = []                                      # (text, pause after it if it is not the paragraph's end)
     for i, para in enumerate(paras):
+        pieces = sentences(para) if para_key(ELLIPSIS.sub(",", para)) in SPLIT else [para]
+        units += [(p, i, k == len(pieces) - 1) for k, p in enumerate(pieces)]
+    for para, i, para_end in units:
         parts = [x.strip(" ,;") for x in (ELLIPSIS.split(apply_lexicon(para, lex)) if a.ellipsis_pause > 0
                                            else [apply_lexicon(para, lex)])]
         trailing = not parts[-1]
@@ -71,7 +109,9 @@ def speech_paragraphs(text, a, lex):
         if spoken and spoken[-1] not in ".!?":
             spoken += "."
         pause = max(a.ellipsis_pause, a.para_pause) if trailing else a.para_pause
-        if i == len(paras) - 1:
+        if not para_end:                            # a sentence of a paragraph read sentence by sentence
+            pause = a.ellipsis_pause if trailing else SENTENCE_PAUSE
+        elif i == len(paras) - 1:
             pause = max(pause, a.pause)
         out.append((ELLIPSIS.sub(",", para), spoken, cuts, pause, letters(lead)))
     return out
@@ -362,39 +402,66 @@ def check_voice(sections, work, a, lex, fix):
     report, problems, retakes_log = [], {}, []
     for s in sections:
         _, _, checks = synth_section(s["num"], s["text"], work, a, lex)
-        for i, (orig, wav) in enumerate(checks):
+        def retake(orig, wav, lang, prob, heard, bad):
+            """The voice does not read a text the same way every time: record it again (up to
+            a.voice_retakes times) and keep the take with the fewest wrong words. -> takes, lang, prob, heard, bad"""
+            files, takes = para_files(wav), 1
+            best = (len(bad), lang, prob, heard, bad)
+            for f in files:
+                shutil.copy(f, f.with_name(f.name + ".best"))
+            for _ in range(a.voice_retakes):
+                takes += 1
+                for f in files:
+                    f.unlink(missing_ok=True)
+                _, _, new_checks = synth_section(s["num"], s["text"], work, a, lex)
+                w2 = next((w for o, w in new_checks if o == orig), None)
+                if w2 is None:
+                    break
+                l2, p2, h2 = listen(w2, a.whisper_model)
+                b2 = compare(orig, h2)
+                if len(b2) < best[0]:
+                    best = (len(b2), l2, p2, h2, b2)
+                    for f in files:
+                        shutil.copy(f, f.with_name(f.name + ".best"))
+                if not b2:
+                    break
+            for f in files:                         # put the best take in place
+                b = f.with_name(f.name + ".best")
+                if b.exists():
+                    b.replace(f)
+            _, lang, prob, heard, bad = best
+            synth_section(s["num"], s["text"], work, a, lex)     # section audio with the best takes
+            return takes, lang, prob, heard, bad
+
+        for orig, wav in checks:
             lang, prob, heard = listen(wav, a.whisper_model)
             bad = compare(orig, heard)
-            takes = 1
+            takes, how = 1, ""
             if bad and fix:
-                # The voice does not read a text the same way every time: record the paragraph again
-                # (up to a.voice_retakes times) and keep the take with the fewest wrong words.
-                files = para_files(wav)
-                best = (len(bad), lang, prob, heard, bad)
-                for f in files:
-                    shutil.copy(f, f.with_name(f.name + ".best"))
-                for _ in range(a.voice_retakes):
-                    takes += 1
-                    for f in files:
-                        f.unlink(missing_ok=True)
-                    _, _, new_checks = synth_section(s["num"], s["text"], work, a, lex)
-                    l2, p2, h2 = listen(new_checks[i][1], a.whisper_model)
-                    b2 = compare(orig, h2)
-                    if len(b2) < best[0]:
-                        best = (len(b2), l2, p2, h2, b2)
-                        for f in files:
-                            shutil.copy(f, f.with_name(f.name + ".best"))
-                    if not b2:
-                        break
-                for f in files:                     # put the best take in place
-                    b = f.with_name(f.name + ".best")
-                    if b.exists():
-                        b.replace(f)
-                _, lang, prob, heard, bad = best
-                synth_section(s["num"], s["text"], work, a, lex)     # section audio with the best takes
+                takes, lang, prob, heard, bad = retake(orig, wav, lang, prob, heard, bad)
+            if bad and fix and any(len(e.split()) >= 2 for e, _ in bad) and para_key(orig) not in SPLIT:
+                # whole phrases still wrong (the voice drifted into another language): sentence by sentence
+                SPLIT.add(para_key(orig))
+                save_split()
+                _, _, new_checks = synth_section(s["num"], s["text"], work, a, lex)
+                parts = []
+                for o2, w2 in new_checks:
+                    if o2 != orig and o2.rstrip(" ,.") in orig:
+                        l3, p3, h3 = listen(w2, a.whisper_model)
+                        b3 = compare(o2, h3)
+                        if b3:
+                            t3, l3, p3, h3, b3 = retake(o2, w2, l3, p3, h3, b3)
+                            takes += t3 - 1
+                        parts.append((l3, p3, h3, b3))
+                if parts:
+                    heard = " ".join(h for _, _, h, _ in parts)
+                    bad = [x for *_, b in parts for x in b]
+                    lang = "tr" if all(p[0] == "tr" for p in parts) else next(p[0] for p in parts if p[0] != "tr")
+                    prob = min(p[1] for p in parts)
+                    how = " (read sentence by sentence)"
             flag = f"   language heard: {lang} ({prob:.0%})" if lang != "tr" or prob < 0.8 else ""
             if takes > 1:
-                retakes_log.append(f"[{s['num']}] {orig[:60]}...  {takes} takes -> "
+                retakes_log.append(f"[{s['num']}] {orig[:60]}...  {takes} takes{how} -> "
                                    + ("fixed" if not bad else f"{len(bad)} word(s) still differ"))
             if bad or flag:
                 report.append(f"[{s['num']}] {orig[:90]}{'...' if len(orig) > 90 else ''}\n   heard: {heard}{flag}")

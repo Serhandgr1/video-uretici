@@ -167,7 +167,9 @@ Her parca tek basina da calisir; sonuclar videolar\<metin_adi>\ klasorunde topla
 parcanin ne zaman bittigini yazar):
   seslendir.bat metin.txt      -> ses\ses_tam.wav ve ses\bolum_01.wav ... (+ telaffuz_raporu.txt)
   goruntu_bul.bat metin.txt    -> onay sayfasi; secimin secim.json'a kaydedilir (video yapilmaz)
-  muzik_yap.bat metin.txt      -> muzik\muzik.m4a (bu klasore kendi muzigini de koyabilirsin)
+  muzik_yap.bat metin.txt      -> (ISTEGE BAGLI) muzik\muzik.m4a: montajdan once tam muzigi dinlemek ya da
+                                  kendi muzigini koymak icin. Calistirmazsan montaj muzigi kendisi hazirlar.
+                                  Onay sayfasindaki 'muzik olsun' isaretini kaldirirsan montaj muzik eklemez.
   montaj.bat metin.txt         -> kayitli ses + secilen klipler + muzik ile video (arama / onay sayfasi yok)
 Hepsi birden: onayli_video_yap.bat metin.txt  ya da  video_yap.bat metin.txt (eskisi gibi).
 Ornek: sadece seslendirme istiyorsan seslendir.bat yeter. Montaji tekrar yapmak icin montaj.bat yeterli.
@@ -184,3 +186,10 @@ Secimlerin (secim.json) bu kimlikle, toplanan klipler bolumun icerigiyle hatirla
   - Basligi degistireceksen ve secimin kalsin istiyorsan, basliga sabit bir kimlik ver:
       [SECTION 2: YENI BASLIK | id: pangea | video_queries: ...]
 Montaj, secimi olmayan bir bolum gorurse ya da bolum secimden sonra degistiyse ekrana yazar (WARNING / note).
+
+SESLENDIRMEDE DIL KAYMASI
+-------------------------
+Cok dilli ses (Giuseppe) uzun paragraflarda bazen Ingilizce telaffuza kayar. Telaffuz kontrolu bir paragrafi
+3 denemede de duzeltemezse ve butun bir ifade yanlis okunuyorsa, o paragrafi CUMLE CUMLE seslendirir (raporda
+"read sentence by sentence"). Duzeltmek icin seslendir.bat'i tekrar calistirman yeterli; sadece sorunlu
+paragraflar yeniden seslendirilir.

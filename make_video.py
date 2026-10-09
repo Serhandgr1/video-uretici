@@ -468,6 +468,9 @@ def main():
             return
         saved = json.loads(f.read_text(encoding="utf-8"))
         PER_CLIP.update({k: float(v) for k, v in saved.get("_lens", {}).items()})
+        if saved.get("_music") is False and a.music != "none":
+            a.music = "none"                        # you switched the music off on the approval page
+            print("music: off (as chosen on the approval page)")
         for d in secs:
             ids = choice_for(saved, d)
             n, t = d["s"]["num"], d["s"]["title"]
