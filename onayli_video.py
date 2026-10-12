@@ -33,7 +33,6 @@ from urllib.parse import parse_qs, unquote, urlparse
 import make_video as mv
 
 MAX_CANDIDATES = 12          # cards per section when the page opens
-MORE_PER_SEARCH = 8          # new cards a "more clips" search adds
 MY_CLIPS = {}                # section number -> clips you uploaded
 
 
@@ -135,8 +134,8 @@ class Page:
 
     def more(self, i, terms, miss=0.0):
         """Search new candidates for section i (same terms, or the English terms you typed).
-        miss = seconds of pictures the section still lacks: about twice that is searched (at least 45 s),
-        and about enough cards for 1.5x of it are shown (3 to 8). Nothing missing: 45 s, 3 cards."""
+        miss = seconds of pictures the section still lacks: about twice that is searched (at least 45 s).
+        Every new clip that passed the checks is shown (they are downloaded already), best first."""
         d, ctx = self.secs[i], self.ctx
         with self.lock:
             q = ctx["q"]
@@ -154,7 +153,6 @@ class Page:
                 if c not in shown and c not in new:
                     new.append(c)
                     d["scores"][c] = score
-            new = new[:max(3, min(MORE_PER_SEARCH, math.ceil(miss * 1.5 / 15)))]
             self.cards[i] += new
             print(f"[{d['s']['num']}] {len(new)} new clip(s) on the page")
             return {"cards": [self.card(c, d, False) for c in new]}
