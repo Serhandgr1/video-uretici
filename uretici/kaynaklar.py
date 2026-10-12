@@ -232,6 +232,47 @@ def freesound_iter(query, work, key):
         yield fetch(url, dest)
 
 
+def meta_from_cache(work):
+    """Source info rebuilt from the saved API answers (work/api_cache), keyed like clip_id():
+    for clips that came from a saved choice and were not searched in this run."""
+    out = {}
+    for f in (work / "api_cache").glob("*.json"):
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        for h in data.get("hits", []):                       # Pixabay
+            if "id" in h and "pageURL" in h:
+                out[f"pixabay_{h['id']}"] = {"source": "Pixabay (Pixabay Content License)",
+                                              "title": h["pageURL"], "credit": h.get("user", "")}
+        for v in data.get("videos", []):                     # Pexels
+            if isinstance(v, dict) and "id" in v and "url" in v:
+                out[f"pexels_{v['id']}"] = {"source": "Pexels (Pexels License)", "title": v["url"],
+                                             "credit": (v.get("user") or {}).get("name", "")}
+        for pg in (data.get("query") or {}).get("pages", {}).values():   # Wikimedia Commons
+            info = (pg.get("videoinfo") or pg.get("imageinfo") or [{}])[0]
+            meta = info.get("extmetadata", {})
+            title = pg.get("title", "")
+            m = {"source": f"Wikimedia Commons ({meta.get('LicenseShortName', {}).get('value', '').strip()})",
+                 "title": f"{title} (https://commons.wikimedia.org/wiki/{title.replace(' ', '_')})",
+                 "credit": re.sub(r"<[^>]+>", "", meta.get("Artist", {}).get("value", "")).strip()}
+            out[f"{'commons' if 'videoinfo' in pg else 'commonsimg'}_{short_hash(title)}"] = m
+        for item in (data.get("collection") or {}).get("items", []):     # NASA
+            d = (item.get("data") or [{}])[0]
+            if "nasa_id" in d:
+                nid = re.sub(r"[^A-Za-z0-9_-]", "_", d["nasa_id"])[:80]
+                out[f"nasa_{nid}"] = out[f"nasaimg_{nid}"] = _nasa_meta(d)
+        for s in data.get("results", []):                    # Freesound (sounds and music)
+            if isinstance(s, dict) and "id" in s and "name" in s:
+                lic = "CC0" if "zero" in s.get("license", "zero") else "CC BY - credit required"
+                m = {"source": f"Freesound ({lic})", "credit": s.get("username", ""),
+                     "title": f"{s['name']} (https://freesound.org/s/{s['id']}/)"}
+                out[f"freesound_{s['id']}"] = out[f"fsmusic_{s['id']}"] = m
+    return out
+
+
 def take_turns(gens):
     """Yield from several (source, query, generator) in turns; a failing source is dropped."""
     gens = list(gens)
