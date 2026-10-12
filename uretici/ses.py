@@ -136,7 +136,7 @@ async def _tts_many(jobs, voice, rate, pitch):
     async def one(text, out):
         err = "empty audio"
         async with sem:
-            for attempt in range(4):
+            for attempt in range(6):
                 try:
                     bounds, tmp = [], out.with_name(out.name + ".part")
                     c = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, boundary="WordBoundary")
@@ -152,7 +152,7 @@ async def _tts_many(jobs, voice, rate, pitch):
                         return
                 except Exception as e:
                     err = e
-                await asyncio.sleep(3 * (attempt + 1))
+                await asyncio.sleep(min(60, 5 * 2 ** attempt))   # the service sometimes refuses (403) for a minute or two
         raise RuntimeError(f"voice generation failed ({voice}) for '{text[:40]}': {err}")
 
     await asyncio.gather(*(one(t, o) for t, o in jobs))

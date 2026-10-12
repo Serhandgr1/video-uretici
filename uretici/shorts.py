@@ -192,7 +192,9 @@ def candidates(sents, target, longest):
         rest = [hook_score(p["text"]) for p in parts[1:]]
         last = hook_score(parts[-1]["text"]) if len(parts) > 1 else 0
         score = 2 * h + (sum(rest) / len(rest) if rest else 0) + max(0, last) / 2 - abs(talk - target) / 15
-        out.append({"parts": parts, "score": round(score, 1), "talk": talk})
+        j = sents.index(parts[0])
+        prev_end = sents[j - 1]["end"] if j and sents[j - 1]["sec"] is parts[0]["sec"] else parts[0]["start"] - 1.0
+        out.append({"parts": parts, "score": round(score, 1), "talk": talk, "prev_end": prev_end})
     out.sort(key=lambda c: -c["score"])
     kept = []                                   # nearly the same part twice: keep the better one
     for c in out:
@@ -220,10 +222,31 @@ def choose(cands, count):
 
 
 # ---------- 3. time map (pauses cut short) ----------
+def quietest(voice, lo, hi):
+    """The quietest 10 ms between lo and hi (seconds) in the narration: where a cut cannot catch a word."""
+    if hi - lo < 0.03:
+        return max(0.0, lo)
+    import numpy as np
+    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(0.0, lo):.3f}", "-t", f"{hi - lo:.3f}", "-i", str(voice),
+                        "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True)
+    x = np.frombuffer(r.stdout, np.int16).astype(np.float32)
+    n = len(x) // 160
+    if n < 2:
+        return max(0.0, lo)
+    rms = np.sqrt((x[:n * 160].reshape(n, 160) ** 2).mean(axis=1))
+    return max(0.0, lo) + (int(rms.argmin()) + 0.5) * 0.01
+
+
 def pieces_of(c, tail):
-    """Pieces of the video to keep: speech, with long pauses shortened; then 'tail' seconds for the end card."""
+    """Pieces of the video to keep: speech, with long pauses shortened; then 'tail' seconds for the end card.
+    The Short starts at the quietest moment between the word before and its first word (a fixed lead-in
+    caught the end of the word before when the narration ran on without a pause)."""
     words = [w for p in c["parts"] for w in p["words"]]
-    pieces = [[max(0.0, words[0][1] - 0.15), words[0][2]]]
+    start = words[0][1] - 0.15                  # a real pause before the first word: just before it
+    if c.get("voice") and c.get("prev_end") is not None and words[0][1] - c["prev_end"] < 0.4:
+        # no pause (or a very short one): the quietest moment around the boundary of the two words
+        start = quietest(c["voice"], min(c["prev_end"], words[0][1]) - 0.25, words[0][1] + 0.1)
+    pieces = [[max(0.0, start), words[0][2]]]
     for w in words[1:]:
         if w[1] - pieces[-1][1] > MAX_GAP:
             pieces[-1][1] += KEEP_GAP / 2
@@ -395,7 +418,7 @@ def render(c, video, out, channel, n, tmp):
     for i, (a, b) in enumerate(pieces):
         g.append(f"[0:v]trim={a:.3f}:{b:.3f},setpts=PTS-STARTPTS[v{i}]")
         g.append(f"[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,"
-                 f"afade=t=in:d=0.04,afade=t=out:st={max(0.0, b - a - 0.04):.3f}:d=0.04[a{i}]")
+                 f"afade=t=in:d={0.1 if i == 0 else 0.04},afade=t=out:st={max(0.0, b - a - 0.04):.3f}:d=0.04[a{i}]")
         cat += f"[v{i}][a{i}]"
     g.append(f"{cat}concat=n={len(pieces)}:v=1:a=1[cv][ca]")
     g.append("[cv]split[x][y]")
@@ -510,6 +533,7 @@ def main(argv=None):
     texts = []
     tmp = HERE / "work" / "shorts_tmp"
     for n, c in enumerate(picked, 1):
+        c["voice"] = vdir / "ses" / "ses_tam.wav"   # the narration alone: where to cut without catching a word
         out = sdir / f"short_{n:02d}.mp4"
         total = render(c, video, out, channel, n, tmp)
         print(f"  {out.name}  ({total:.0f} s)  {c['parts'][0]['text'][:70]}")
