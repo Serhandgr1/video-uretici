@@ -37,6 +37,16 @@ def compile_block(allow=()):
 
 BLOCK = Rx(compile_block())
 
+# Things made by people: not wanted in a calm space / nature / deep-time video (stock tags and titles).
+# All of these were found in finished videos (Derin Zaman, Güneşimiz) by a frame-by-frame scan.
+HUMAN_MADE = ["tent", "tents", "camping", "campfire", "cabin", "lodge", "cottage", "house", "houses", "hut", "village",
+              "town", "city", "cityscape", "skyline", "street", "boat", "boats", "sailboat", "sailing", "ship", "yacht",
+              "ferry", "pier", "jetty", "dock", "harbour", "harbor", "lighthouse", "beach umbrella", "umbrella",
+              "parasol", "sunbed", "paddy", "paddy field", "rice terraces", "terraces", "farm", "bridge", "railway",
+              "rails", "boardwalk", "road", "satellite", "telescope", "observatory", "antenna", "alma", "paranal",
+              "castle", "castles", "lamp", "lantern", "glass", "bottle", "drink", "whisky", "whiskey", "cocktail",
+              "beer", "wine", "feet", "foot", "hands", "silhouette of a man", "silhouette of a woman", "hiker", "traveler"]
+
 # Category presets. Anything here can still be changed in the script's [SETTINGS | ...] line or on the command line.
 PROFILES = {
     "sleep_space": {
@@ -47,7 +57,7 @@ PROFILES = {
         # decorative graphics that are tagged 'stars' / 'space' but are not space footage
         "avoid": ["particles", "particle", "wallpaper", "design", "graphic", "graphics", "motion graphics",
                   "glitter", "sparkle", "sparkles", "bokeh", "abstract background", "confetti", "christmas",
-                  "intro", "logo reveal", "title", "text"],
+                  "intro", "logo reveal", "title", "text"] + HUMAN_MADE,
         "music_queries": ["ambient space music", "calm ambient pad", "ambient drone music"], "music_style": "lydian",
         "objects": "vehicles", "people": "none",
         "clip_good": ["a starry night sky", "a nebula in space", "a galaxy", "the earth seen from space at night",
@@ -62,7 +72,7 @@ PROFILES = {
         "query": "forest night, ocean waves night, misty mountains, calm lake night, starry night sky, moonlight forest",
         "source": "pixabay,pexels",
         "max_brightness": 60, "max_highlights": 105, "dim": True, "drone": "none",
-        "ambient": ["forest night ambience", "soft wind"], "allow": [], "avoid": ["city", "building", "car", "road"],
+        "ambient": ["forest night ambience", "soft wind"], "allow": [], "avoid": ["building", "car"] + HUMAN_MADE,
         "music_queries": ["calm ambient piano", "soft ambient music", "relaxing ambient"], "music_style": "pentatonic",
         "objects": "vehicles", "people": "none",
         "clip_good": ["a calm forest at night", "calm ocean waves at night", "misty mountains at dusk",
@@ -127,7 +137,7 @@ PROFILES["prehistory"] = {
               "alma", "paranal", "vlt", "silla",
               # 'amber' also finds drinks: whisky glasses with ice
               "whisky", "whiskey", "drink", "drinks", "beverage", "alcohol", "cocktail", "beer", "wine", "glass",
-              "bottle", "bar", "ice cube", "ice cubes", "liquor", "bourbon", "cognac", "rum"],              # observatories (Wikimedia night-sky photos)
+              "bottle", "bar", "ice cube", "ice cubes", "liquor", "bourbon", "cognac", "rum"] + HUMAN_MADE,              # observatories (Wikimedia night-sky photos)
     "music_queries": ["ambient nature music", "calm ambient pad", "soft ambient music"], "music_style": "pentatonic",
     "objects": "modern", "people": "none",
     "clip_good": ["a primeval forest with giant ferns in fog", "ancient untouched wild nature", "a volcano or glowing lava at night",
@@ -203,6 +213,7 @@ SOUND_BLOCK = re.compile(
 # Phrases in NASA descriptions that mean a multi-panel / comparison / labelled image (not one clean picture).
 COLLAGE = re.compile(
     r"\b((at|on|to) (the )?(far )?(left|right)\b|(left|right|middle|centre|center|top|bottom|upper|lower)[- ](panel|image|frame|view)|panels?\b|side[- ]by[- ]side|compar(ed|es|ison|ing)|before and after|"
+    r"(two|three|four|five|six) (famous |different )?(nebulae|galaxies|views|images|pictures)|"
     r"component images|different (instruments|telescopes)|same (galaxy|object|region|nebula|star|area|view) "
     r"(as )?(seen|viewed|shown|imaged)|inset|labell?ed|annotated|collage|montage|sequence of)", re.I)
 

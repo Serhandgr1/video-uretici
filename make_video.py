@@ -930,7 +930,7 @@ def main():
     mix = work / "audio_mix.wav"
     if mix.exists() and not a.out:                  # the finished sound on its own (narration + music)
         run(["ffmpeg", "-y", "-i", str(mix), "-c:a", "aac", "-b:a", "192k", str(out.parent / "ses_final.m4a")])
-    resume_file.unlink(missing_ok=True)
+    # bolumler.json stays: with it the approval page opens at once to change a section later (small JSON)
     save_probes()
     busy = other_runs(work) if a.cleanup else []
     if busy:

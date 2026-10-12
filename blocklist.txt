@@ -84,3 +84,23 @@ pixabay_375595   # town lights across the water
 pixabay_364021   # lights along a mountain lake shore
 commonsimg_653893de46    # houses with lights across a fjord
 commonsimg_f703e79105    # town lights on the horizon
+
+nasaimg_iss070e028899    # auto: not allowed in this video: car
+pixabay_283268_3840    # auto: not allowed in this video: person
+pixabay_45340_1920    # auto: not allowed in this video: person
+pixabay_211349_3840    # auto: not allowed in this video: person
+nasaimg_iss064e035804    # auto: not allowed in this video: person
+pixabay_201308_3840    # auto: not allowed in this video: person
+# Güneşimiz frame scan 2026-10-12: human-made things / collage
+nasaimg_PIA24577    # four nebulae side by side (collage)
+pixabay_242060    # town glow on the horizon
+pixabay_281618    # rice terraces
+pixabay_133965    # beach umbrellas
+pixabay_272819    # lighthouse
+pixabay_321684    # person under the northern lights
+pixabay_376100    # camping tent
+pixabay_321145    # lit lodge
+pixabay_140214    # sailboat
+pixabay_375594    # town lights on the shore
+pixabay_223459    # ship on the horizon
+pixabay_137009    # city lights at night
