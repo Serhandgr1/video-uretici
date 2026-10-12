@@ -14,9 +14,9 @@ import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
-from .ortak import (ARCHIVE, COMMONS_OK, DISABLED, FILLER, IMG_EXT, LIBRARY, META, PREVIEW_OF, PROBES, REJECTED, VIDEO_EXT, blocked, cached_json, clip_id, fetch, probe_dims, remote_size, short_hash)
+from .ortak import (ARCHIVE, COMMONS_OK, DISABLED, FILLER, IMG_EXT, LIBRARY, LOCKS, META, PREVIEW_OF, PROBES, REJECTED, VIDEO_EXT, blocked, cached_json, clip_id, fetch, probe_dims, remote_size, short_hash)
 from .metin import (BLOCK, COLLAGE, SOUND_BLOCK, avoided, relevant)
-from .analiz import (sharpest)
+from .analiz import (ocr_engine, sharpest)
 
 
 def pexels_iter(query, work, key, q):
@@ -95,7 +95,27 @@ def _nasa_items(query, work, media):
         if BLOCK.search(d.get("title", "") + " " + " ".join(d.get("keywords", []))) or COLLAGE.search(text):
             continue
         files = [u.replace("http://", "https://") for u in cached_json(work, item["href"].replace("http://", "https://"))]
-        yield d, files
+        thumb = next((x.get("href", "") for x in item.get("links", []) if x.get("render") == "image"), "")
+        yield d, files, thumb.replace("http://", "https://")
+
+
+def _nasa_preview_ok(d, thumb, work, q):
+    """NASA has no small copies of its videos: judge one by its preview picture before downloading it -
+    brightness, objects, look, and text (most NASA clips open with a title card). -> reason, or ''"""
+    if not thumb:
+        return ""
+    local = work / "thumbs" / f"nasa_{re.sub(r'[^A-Za-z0-9_-]', '_', d['nasa_id'])[:80]}.jpg"
+    why = q.precheck(thumb, local)
+    if not why and q.ocr_frames and local.exists():
+        key = f"NT|{thumb}"
+        if key not in PROBES:
+            eng = ocr_engine()
+            with LOCKS["ocr"]:
+                found, _ = eng(str(local))
+            words = [x[1] for x in (found or []) if float(x[2]) >= 0.5 and len(x[1].strip()) >= 2]
+            PROBES[key] = f"text '{' '.join(words)[:30]}'" if words else ""
+        why = PROBES[key]
+    return why
 
 
 def _nasa_meta(d):
@@ -105,7 +125,11 @@ def _nasa_meta(d):
 
 
 def nasa_video_iter(query, work, q):
-    for d, files in _nasa_items(query, work, "video"):
+    for d, files, thumb in _nasa_items(query, work, "video"):
+        why = _nasa_preview_ok(d, thumb, work, q)
+        if why:
+            print(f"      skip before download ({why}): nasa_{d['nasa_id'][:40]}")
+            continue
         mp4s = [u for u in files if u.lower().endswith(".mp4")]
         pick = None
         for tag in ("~large", "~orig", "~medium"):
@@ -120,7 +144,7 @@ def nasa_video_iter(query, work, q):
 
 
 def nasa_image_iter(query, work, q):
-    for d, files in _nasa_items(query, work, "image"):
+    for d, files, _ in _nasa_items(query, work, "image"):
         imgs = [u for u in files if u.lower().endswith((".jpg", ".jpeg", ".png"))]
         pick = None
         for tag in ("~large", "~orig"):
