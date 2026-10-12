@@ -37,6 +37,9 @@ def cleanup(work, keep, cap_gb=15.0, keep_free_gb=25.0, everything=False, all_te
     for f in ("visuals.mp4", "audio_mix.wav", "voice_all.wav", "voice_final.wav"):
         freed += size_of(work / f)
         (work / f).unlink(missing_ok=True)
+    for f in list(work.glob("*.tmp.*")) + list(work.glob("*/*.tmp.*")):   # left by a run that was stopped
+        freed += size_of(f)
+        f.unlink(missing_ok=True)
     chosen = chosen_clip_ids() | {clip_id(k) for k in keep}
     foot = work / "footage"
     for f in list(foot.glob("*_preview.mp4")) + list(foot.glob("*.part")):
