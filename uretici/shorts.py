@@ -700,6 +700,10 @@ def main(argv=None):
         out = sdir / f"short_{n:02d}.mp4"
         own = (a.titles.split("|") + [""] * 20)[n - 1].strip() if a.titles else ""
         clips = [] if a.same_picture else striking_clips(c, vdir)
+        same = sum(1 for x in picked[:n - 1] if x["parts"][0]["sec"] is c["parts"][0]["sec"])
+        if clips and same:                      # another Short of this section came before: start elsewhere
+            k = (same * 3) % len(clips)
+            clips = clips[k:] + clips[:k]
         total = render(c, video, out, channel, n, tmp, own or None, a.speed, clips)
         print(f"  {out.name}  ({total:.0f} s)  {c['parts'][0]['text'][:70]}")
         texts.append(f"=== {out.name} ===\n{upload_text(c, total)}\n")
