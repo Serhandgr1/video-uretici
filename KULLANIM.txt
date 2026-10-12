@@ -202,3 +202,13 @@ seslendirdiginde, montajdan sonra saatler de kendiliginden dogru olur. Elle hesa
 Bolum adini Turkce yazmak icin bolum satirina chapter ekle (yazmazsan Ingilizce basligi kullanir):
    [SECTION 2: THE BIRTH OF A STAR | chapter: Bir Yildizin Dogusu | video_queries: ...]
 chapter seslendirmeyi ve klip secimini etkilemez.
+
+DISK TEMIZLIGI
+--------------
+Montaj basariyla bitince work klasorunu kendisi temizler: gecici dosyalar, secilmeyen kliplerin onizlemeleri,
+ve indirme onbellegi (en fazla 15 GB; diskte 25 GB'tan az bos yer varsa daha da kucultulur).
+Montaj yarida kaldiysa ya da disk dolduysa elle:
+   temizle.bat            gecici dosyalar + hicbir videoda secilmemis klipler (kurgu parcalari kalir)
+   temizle.bat --hepsi    her sey; sadece videolar, sesler ve SECILEN klipler kalir
+Hicbir zaman silinmez: videolar\ klasoru, herhangi bir videoda sectigin klipler, kutuphane\.
+Shorts: shorts_yap.bat metin.txt  (montajdan sonra; adaylar videolar\<ad>\shorts\adaylar.txt)

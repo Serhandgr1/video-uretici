@@ -858,7 +858,7 @@ def main():
         print(f"work folder not cleaned up: another run is using it ({', '.join(busy)}) - next time")
     elif a.cleanup:
         freed = cleanup(work, set(final_clips))
-        print(f"cleaned up the work folder ({freed / 2 ** 30:.1f} GB of old downloads removed)")
+        print(f"cleaned up the work folder ({freed / 2 ** 30:.1f} GB freed)")
     project_note("montaj", video=out.name)
     tr = time_report()
     out.with_name(out.stem + "_zaman_raporu.txt").write_text(tr, encoding="utf-8")

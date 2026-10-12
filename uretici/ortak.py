@@ -338,6 +338,21 @@ def clip_id(p):
     return m.group(1) if m else Path(name).stem
 
 
+def chosen_clip_ids():
+    """Clip ids chosen for any video (videolar/*/secim.json): never deleted by a clean-up, so another
+    video that is still being made keeps its choice."""
+    ids = set()
+    for f in (HERE / "videolar").glob("*/secim.json"):
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for k, v in data.items():
+            if not k.startswith("_") and isinstance(v, list):
+                ids |= set(map(str, v))
+    return ids
+
+
 def save_probes():
     if PROBE_FILE[0]:
         with _SAVE_LOCK:

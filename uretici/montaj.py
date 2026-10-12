@@ -14,28 +14,43 @@ import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
-from .ortak import (STILL_SECS, APPROVED, BLOCKED, CLIP_START, FPS, IMG_EXT, LOCKS, PROBES, SHARED_N, TRUSTED, WORKERS, frames, run, short_hash, venc, write_list)
+from .ortak import (STILL_SECS, APPROVED, BLOCKED, CLIP_START, FPS, IMG_EXT, LOCKS, PROBES, SHARED_N, TRUSTED, WORKERS, chosen_clip_ids, clip_id, frames, run, short_hash, venc, write_list)
 from .analiz import (STYLE, clip_frames, forbidden_objects, ocr_engine)
 from .muzik import (measure_lufs)
 
 
-def cleanup(work, keep, cap_gb=15.0):
-    """Delete what is only needed while a video is made, and keep the download cache under cap_gb."""
-    for d in ("segs", "sections", "frames", "qc", "review", "previews"):
+def cleanup(work, keep, cap_gb=15.0, keep_free_gb=25.0, everything=False, all_temp=True):
+    """Delete what is only needed while a video is made, and keep the download cache small: at most cap_gb,
+    and smaller when the disk has less than keep_free_gb free. Clips chosen for any video (secim.json) and
+    'keep' are never deleted. everything=True: no cache at all, only the chosen clips stay.
+    all_temp=False: keep segs/ and sections/ (the next montaj can reuse them). -> bytes freed"""
+    freed = 0
+
+    def size_of(p):
+        return sum(f.stat().st_size for f in p.rglob("*") if f.is_file()) if p.is_dir() else \
+            p.stat().st_size if p.exists() else 0
+
+    temp = ["frames", "qc", "review", "previews", "thumbs", "shorts_tmp"] + (["segs", "sections"] if all_temp else [])
+    for d in temp:
+        freed += size_of(work / d)
         shutil.rmtree(work / d, ignore_errors=True)
     for f in ("visuals.mp4", "audio_mix.wav", "voice_all.wav", "voice_final.wav"):
+        freed += size_of(work / f)
         (work / f).unlink(missing_ok=True)
-    for f in (work / "footage").glob("*_preview.mp4"):
-        if f not in keep:
+    chosen = chosen_clip_ids() | {clip_id(k) for k in keep}
+    foot = work / "footage"
+    for f in list(foot.glob("*_preview.mp4")) + list(foot.glob("*.part")):
+        if clip_id(f) not in chosen:                # small copies for the approval page / broken downloads
+            freed += f.stat().st_size
             f.unlink(missing_ok=True)
-    files = sorted((f for f in (work / "footage").iterdir() if f.is_file()), key=lambda f: f.stat().st_mtime)
+    files = sorted((f for f in foot.iterdir() if f.is_file() and clip_id(f) not in chosen),
+                   key=lambda f: f.stat().st_mtime)
     size = sum(f.stat().st_size for f in files)
-    freed = 0
-    for f in files:
-        if size <= cap_gb * 2 ** 30:
+    free = shutil.disk_usage(foot).free
+    cap = 0 if everything else min(cap_gb * 2 ** 30, max(2 * 2 ** 30, size + free - keep_free_gb * 2 ** 30))
+    for f in files:                                 # oldest first
+        if size <= cap:
             break
-        if f in keep:
-            continue
         n = f.stat().st_size
         f.unlink(missing_ok=True)
         size -= n
