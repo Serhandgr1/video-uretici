@@ -124,7 +124,10 @@ PROFILES["prehistory"] = {
               "telescope", "observatory", "antenna", "satellite", "tent", "camping", "pier", "jetty", "dock",
               "boat", "rowboat", "cabin", "house", "hut", "village", "town", "lighthouse", "bridge", "railway",
               "rails", "boardwalk", "spaceship", "castle", "castles", "cottage", "feet", "foot", "hands",
-              "alma", "paranal", "vlt", "silla"],              # observatories (Wikimedia night-sky photos)
+              "alma", "paranal", "vlt", "silla",
+              # 'amber' also finds drinks: whisky glasses with ice
+              "whisky", "whiskey", "drink", "drinks", "beverage", "alcohol", "cocktail", "beer", "wine", "glass",
+              "bottle", "bar", "ice cube", "ice cubes", "liquor", "bourbon", "cognac", "rum"],              # observatories (Wikimedia night-sky photos)
     "music_queries": ["ambient nature music", "calm ambient pad", "soft ambient music"], "music_style": "pentatonic",
     "objects": "modern", "people": "none",
     "clip_good": ["a primeval forest with giant ferns in fog", "ancient untouched wild nature", "a volcano or glowing lava at night",
@@ -134,7 +137,8 @@ PROFILES["prehistory"] = {
                  "a plastic toy", "text or a diagram", "a horror scene", "a museum hall with visitors",
                  "radio telescope dishes", "a satellite in orbit", "camping tents", "a wooden pier or jetty",
                  "a small boat on a lake", "a house or cabin with lit windows", "railway tracks",
-                 "lights of a town on the shore", "a futuristic science fiction city"],
+                 "lights of a town on the shore", "a futuristic science fiction city",
+                 "a drink in a glass with ice", "a bottle or a glass on a table"],
 }
 PROFILES["modern"] = {
     "query": "modern city night, people using smartphone, office with computers, city traffic at night, "
