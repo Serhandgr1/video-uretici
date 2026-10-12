@@ -321,18 +321,28 @@ def wrap(text, f, width, draw):
     return lines + ([cur] if cur else [])
 
 
-def header_layer(channel, chapter):
+def hook_title(c):
+    """The words on top of the Short: its first sentence (to the last comma before 60 letters if longer).
+    The Shorts feed is decided in the first second - the topic must be on screen at once."""
+    t = re.sub(r"\s*\.\.\.\s*", ", ", c["parts"][0]["text"]).strip(" ,.")
+    if len(t) <= 62:
+        return t
+    cut = t[:62].rfind(", ")
+    return t[:cut] if cut >= 25 else t[:58].rsplit(" ", 1)[0] + "…"
+
+
+def header_layer(channel, title):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    f_ch = font(SANS_B, 34)
+    f_ch = font(SANS_B, 32)
     text = "  ".join(channel.upper())           # letter-spaced channel name
-    shadow_text(img, (W / 2, 250), text, f_ch, GOLD)
-    f_t = font(SERIF_B, 70)
-    lines = wrap(chapter, f_t, W - 200, d)[:2]
-    y = 345 if len(lines) == 1 else 320
+    shadow_text(img, (W / 2, 200), text, f_ch, GOLD)
+    f_t = font(SANS_BLACK, 66)
+    lines = wrap(title, f_t, W - 150, d)[:3]
+    y = {1: 360, 2: 320, 3: 285}[len(lines)]
     for ln in lines:
-        shadow_text(img, (W / 2, y), ln, f_t, (255, 255, 255))
-        y += 84
+        shadow_text(img, (W / 2, y), ln, f_t, (255, 255, 255), stroke=3)
+        y += 78
     return img
 
 
@@ -396,10 +406,11 @@ def end_layer():
     return img
 
 
-def overlay_states(c, pieces, header, total):
-    """[(png image, seconds)] for the whole Short: header always, the caption that is being spoken, end card."""
+def overlay_states(c, pieces, header, total, speed=1.0):
+    """[(png image, seconds)] for the whole Short: header always, the caption that is being spoken, end card.
+    Times in the Short are divided by 'speed' (the Short is played a little faster than the narration)."""
     f = font(SANS_BLACK, 82)
-    words = [(w, remap(a, pieces), remap(b, pieces)) for p in c["parts"] for w, a, b in p["words"]]
+    words = [(w, remap(a, pieces) / speed, remap(b, pieces) / speed) for p in c["parts"] for w, a, b in p["words"]]
     events = []                                 # (start, end, chunk, active index)
     for ch in caption_chunks(words):
         for i, w in enumerate(ch):
@@ -428,17 +439,16 @@ def overlay_states(c, pieces, header, total):
     return states
 
 
-def render(c, video, out, channel, n, tmp):
-    tail = 2.4
+def render(c, video, out, channel, n, tmp, title=None, speed=1.12):
+    tail = 2.4 * speed                          # the end card stays about 2.4 s after the speed-up
     pieces = pieces_of(c, tail)
     vlen = duration(video)
     pieces[-1][1] = min(pieces[-1][1], vlen)
-    total = sum(b - a for a, b in pieces)
-    chapter = c["parts"][0]["sec"].get("chapter") or c["parts"][0]["sec"]["title"].title()
-    header = header_layer(channel, chapter)
+    total = sum(b - a for a, b in pieces) / speed
+    header = header_layer(channel, title or hook_title(c))
     tmp.mkdir(parents=True, exist_ok=True)
     lst = []
-    for k, (img, d) in enumerate(overlay_states(c, pieces, header, total)):
+    for k, (img, d) in enumerate(overlay_states(c, pieces, header, total, speed)):
         p = tmp / f"o{n:02d}_{k:03d}.png"
         img.save(p)
         lst.append(f"file '{p.as_posix()}'\nduration {d:.3f}")
@@ -452,13 +462,16 @@ def render(c, video, out, channel, n, tmp):
         g.append(f"[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,"
                  f"afade=t=in:d={0.1 if i == 0 else 0.04},afade=t=out:st={max(0.0, b - a - 0.04):.3f}:d=0.04[a{i}]")
         cat += f"[v{i}][a{i}]"
-    g.append(f"{cat}concat=n={len(pieces)}:v=1:a=1[cv][ca]")
+    g.append(f"{cat}concat=n={len(pieces)}:v=1:a=1[cv0][ca0]")
+    # a little faster than the sleep narration (atempo keeps the pitch of the voice)
+    g.append(f"[cv0]setpts=PTS/{speed:.3f}[cv]")
+    g.append(f"[ca0]atempo={speed:.3f}[ca]")
     g.append("[cv]split[x][y]")
     g.append(f"[x]scale=-2:{H},crop={W}:{H},gblur=sigma=28,eq=brightness=-0.18:saturation=0.8[bg]")
     g.append(f"[y]scale=-2:{FG_H},crop={W}:{FG_H}[fg]")
     g.append(f"[bg][fg]overlay=0:{FG_Y}[base]")
     g.append("[1:v]format=rgba[ov]")
-    g.append(f"[base][ov]overlay=0:0:eof_action=repeat,fade=t=in:d=0.25,"
+    g.append(f"[base][ov]overlay=0:0:eof_action=repeat,fade=t=in:d=0.1,"
              f"fade=t=out:st={total - 0.5:.3f}:d=0.5,format=yuv420p[v]")
     g.append(f"[ca]afade=t=out:st={total - 1.2:.3f}:d=1.2[a]")
     run(["ffmpeg", "-y", "-ss", f"{pieces[0][0]:.3f}", "-t", f"{pieces[-1][1] - pieces[0][0]:.3f}",
@@ -505,8 +518,11 @@ def main(argv=None):
     ap.add_argument("--script", required=True)
     ap.add_argument("--count", type=int, default=4, help="how many Shorts (default 4)")
     ap.add_argument("--pick", help="exactly these candidates, e.g. 2,5,9 (numbers from shorts/adaylar.txt)")
-    ap.add_argument("--length", type=float, default=38, help="aimed speaking time in seconds (default 38)")
-    ap.add_argument("--max-length", type=float, default=52, help="longest speaking time (default 52)")
+    ap.add_argument("--length", type=float, default=29, help="aimed speaking time of the narration in seconds "
+                    "(default 29 = about 26 s in the Short after the speed-up)")
+    ap.add_argument("--max-length", type=float, default=38, help="longest speaking time (default 38)")
+    ap.add_argument("--speed", type=float, default=1.12, help="play the Short this much faster (default 1.12)")
+    ap.add_argument("--titles", help="your own words on top, one per Short: 'Title 1|Title 2|...'")
     ap.add_argument("--channel", help="channel name at the top (default: SETTINGS channel, or 'Derin Zaman')")
     ap.add_argument("--whisper-model", default="small")
     ap.add_argument("--gpu", action="store_true", help="use the graphics card (off by default, see make_video)")
@@ -568,7 +584,8 @@ def main(argv=None):
     for n, c in enumerate(picked, 1):
         c["voice"] = vdir / "ses" / "ses_tam.wav"   # the narration alone: where to cut without catching a word
         out = sdir / f"short_{n:02d}.mp4"
-        total = render(c, video, out, channel, n, tmp)
+        own = (a.titles.split("|") + [""] * 20)[n - 1].strip() if a.titles else ""
+        total = render(c, video, out, channel, n, tmp, own or None, a.speed)
         print(f"  {out.name}  ({total:.0f} s)  {c['parts'][0]['text'][:70]}")
         texts.append(f"=== {out.name} ===\n{upload_text(c, total)}\n")
     (sdir / "shorts_metinleri.txt").write_text("\n".join(texts), encoding="utf-8")
