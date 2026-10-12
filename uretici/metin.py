@@ -119,14 +119,21 @@ PROFILES["prehistory"] = {
     "ambient": ["forest wind", "ocean waves"],
     "allow": ["museum"],
     "avoid": ["city", "building", "car", "road", "tourist", "tourists", "modern", "cartoon", "anime", "toy",
-              "plastic", "lego", "skyscraper", "traffic"],
+              "plastic", "lego", "skyscraper", "traffic",
+              # human-made things seen in the first Derin Zaman video (none existed before people)
+              "telescope", "observatory", "antenna", "satellite", "tent", "camping", "pier", "jetty", "dock",
+              "boat", "rowboat", "cabin", "house", "hut", "village", "town", "lighthouse", "bridge", "railway",
+              "rails", "boardwalk", "sci-fi", "futuristic", "spaceship"],
     "music_queries": ["ambient nature music", "calm ambient pad", "soft ambient music"], "music_style": "pentatonic",
     "objects": "modern", "people": "none",
     "clip_good": ["a primeval forest with giant ferns in fog", "ancient untouched wild nature", "a volcano or glowing lava at night",
                   "the earth seen from space", "a fossil in stone", "waves on an empty ancient coastline",
                   "a dinosaur in a prehistoric landscape", "misty ancient mountains"],
     "clip_bad": ["a large modern cruise ship, ferry or motor boat", "a modern city", "people", "cars or roads", "a modern building", "a cartoon for children",
-                 "a plastic toy", "text or a diagram", "a horror scene", "a museum hall with visitors"],
+                 "a plastic toy", "text or a diagram", "a horror scene", "a museum hall with visitors",
+                 "radio telescope dishes", "a satellite in orbit", "camping tents", "a wooden pier or jetty",
+                 "a small boat on a lake", "a house or cabin with lit windows", "railway tracks",
+                 "lights of a town on the shore", "a futuristic science fiction city"],
 }
 PROFILES["modern"] = {
     "query": "modern city night, people using smartphone, office with computers, city traffic at night, "

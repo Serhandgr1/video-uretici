@@ -50,3 +50,8 @@ commonsimg_d57c01f3d1    # auto: not allowed in this video: aeroplane
 pixabay_74926_3840    # auto: not allowed in this video: keyboard
 
 pixabay_235693_3840    # auto: empty / black picture
+
+pixabay_232408_3840    # auto: not allowed in this video: person
+
+pixabay_308800_3840    # auto: not allowed in this video: mouse
+pixabay_228967_3840    # auto: not allowed in this video: aeroplane
