@@ -37,8 +37,9 @@ MAX_GAP, KEEP_GAP = 0.6, 0.35    # pauses longer than MAX_GAP are cut down to KE
 
 HOOK_PLUS = [
     (r"\b(milyon|milyar|bin|yüz binlerce|on binlerce|binlerce|milyonlarca|milyarlarca)\b", 3),
-    (r"\b(sığ\w*|kat daha|kadar büyük|daha büyük|daha uzak|daha sıcak|en büyük|en uzak|en sıcak|en güçlü)\b", 2),
+    (r"\b(sığar\w*|sığabil\w*|sığdır\w*|kat daha|kadar büyük|daha büyük|daha uzak|daha sıcak|en büyük|en uzak|en sıcak|en güçlü)", 2),   # no \b: Turkish endings (büyüktü)
     (r"\b(derece|kilometre|yıl önce|dakikada|saniyede|günde|yaşında)\b", 2),
+    (r"\ben (eski|yaşlı|büyük|uzun|yüksek|derin|başarılı|güçlü|sıcak|soğuk|uzak|küçük|parlak|hızlı|nadir)\w*", 2),
     (r"\b(sır\w*|tuhaf|garip|şaşırtıcı|muazzam|dev|mucize\w*|hâlâ|bile|aslında|tesadüf\w*|kimse)\b", 1),
     (r"\b(ilk kez|tek bir|hiçbir zaman|asla)\b", 1),
 ]
@@ -50,6 +51,7 @@ HOOK_MINUS = [
 # a Short must not start in the middle of a thought ('Its waves ...', 'But ...', 'As if ...')
 NEEDS_CONTEXT = (r"^(onun|onların|onlar|onu|ona|o |bu |bunlar|bunu|bunun|şu |ama|fakat|ancak|yani|ve |içinde|"
                  r"orada|burada|sanki|çünkü|böylece|sonra|hepsi|bazıları|zamanın içinde)")
+NEEDS_RX = re.compile(norm(NEEDS_CONTEXT))     # the text is compared after norm() (ı -> i), so the words too
 
 
 def font(names, size):
@@ -141,10 +143,18 @@ def timed_sentences(sections, vdir, model):
 
 
 # ---------- 2. candidates ----------
+# the text is compared after norm() (ı -> i, İ -> i), so the word lists are normalised the same way
+_PLUS = [(re.compile(norm(rx)), p) for rx, p in HOOK_PLUS]
+_MINUS = [re.compile(norm(rx)) for rx in HOOK_MINUS]
+# a sentence that starts like this has its subject in the sentence before ('For millions of years ... it hardened')
+SUBJECTLESS = re.compile(norm(r"^(milyonlarca|milyarlarca|binlerce|yüz binlerce|on binlerce|yaklaşık|zamanla|"
+                              r"yavaş yavaş|her yıl|günde)"))
+
+
 def hook_score(text):
     t = norm(text)
-    score = sum(p for rx, p in HOOK_PLUS if re.search(rx, t))
-    score -= 4 * sum(1 for rx in HOOK_MINUS if re.search(rx, t))
+    score = sum(p for rx, p in _PLUS if rx.search(t))
+    score -= 4 * sum(1 for rx in _MINUS if rx.search(t))
     n = len(text.split())
     score -= 2 if n < 7 else 0
     score -= 1 if n > 26 else 0
@@ -157,9 +167,16 @@ def candidates(sents, target, longest):
     last_sec = max(x["sec"]["num"] for x in sents)
     for i, s in enumerate(sents):
         h = hook_score(s["text"])
-        if h < 2 or re.match(NEEDS_CONTEXT, norm(s["text"])) or s["sec"]["num"] in (1, last_sec) and h < 4:
+        if h < 2 or NEEDS_RX.match(norm(s["text"])) or s["sec"]["num"] in (1, last_sec) and h < 4:
             continue                            # welcome and goodnight sections: only very strong hooks
-        parts, talk = [s], s["end"] - s["start"]
+        parts = [s]
+        if SUBJECTLESS.match(norm(s["text"])):  # start one sentence earlier, where the subject is named
+            p = sents[i - 1] if i else None
+            if not p or p["sec"] is not s["sec"] or p["para"] != s["para"] or NEEDS_RX.match(norm(p["text"])) \
+                    or hook_score(p["text"]) < -1:
+                continue
+            parts = [p, s]
+        talk = sum(x["end"] - x["start"] for x in parts)
         for nx in sents[i + 1:]:
             if nx["sec"] is not s["sec"] or hook_score(nx["text"]) < -1:
                 break
