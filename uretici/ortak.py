@@ -266,7 +266,10 @@ def ort_providers():
 
 
 def amf_ok():
-    """Can FFmpeg encode H.264 on the AMD graphics card? (tested once)"""
+    """Can FFmpeg encode H.264 on the AMD graphics card? (tested once, and only when the card is in use:
+    the test encode itself made the driver stop responding while the card was switched off, 12 Oct 2026)"""
+    if not GPU[0]:
+        return False
     if not _AMF:
         try:                                        # a crashed driver can make this hang: give it 30 s
             r = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=black:s=1920x1080:d=0.2",
