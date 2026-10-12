@@ -207,8 +207,8 @@ def write_description(out, sections, credit_lines):
         rows.append(f"{stamp} {s.get('chapter') or s['title']}")
         t += duration(w)
     # YouTube allows 5000 characters: only CC BY needs a credit line; Pixabay, CC0 and public domain
-    # need none and get one summary line (the full list stays in <video>_credits.txt)
-    must, rest = [], {}
+    # need none and are left out (the full list stays in <video>_credits.txt)
+    must = []
     for ln in credit_lines:
         m = re.match(r"- (.+?) \((CC BY[^)]*?)(?: - credit required)?\): (.+?) \((https?://\S+?)\)(?:\s+- by/credit: (.+))?$", ln)
         if m:
@@ -216,14 +216,7 @@ def write_description(out, sections, credit_lines):
             title = re.sub(r"^File:|\.(jpe?g|png|tiff?|webm|ogv|mp4)$", "", title, flags=re.I).strip()
             must.append(f"• {title} - {re.sub(r' \(https?://\S+\)', '', who or site)}, {lic} "
                         f"({url.replace('https://', '')})")
-        elif ln.startswith("- "):
-            src = re.sub(r"\s*\((CC0|Public domain|Pixabay Content License|Pexels License|PD)\)", "",
-                         ln[2:].split(":")[0]).strip()
-            rest[src] = rest.get(src, 0) + 1
-    lines = ["Kaynaklar:", *must]
-    if rest:
-        lines.append("Diğer görüntü ve sesler: " + ", ".join(f"{k} ({v})" for k, v in rest.items())
-                     + " - kaynak göstermeyi gerektirmeyen lisanslar.")
+    lines = ["Kaynaklar:", *must] if must else []      # only what a licence requires, nothing extra
     path = out.with_name(out.stem + "_youtube_aciklama.txt")
     path.write_text("\n".join([
         "BÖLÜMLER - YouTube açıklamasına olduğu gibi yapıştır (montaj her seferinde günceller)",
