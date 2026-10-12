@@ -495,6 +495,18 @@ def main():
         hits = [f for d in (work / "footage", LIBRARY / a.category) if d.exists()
                 for pat in (cid + "_*", cid + ".*") for f in d.glob(pat) if not f.name.endswith(".part")]
         full = [f for f in hits if "_preview" not in f.name]
+        if hits and not full and cid.startswith("pixabay_"):
+            # only the small copy of the approval page is here (its 4K link was lost, e.g. after a restart):
+            # fetch the full-size file now - a preview in the video is about 1000 px wide
+            if not cache_info:
+                cache_info.update(meta_from_cache(work) or {"": {}})
+            url, w = (cache_info.get(cid, {}).get("full") or ["", 0])
+            if url and w:
+                print(f"  {cid}: only the small preview was here - downloading the full-size file ({w} px)")
+                got = fetch(url, work / "footage" / f"{cid}_{w}.mp4")
+                if got and got.exists():
+                    return got
+            print(f"  WARNING: {cid} is used in its small preview size (no full-size link found)")
         return max(full or hits, key=lambda f: f.stat().st_size) if hits else None
 
     cache_info = {}
@@ -668,6 +680,12 @@ def main():
             if rs.get("key") == rkey and rs.get("clips") and all(Path(x).exists() and not blocked(Path(x)) for x in rs["clips"]):
                 for x, m in rs.get("meta", {}).items():
                     META.setdefault(Path(x), m)
+                    p, wh = Path(x), PROBES.get(x)
+                    if p.name.endswith("_preview.mp4") and m.get("full_url") and wh and p not in PREVIEW_OF:
+                        # the 4K link of a preview copy lived only in memory: after a restart the approval
+                        # page would have put the small copy in the video
+                        PREVIEW_OF[p] = {"url": m["full_url"], "dest": p.with_name(p.name.replace("_preview", f"_{wh[0]}")),
+                                         "w": wh[0], "h": wh[1]}
                 resumed = [Path(x) for x in rs["clips"]]
                 POOL_LOG.extend((sc, Path(x)) for x, sc in rs.get("pool", []) if Path(x).exists())
                 for c in [c for _, c in POOL_LOG] + resumed:

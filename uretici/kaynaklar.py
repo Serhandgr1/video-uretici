@@ -269,9 +269,12 @@ def meta_from_cache(work):
             continue
         for h in data.get("hits", []):                       # Pixabay
             if "id" in h and "pageURL" in h:
+                vids = [v for v in (h.get("videos") or {}).values() if v.get("url")]
+                best = sharpest(vids) if vids else {}
                 out[f"pixabay_{h['id']}"] = {"source": "Pixabay (Pixabay Content License)",
                                               "title": h["pageURL"], "credit": h.get("user", ""),
-                                              "tags": h.get("tags", "")}
+                                              "tags": h.get("tags", ""),
+                                              "full": [best.get("url", ""), best.get("width") or 0]}
         for v in data.get("videos", []):                     # Pexels
             if isinstance(v, dict) and "id" in v and "url" in v:
                 out[f"pexels_{v['id']}"] = {"source": "Pexels (Pexels License)", "title": v["url"],
