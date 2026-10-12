@@ -133,8 +133,10 @@ class Page:
             d["wav"], d["length"] = wav, length
             return {"voice": self.file_id(copy), "length": round(length, 1)}
 
-    def more(self, i, terms):
-        """Search new candidates for section i (same terms, or the English terms you typed)."""
+    def more(self, i, terms, miss=0.0):
+        """Search new candidates for section i (same terms, or the English terms you typed).
+        miss = seconds of pictures the section still lacks: about twice that is searched (at least 45 s),
+        and about enough cards for 1.5x of it are shown (3 to 8). Nothing missing: 45 s, 3 cards."""
         d, ctx = self.secs[i], self.ctx
         with self.lock:
             q = ctx["q"]
@@ -145,14 +147,14 @@ class Page:
             shown = {c for cards in self.cards for c in cards}
             print(f"[{d['s']['num']}] searching more clips: {', '.join(queries)}")
             mv.POOL_LOG.clear()
-            mv.gather_clips(queries, d["length"], ctx["work"], ctx["sources"], ctx["keys"], q, ctx["max_clip"],
-                            shown, ctx["durs"], None, q.style, 2.0)
+            mv.gather_clips(queries, max(45.0, 2 * miss), ctx["work"], ctx["sources"], ctx["keys"], q,
+                            ctx["max_clip"], shown, ctx["durs"], None, q.style, 1.0)
             new = []
             for score, c in sorted(mv.POOL_LOG, key=lambda x: -x[0]):
                 if c not in shown and c not in new:
                     new.append(c)
                     d["scores"][c] = score
-            new = new[:MORE_PER_SEARCH]
+            new = new[:max(3, min(MORE_PER_SEARCH, math.ceil(miss * 1.5 / 15)))]
             self.cards[i] += new
             print(f"[{d['s']['num']}] {len(new)} new clip(s) on the page")
             return {"cards": [self.card(c, d, False) for c in new]}
@@ -335,7 +337,8 @@ S.forEach(sec=>{
     const b=e.target, h=document.getElementById('h'+sec.i);
     b.disabled=true; b.textContent='Aranıyor… (birkaç dakika sürebilir)';
     const t=encodeURIComponent(document.getElementById('t'+sec.i).value);
-    const j=await (await fetch(`/more?i=${sec.i}&q=${t}`,{method:'POST'})).json();
+    const miss=Math.max(0, sec.length-cover(sec).t);          // only search for what is missing
+    const j=await (await fetch(`/more?i=${sec.i}&q=${t}&miss=${miss.toFixed(0)}`,{method:'POST'})).json();
     j.cards.forEach(c=>{sec.cards.push(c);addCard(sec,c,g,true)});
     h.textContent = j.cards.length ? `${j.cards.length} yeni klip eklendi (en başta).`
                                    : 'Yeni uygun klip bulunamadı — başka bir arama terimi dene.';
@@ -425,7 +428,8 @@ def make_handler(page, music_id):
             if url.path == "/retake":
                 return self.send_json(page.retake(i))
             if url.path == "/more":
-                return self.send_json(page.more(i, unquote(args.get("q", [""])[0])))
+                return self.send_json(page.more(i, unquote(args.get("q", [""])[0]),
+                                                float(args.get("miss", ["0"])[0] or 0)))
             if url.path == "/upload":
                 data = self.rfile.read(n)
                 return self.send_json(page.upload(i, unquote(args.get("name", ["video.mp4"])[0]), data))
