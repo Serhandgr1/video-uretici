@@ -596,13 +596,13 @@ HASHTAGS = {"sleep_space": "#uzay #evren #bilim", "nature": "#doğa #belgesel #d
             "ancient": "#tarih #antikçağ #belgesel", "": "#bilim #belgesel"}
 
 
-def upload_text(c, total):
+def upload_text(c, total, own_title=None):
     hook = re.sub(r"\s*\.\.\.\s*", ", ", c["parts"][0]["text"].strip()).strip(" ,")
     title = hook if len(hook) <= 90 else hook[:88].rsplit(" ", 1)[0].rstrip(",") + "…"
     cat = SETTINGS.get("category", "")
     tags = HASHTAGS.get(cat, HASHTAGS[""])
     return "\n".join([
-        f"Başlık : {title} #shorts",
+        f"Başlık : {own_title or title} #shorts",
         "Açıklama:",
         f"  {hook}",
         "  Tam yolculuk kanalımızda: uyku için sakin, uzun anlatım. 🌙",
@@ -706,7 +706,7 @@ def main(argv=None):
             clips = clips[k:] + clips[:k]
         total = render(c, video, out, channel, n, tmp, own or None, a.speed, clips)
         print(f"  {out.name}  ({total:.0f} s)  {c['parts'][0]['text'][:70]}")
-        texts.append(f"=== {out.name} ===\n{upload_text(c, total)}\n")
+        texts.append(f"=== {out.name} ===\n{upload_text(c, total, own or None)}\n")
     (sdir / "shorts_metinleri.txt").write_text("\n".join(texts), encoding="utf-8")
     for p in tmp.glob("o*"):
         p.unlink()
