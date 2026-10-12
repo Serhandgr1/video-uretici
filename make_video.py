@@ -823,7 +823,8 @@ def main():
             lens = {c: PER_CLIP[clip_id(c)] for c in clips if clip_id(c) in PER_CLIP}
             firsts = {c: best_offset(c, durs[c], lens.get(c, a.max_clip), section_style(s), work)
                       for c in clips} if a.best_part else {}
-            plan = plan_section(length, clips, durs, a.max_clip, a.xfade, firsts, lens)
+            plan = plan_section(length, clips, durs, a.max_clip, a.xfade, firsts, lens,
+                                opening=60.0 if t_section == 0 else 0.0)   # first minute: short shots
             t_shot = t_section
             for c, _, dd in plan:
                 timeline.append((t_shot, t_shot + dd, c, s["num"]))

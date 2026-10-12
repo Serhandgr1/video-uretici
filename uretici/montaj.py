@@ -15,7 +15,7 @@ import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 from .ortak import (STILL_SECS, APPROVED, BLOCKED, CLIP_START, FPS, IMG_EXT, LOCKS, PROBES, SHARED_N, TRUSTED, WORKERS, chosen_clip_ids, clip_id, frames, run, short_hash, venc, write_list)
-from .analiz import (STYLE, clip_frames, forbidden_objects, ocr_engine)
+from .analiz import (STYLE, brightness, clip_frames, forbidden_objects, ocr_engine)
 from .muzik import (measure_lufs)
 
 
@@ -172,11 +172,24 @@ def stretch(length, clips, durs, max_clip, offs, lens):
     return out
 
 
-def plan_section(length, clips, durs, max_clip, xfade, firsts=None, lens=None):
+OPEN_SHOT = 9.0        # seconds per shot in the first minute of a video (the sleep pace comes later)
+
+
+def opening_order(clips):
+    """The video must not open on still photos or dark pictures (viewers decide in seconds): moving clips
+    that are bright enough come first, in your order; photos and dark clips after them."""
+    lively = [c for c in clips if c.suffix.lower() not in IMG_EXT and brightness(c)[0] >= 30]
+    return lively + [c for c in clips if c not in lively]
+
+
+def plan_section(length, clips, durs, max_clip, xfade, firsts=None, lens=None, opening=0.0):
     """Cut the section time into pieces (clip, start, seconds). No piece is shorter than min_seg.
-    firsts: where each clip starts (its best part), lens: seconds wanted per clip (else max_clip)."""
+    firsts: where each clip starts (its best part), lens: seconds wanted per clip (else max_clip).
+    opening: the first seconds of the whole video are in this section - short shots there (OPEN_SHOT)."""
     min_seg = max(2 * xfade, 3.0)
     offs = dict(firsts or {})
+    if opening:
+        clips = opening_order(clips)
     lens = stretch(length, clips, durs, max_clip, offs, lens or {})
     plan, t, k = [], 0.0, 0
     while length - t > 1e-6:
@@ -190,6 +203,8 @@ def plan_section(length, clips, durs, max_clip, xfade, firsts=None, lens=None):
             avail = min(avail, lens.get(c, STILL_SECS[0]))   # a photo: 8 s (12 s in long videos), a bit more if stretched
         rem = length - t
         d = min(lens.get(c, max_clip), avail, rem)
+        if t < opening:
+            d = min(d, OPEN_SHOT)
         if 0 < rem - d < min_seg:               # do not leave a tiny piece at the end
             short = min_seg - (rem - d)
             d = rem if (rem <= avail + 0.5 or d - short < min_seg) else d - short   # (0.5 s: frame rounding)
