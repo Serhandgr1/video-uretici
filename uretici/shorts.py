@@ -110,6 +110,13 @@ def align(script_words, heard):
         hi = times[nxt][0] if nxt is not None else times[prev][1] + 0.4
         run_ = [k for k in range((prev if prev is not None else -1) + 1, nxt if nxt is not None else len(a))]
         total = sum(len(script_words[k]) + 1 for k in run_) or 1
+        need = total * 0.075                    # about how long these words take to say
+        if hi - lo > need * 1.5:                # a pause is in the gap too: keep the words next to their sentence
+            starts_sentence = prev is None or re.search(r"[.!?…]$", script_words[run_[0] - 1])
+            if starts_sentence and nxt is not None:
+                lo = hi - need                  # 'Panthalassa ...' after a paragraph pause: just before the next word
+            else:
+                hi = lo + need                  # end of a sentence before a pause: right after the word before
         t = lo
         for k in run_:
             d = (hi - lo) * (len(script_words[k]) + 1) / total
@@ -237,15 +244,40 @@ def quietest(voice, lo, hi):
     return max(0.0, lo) + (int(rms.argmin()) + 0.5) * 0.01
 
 
+def speech_onset(voice, lo, hi, level_db=-45):
+    """First moment between lo and hi where the narration gets louder than level_db (None: never)."""
+    import numpy as np
+    if hi - lo < 0.02:
+        return None
+    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(0.0, lo):.3f}", "-t", f"{hi - lo:.3f}", "-i", str(voice),
+                        "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True)
+    x = np.frombuffer(r.stdout, np.int16).astype(np.float32) / 32768
+    n = len(x) // 160
+    if n < 1:
+        return None
+    rms = np.sqrt((x[:n * 160].reshape(n, 160) ** 2).mean(axis=1))
+    loud = np.nonzero(20 * np.log10(rms + 1e-9) > level_db)[0]
+    return max(0.0, lo) + loud[0] * 0.01 if len(loud) else None
+
+
 def pieces_of(c, tail):
     """Pieces of the video to keep: speech, with long pauses shortened; then 'tail' seconds for the end card.
     The Short starts at the quietest moment between the word before and its first word (a fixed lead-in
     caught the end of the word before when the narration ran on without a pause)."""
     words = [w for p in c["parts"] for w in p["words"]]
-    start = words[0][1] - 0.15                  # a real pause before the first word: just before it
-    if c.get("voice") and c.get("prev_end") is not None and words[0][1] - c["prev_end"] < 0.4:
-        # no pause (or a very short one): the quietest moment around the boundary of the two words
-        start = quietest(c["voice"], min(c["prev_end"], words[0][1]) - 0.25, words[0][1] + 0.1)
+    start = words[0][1] - 0.15
+    if c.get("voice") and c.get("prev_end") is not None:
+        on = speech_onset(c["voice"], c["prev_end"] + 0.05, words[0][1] + 1.0)
+        if on is not None and on - c["prev_end"] >= 0.4:
+            # a real pause before the first word: start just before the voice really begins, and show the
+            # first caption then (Whisper's time for a word after a pause can be off by a few tenths)
+            w0 = c["parts"][0]["words"][0]
+            c["parts"][0]["words"][0] = (w0[0], on, max(w0[2], on + 0.2))
+            words[0] = c["parts"][0]["words"][0]
+            start = on - 0.12
+        else:
+            # no pause (or a very short one): the quietest moment around the boundary of the two words
+            start = quietest(c["voice"], min(c["prev_end"], words[0][1]) - 0.25, words[0][1] + 0.1)
     pieces = [[max(0.0, start), words[0][2]]]
     for w in words[1:]:
         if w[1] - pieces[-1][1] > MAX_GAP:
