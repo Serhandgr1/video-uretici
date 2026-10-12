@@ -14,4 +14,4 @@ if "%~1"=="" (
     exit /b 1
 )
 rem below-normal priority: the computer stays responsive while the video is being made
-start "" /b /wait /belownormal "%PY%" "%~dp0make_video.py" --script "%~f1" %2 %3 %4 %5 %6 %7 %8 %9
+start "" /b /wait /belownormal "%PY%" "%~dp0make_video.py" --script %*

@@ -9,5 +9,5 @@ if "%~1"=="" (
     echo Kullanim: shorts_yap.bat metin.txt [--count 6] [--pick 2,5,9]
     exit /b 1
 )
-cd /d "%~dp0"
-start "" /b /wait /belownormal "%PY%" -m uretici.shorts --script "%~f1" %2 %3 %4 %5 %6 %7 %8 %9
+set "PYTHONPATH=%~dp0"
+start "" /b /wait /belownormal "%PY%" -m uretici.shorts --script %*

@@ -11,4 +11,4 @@ if "%~1"=="" (
     exit /b 1
 )
 rem below-normal priority: the computer stays responsive
-start "" /b /wait /belownormal "%PY%" "%~dp0make_video.py" --script "%~f1" --stage assemble %2 %3 %4 %5 %6 %7 %8 %9
+start "" /b /wait /belownormal "%PY%" "%~dp0make_video.py" --script %* --stage assemble
