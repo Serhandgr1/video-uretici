@@ -56,7 +56,7 @@ from uretici.kaynaklar import *  # noqa: F401,F403  (make_video.X keeps working)
 from uretici.toplama import *  # noqa: F401,F403  (make_video.X keeps working)
 from uretici.muzik import *  # noqa: F401,F403  (make_video.X keeps working)
 from uretici.montaj import *  # noqa: F401,F403  (make_video.X keeps working)
-from uretici.ortak import (STILL_SECS, APPROVED, ARCHIVE, FALLBACK_QUERIES, GPU, HERE, IMG_EXT, LIBRARY, META, POOL_LOG, PRE_LEN, PROBES, PROBE_FILE, REJECTED, TIMES, USED_BEFORE, VIDEOS, VIDEO_EXT, blocked, clip_id, duration, load_blocklist, memory_check, run, save_json, save_probes, short_hash, tick, time_report, write_list)
+from uretici.ortak import (keep_awake, STILL_SECS, APPROVED, ARCHIVE, FALLBACK_QUERIES, GPU, HERE, IMG_EXT, LIBRARY, META, POOL_LOG, PRE_LEN, PROBES, PROBE_FILE, REJECTED, TIMES, USED_BEFORE, VIDEOS, VIDEO_EXT, blocked, clip_id, duration, load_blocklist, memory_check, run, save_json, save_probes, short_hash, tick, time_report, write_list)
 from uretici.metin import (AVOID, AVOID_ALWAYS, BLOCK, COLLAGE, LOOK, PROFILES, RULES, SETTINGS, SOUND_BLOCK, auto_ambient, compile_block, detect_category, parse_script, section_style)
 from uretici.ses import (LEXICON_HEADER, _WHISPER, check_voice, estimate_minutes, load_lexicon, synth_section, voice_chain)
 from uretici.analiz import (MODERN_OBJECTS, OBJECTS, Objects, Quality, STYLE, Style, VEHICLES, clip_length, object_names)
@@ -346,6 +346,7 @@ def main():
     ap.add_argument("--blocklist", default=str(HERE / "blocklist.txt"),
                     help="file with names of footage/sounds never to use, one per line (e.g. PIA20695)")
     a = ap.parse_args()
+    keep_awake()                                    # no sleep while a video is being made
 
     load_blocklist(a.blocklist)
     all_sections = parse_script(a.script)

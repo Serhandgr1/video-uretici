@@ -353,6 +353,19 @@ def clip_id(p):
     return m.group(1) if m else Path(name).stem
 
 
+def keep_awake():
+    """Tell Windows not to sleep while this program runs (until it ends). A montaj left alone was stopped
+    by Modern Standby, and the computer froze in standby (12 Oct 2026). The screen may still turn off."""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+        ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
+        ctypes.windll.kernel32.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
+    except Exception:
+        pass
+
+
 def chosen_clip_ids():
     """Clip ids chosen for any video (videolar/*/secim.json): never deleted by a clean-up, so another
     video that is still being made keeps its choice."""

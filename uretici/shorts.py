@@ -25,7 +25,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from .metin import SETTINGS, parse_script
-from .ortak import GPU, HERE, duration, norm, run, venc
+from .ortak import GPU, HERE, duration, keep_awake, norm, run, venc
 from .ses import sentences, whisper
 
 W, H = 1080, 1920
@@ -528,6 +528,7 @@ def main(argv=None):
     ap.add_argument("--gpu", action="store_true", help="use the graphics card (off by default, see make_video)")
     ap.add_argument("--no-gpu", action="store_true", help="(the default)")
     a = ap.parse_args(argv)
+    keep_awake()
     GPU[0] = a.gpu and not a.no_gpu
 
     busy = [f for f in (HERE / "work").glob("calisiyor_*.txt") if f.stem.split("_")[-1].isdigit()
