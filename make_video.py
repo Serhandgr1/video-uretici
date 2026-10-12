@@ -905,7 +905,7 @@ def main():
     if busy:
         print(f"work folder not cleaned up: another run is using it ({', '.join(busy)}) - next time")
     elif a.cleanup:
-        freed = cleanup(work, set(final_clips))
+        freed = cleanup(work, set(final_clips), all_temp=shutil.disk_usage(work).free < 40 * 2 ** 30)
         print(f"cleaned up the work folder ({freed / 2 ** 30:.1f} GB freed)")
     project_note("montaj", video=out.name)
     tr = time_report()

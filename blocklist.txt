@@ -69,3 +69,18 @@ commonsimg_8ff016a661    # ALMA radio telescopes
 commonsimg_7b2fb6648d    # Paranal observatory
 commonsimg_14e3251a97    # ESO photo with telescopes (Magellanic Clouds)
 commonsimg_06c50dc506    # city lights (Vinnytsia)
+
+pixabay_324715_3840    # auto: shows: person
+
+pixabay_280210_3840    # auto: shows: aeroplane
+
+pixabay_238143_3840    # auto: its tags/title say 'glass'
+
+commonsimg_b8069b2f62    # auto: not allowed in this video: person
+# Derin Zaman second frame scan 2026-10-12 (found by matching frames to clips)
+pixabay_51923    # pier with a gazebo
+commonsimg_f6fdab707a    # wooden boardwalk with railings (Sunset Crater trail)
+pixabay_375595   # town lights across the water
+pixabay_364021   # lights along a mountain lake shore
+commonsimg_653893de46    # houses with lights across a fjord
+commonsimg_f703e79105    # town lights on the horizon
