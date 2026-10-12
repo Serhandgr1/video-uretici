@@ -606,6 +606,7 @@ def upload_text(c, total):
         "Açıklama:",
         f"  {hook}",
         "  Tam yolculuk kanalımızda: uyku için sakin, uzun anlatım. 🌙",
+        "  Yorumlarda buluşalım: Bir sonraki yolculuk nereye olsun? 🌙",
         "  Müzik ve görüntü kaynakları uzun videonun açıklamasındadır.",   # CC BY music/pictures are in Shorts too
         f"  #shorts #uyku {tags}",
         "İlgili video: yüklerken 'İlgili video' alanında bu Short'un alındığı uzun videoyu seç.",
