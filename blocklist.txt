@@ -43,3 +43,10 @@ pixabay_282939_3840    # auto: too bright (average 72, highlights 222)
 pixabay_50214_2560    # auto: not allowed in this video: person
 commonsimg_a1ea1d6569    # auto: not allowed in this video: person
 pixabay_45341_1920    # auto: not allowed in this video: person
+
+pixabay_19641_3840    # auto: not allowed in this video: person
+pixabay_274936_3840    # auto: not allowed in this video: traffic light
+commonsimg_d57c01f3d1    # auto: not allowed in this video: aeroplane
+pixabay_74926_3840    # auto: not allowed in this video: keyboard
+
+pixabay_235693_3840    # auto: empty / black picture

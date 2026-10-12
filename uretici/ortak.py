@@ -58,10 +58,32 @@ def norm(s):
 
 
 def run(cmd):
+    gpu = "h264_amf" in cmd
     try:
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-    except subprocess.CalledProcessError as e:
-        sys.exit(f"Command failed: {' '.join(map(str, cmd))}\n{e.stderr.decode(errors='ignore')[-1500:]}")
+        # a stuck graphics driver must not hang the whole run (normal encodes take seconds to minutes)
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                       timeout=1800 if gpu else None)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
+        if gpu:
+            # the AMD encoder failed (driver crash / reset): go on with the processor encoder for the rest
+            print("  NOTE: the graphics card encoder failed - going on with the processor (slower, same picture)")
+            _AMF[:] = [False]
+            return run(to_x264(cmd))
+        err = e.stderr.decode(errors="ignore")[-1500:] if e.stderr else ""
+        sys.exit(f"Command failed: {' '.join(map(str, cmd))}\n{err}")
+
+
+def to_x264(cmd):
+    """The same FFmpeg command with the AMD encoder options (see venc) replaced by x264 ones."""
+    cmd = list(cmd)
+    i = cmd.index("h264_amf") - 1                  # '-c:v'
+    opts = dict(zip(cmd[i + 2:i + 12:2], cmd[i + 3:i + 12:2]))
+    if opts.get("-rc") == "vbr_peak":
+        new = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+               "-maxrate", opts["-maxrate"], "-bufsize", opts["-bufsize"]]
+    else:
+        new = ["-c:v", "libx264", "-preset", "veryfast", "-crf", str(int(opts.get("-qp_i", "19")) + 1)]
+    return cmd[:i] + new + cmd[i + 12:]
 
 
 def duration(path):
@@ -231,9 +253,12 @@ def ort_providers():
 def amf_ok():
     """Can FFmpeg encode H.264 on the AMD graphics card? (tested once)"""
     if not _AMF:
-        r = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=black:s=1920x1080:d=0.2",
-                            "-c:v", "h264_amf", "-f", "null", "-"], capture_output=True)
-        _AMF.append(r.returncode == 0)
+        try:                                        # a crashed driver can make this hang: give it 30 s
+            r = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=black:s=1920x1080:d=0.2",
+                                "-c:v", "h264_amf", "-f", "null", "-"], capture_output=True, timeout=30)
+            _AMF.append(r.returncode == 0)
+        except subprocess.TimeoutExpired:
+            _AMF.append(False)
     return GPU[0] and _AMF[0]
 
 

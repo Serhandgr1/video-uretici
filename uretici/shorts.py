@@ -1,0 +1,507 @@
+"""Shorts from a finished video: the most striking sentences, vertical 1080x1920, word-by-word captions.
+
+  shorts_yap.bat metin.txt                 -> 4 Shorts in videolar/<name>/shorts/
+  shorts_yap.bat metin.txt --count 6
+  shorts_yap.bat metin.txt --pick 2,5,9    -> exactly these candidates (numbers from shorts/adaylar.txt)
+
+How it works:
+  1. Whisper listens to each section's voice with word times; the words are matched to the script, so the
+     captions show the script's spelling (not what Whisper thought it heard). Kept in shorts/kelimeler.json.
+  2. Every sentence gets a 'hook' score (numbers, comparisons, surprising facts +; breathing / relaxing
+     instructions -). A Short starts with a hook sentence and goes on to the end of a sentence, 20-55 s.
+  3. Pauses longer than 0.6 s are shortened (sleep narration is slow; a Short must not stand still).
+  4. Picture: the video in the middle, a blurred copy of it behind; channel name and chapter at the top,
+     captions below the picture (current word in gold), 'full journey on the channel' at the end. All text
+     stays clear of the parts YouTube covers with its buttons (bottom and right).
+"""
+import argparse
+import difflib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+from .metin import SETTINGS, parse_script
+from .ortak import GPU, HERE, duration, norm, run, venc
+from .ses import sentences, whisper
+
+W, H = 1080, 1920
+FG_Y, FG_H = 520, 860            # the video band in the middle
+CAP_Y = 1470                     # centre of the caption line (below the video, above YouTube's buttons)
+GOLD = (255, 211, 107)
+FONTS = "C:/Windows/Fonts/"
+MAX_GAP, KEEP_GAP = 0.6, 0.35    # pauses longer than MAX_GAP are cut down to KEEP_GAP
+
+HOOK_PLUS = [
+    (r"\b(milyon|milyar|bin|yüz binlerce|on binlerce|binlerce|milyonlarca|milyarlarca)\b", 3),
+    (r"\b(sığ\w*|kat daha|kadar büyük|daha büyük|daha uzak|daha sıcak|en büyük|en uzak|en sıcak|en güçlü)\b", 2),
+    (r"\b(derece|kilometre|yıl önce|dakikada|saniyede|günde|yaşında)\b", 2),
+    (r"\b(sır\w*|tuhaf|garip|şaşırtıcı|muazzam|dev|mucize\w*|hâlâ|bile|aslında|tesadüf\w*|kimse)\b", 1),
+    (r"\b(ilk kez|tek bir|hiçbir zaman|asla)\b", 1),
+]
+HOOK_MINUS = [
+    r"\b(nefes\w*|gözleriniz\w*|gevşe\w*|bedeniniz\w*|omuz\w*|rahat\w*|uyku\w*|uyu\w*|dinlen\w*)\b",
+    r"\b(hoş geldiniz|teşekkür|iyi geceler|abone|hayal edin|düşünün|hissedin|bırakın|kapatın)\b",
+    r"\b(siz de|sizin de|kendinizi)\b",
+]
+# a Short must not start in the middle of a thought ('Its waves ...', 'But ...', 'As if ...')
+NEEDS_CONTEXT = (r"^(onun|onların|onlar|onu|ona|o |bu |bunlar|bunu|bunun|şu |ama|fakat|ancak|yani|ve |içinde|"
+                 r"orada|burada|sanki|çünkü|böylece|sonra|hepsi|bazıları|zamanın içinde)")
+
+
+def font(names, size):
+    for n in names:
+        try:
+            return ImageFont.truetype(FONTS + n, size)
+        except OSError:
+            pass
+    return ImageFont.load_default(size)
+
+
+SERIF_B = ["georgiab.ttf", "cambriab.ttf", "timesbd.ttf"]
+SANS_B = ["seguisb.ttf", "segoeuib.ttf", "arialbd.ttf"]
+SANS_BLACK = ["seguibl.ttf", "ariblk.ttf", "segoeuib.ttf", "arialbd.ttf"]
+
+
+def key_of(w):
+    """Word for matching: lower case, no punctuation, no circumflexes."""
+    return re.sub(r"[^\w]", "", norm(w).translate(str.maketrans("âîû", "aiu")))
+
+
+# ---------- 1. word times ----------
+def section_words(wav, model, cache):
+    """Whisper's words with times for one section's voice (cached by file size and date)."""
+    tag = f"{wav.name}|{wav.stat().st_size}|{int(wav.stat().st_mtime)}|{model}"
+    if cache.get(wav.name, {}).get("tag") == tag:
+        return cache[wav.name]["words"]
+    import numpy as np
+    from .ses import pcm
+    print(f"  listening for word times: {wav.name}")
+    audio = np.frombuffer(pcm(wav, 16000), np.int16).astype(np.float32) / 32768
+    segs, _ = whisper(model).transcribe(audio, language="tr", beam_size=5, word_timestamps=True,
+                                        condition_on_previous_text=False)
+    words = [[w.word.strip(), round(w.start, 3), round(w.end, 3)] for s in segs for w in (s.words or [])]
+    cache[wav.name] = {"tag": tag, "words": words}
+    return words
+
+
+def align(script_words, heard):
+    """Times for the script's own words: matched to Whisper's words, the rest filled in between."""
+    a = [key_of(w) for w in script_words]
+    b = [key_of(w[0]) for w in heard]
+    times = [None] * len(a)
+    for blk in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks():
+        for k in range(blk.size):
+            times[blk.a + k] = (heard[blk.b + k][1], heard[blk.b + k][2])
+    known = [i for i, t in enumerate(times) if t]
+    if not known:
+        return None
+    for i in range(len(times)):                 # unmatched words: spread over the gap, by length
+        if times[i]:
+            continue
+        prev = max((k for k in known if k < i), default=None)
+        nxt = min((k for k in known if k > i), default=None)
+        lo = times[prev][1] if prev is not None else max(0.0, times[nxt][0] - 0.4)
+        hi = times[nxt][0] if nxt is not None else times[prev][1] + 0.4
+        run_ = [k for k in range((prev if prev is not None else -1) + 1, nxt if nxt is not None else len(a))]
+        total = sum(len(script_words[k]) + 1 for k in run_) or 1
+        t = lo
+        for k in run_:
+            d = (hi - lo) * (len(script_words[k]) + 1) / total
+            times[k] = (t, t + d)
+            t += d
+    return times
+
+
+def timed_sentences(sections, vdir, model):
+    """[{'sec', 'para', 'text', 'words': [(word, start, end)], 'start', 'end'}] in video time."""
+    cache_f = vdir / "shorts" / "kelimeler.json"
+    cache = json.loads(cache_f.read_text(encoding="utf-8")) if cache_f.exists() else {}
+    out, offset = [], 0.0
+    for s in sections:
+        wav = vdir / "ses" / f"bolum_{s['num']:02d}.wav"
+        heard = section_words(wav, model, cache)
+        cache_f.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+        paras = [p.strip() for p in s["text"].split("\n\n") if p.strip()]
+        sents = [(pi, st) for pi, p in enumerate(paras) for st in sentences(" ".join(p.split()))]
+        flat = [w for _, st in sents for w in st.split()]
+        times = align(flat, heard)
+        if times:
+            k = 0
+            for pi, st in sents:
+                ws = st.split()
+                tw = [(w, offset + times[k + i][0], offset + times[k + i][1]) for i, w in enumerate(ws)]
+                k += len(ws)
+                out.append({"sec": s, "para": pi, "text": st, "words": tw, "start": tw[0][1], "end": tw[-1][2]})
+        offset += duration(wav)
+    return out
+
+
+# ---------- 2. candidates ----------
+def hook_score(text):
+    t = norm(text)
+    score = sum(p for rx, p in HOOK_PLUS if re.search(rx, t))
+    score -= 4 * sum(1 for rx in HOOK_MINUS if re.search(rx, t))
+    n = len(text.split())
+    score -= 2 if n < 7 else 0
+    score -= 1 if n > 26 else 0
+    return score
+
+
+def candidates(sents, target, longest):
+    """Every hook sentence -> a Short: that sentence and the ones after it in the same section."""
+    out = []
+    last_sec = max(x["sec"]["num"] for x in sents)
+    for i, s in enumerate(sents):
+        h = hook_score(s["text"])
+        if h < 2 or re.match(NEEDS_CONTEXT, norm(s["text"])) or s["sec"]["num"] in (1, last_sec) and h < 4:
+            continue                            # welcome and goodnight sections: only very strong hooks
+        parts, talk = [s], s["end"] - s["start"]
+        for nx in sents[i + 1:]:
+            if nx["sec"] is not s["sec"] or hook_score(nx["text"]) < -1:
+                break
+            d = nx["end"] - nx["start"]
+            if talk + d > longest or talk >= 22 and nx["para"] != parts[-1]["para"]:
+                break                           # a paragraph ends the thought: stop there if long enough
+            parts.append(nx)
+            talk += d
+            if talk >= target:
+                break
+        if talk < 18:
+            continue
+        rest = [hook_score(p["text"]) for p in parts[1:]]
+        last = hook_score(parts[-1]["text"]) if len(parts) > 1 else 0
+        score = 2 * h + (sum(rest) / len(rest) if rest else 0) + max(0, last) / 2 - abs(talk - target) / 15
+        out.append({"parts": parts, "score": round(score, 1), "talk": talk})
+    out.sort(key=lambda c: -c["score"])
+    kept = []                                   # nearly the same part twice: keep the better one
+    for c in out:
+        a0, a1 = c["parts"][0]["start"], c["parts"][-1]["end"]
+        if not any(min(a1, k["parts"][-1]["end"]) - max(a0, k["parts"][0]["start"]) > 0.5 * (a1 - a0)
+                   for k in kept):
+            kept.append(c)
+    return kept
+
+
+def choose(cands, count):
+    """Best ones that do not overlap; a second Short from the same section only if nothing else is left."""
+    picked = []
+    for same_ok in (False, True):
+        for c in cands:
+            if len(picked) >= count:
+                return picked
+            s0, s1 = c["parts"][0]["start"], c["parts"][-1]["end"]
+            if any(s0 < p["parts"][-1]["end"] + 20 and p["parts"][0]["start"] < s1 + 20 for p in picked):
+                continue
+            if not same_ok and any(p["parts"][0]["sec"] is c["parts"][0]["sec"] for p in picked):
+                continue
+            picked.append(c)
+    return picked
+
+
+# ---------- 3. time map (pauses cut short) ----------
+def pieces_of(c, tail):
+    """Pieces of the video to keep: speech, with long pauses shortened; then 'tail' seconds for the end card."""
+    words = [w for p in c["parts"] for w in p["words"]]
+    pieces = [[max(0.0, words[0][1] - 0.15), words[0][2]]]
+    for w in words[1:]:
+        if w[1] - pieces[-1][1] > MAX_GAP:
+            pieces[-1][1] += KEEP_GAP / 2
+            pieces.append([w[1] - KEEP_GAP / 2, w[2]])
+        else:
+            pieces[-1][1] = max(pieces[-1][1], w[2])
+    pieces[-1][1] += tail
+    return pieces
+
+
+def remap(t, pieces):
+    """Video time -> time in the Short."""
+    acc = 0.0
+    for a, b in pieces:
+        if t <= b:
+            return acc + max(0.0, t - a)
+        acc += b - a
+    return acc
+
+
+# ---------- 4. picture ----------
+def shadow_text(img, xy, text, f, fill, anchor="mm", stroke=0):
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).text(xy, text, font=f, fill=(0, 0, 0, 200), anchor=anchor, stroke_width=stroke + 4,
+                            stroke_fill=(0, 0, 0, 200))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
+    ImageDraw.Draw(img).text(xy, text, font=f, fill=fill, anchor=anchor, stroke_width=stroke,
+                             stroke_fill=(0, 0, 0, 255))
+
+
+def wrap(text, f, width, draw):
+    lines, cur = [], ""
+    for w in text.split():
+        t = f"{cur} {w}".strip()
+        if cur and draw.textlength(t, font=f) > width:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = t
+    return lines + ([cur] if cur else [])
+
+
+def header_layer(channel, chapter):
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    f_ch = font(SANS_B, 34)
+    text = "  ".join(channel.upper())           # letter-spaced channel name
+    shadow_text(img, (W / 2, 250), text, f_ch, GOLD)
+    f_t = font(SERIF_B, 70)
+    lines = wrap(chapter, f_t, W - 200, d)[:2]
+    y = 345 if len(lines) == 1 else 320
+    for ln in lines:
+        shadow_text(img, (W / 2, y), ln, f_t, (255, 255, 255))
+        y += 84
+    return img
+
+
+def caption_chunks(words):
+    """Words -> short caption lines (up to about 22 letters, never across a sentence end, no lonely words)."""
+    chunks, cur = [], []
+    for w in words:
+        if cur and len(" ".join(x[0] for x in cur + [w])) > 22:
+            chunks.append(cur)
+            cur = []
+        cur.append(w)
+        if re.search(r"[.!?;:]$", w[0]) or w[0].endswith(",") and len(cur) >= 2:
+            chunks.append(cur)
+            cur = []
+    if cur:
+        chunks.append(cur)
+    out = []
+    for ch in chunks:                           # a single word joins the line before it if it fits
+        if out and len(ch) == 1 and not re.search(r"[.!?]$", out[-1][-1][0]) \
+                and len(" ".join(x[0] for x in out[-1] + ch)) <= 26:
+            out[-1] = out[-1] + ch
+        else:
+            out.append(ch)
+    return out
+
+
+def caption_layer(chunk, active, f):
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    texts = [w[0] for w in chunk]
+    space = d.textlength(" ", font=f)
+    widths = [d.textlength(t, font=f) for t in texts]
+    total = sum(widths) + space * (len(texts) - 1)
+    if total > W - 140:                         # one long word: smaller
+        f = font(SANS_BLACK, int(f.size * (W - 140) / total))
+        space = d.textlength(" ", font=f)
+        widths = [d.textlength(t, font=f) for t in texts]
+        total = sum(widths) + space * (len(texts) - 1)
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).text((W / 2, CAP_Y), " ".join(texts), font=f, fill=(0, 0, 0, 170), anchor="mm",
+                            stroke_width=12, stroke_fill=(0, 0, 0, 170))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(12)))
+    x = (W - total) / 2
+    for i, (t, wd) in enumerate(zip(texts, widths)):
+        d.text((x, CAP_Y), t, font=f, fill=GOLD if i == active else (255, 255, 255), anchor="lm",
+               stroke_width=7, stroke_fill=(0, 0, 0))
+        x += wd + space
+    return img
+
+
+def end_layer():
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    f1, f2 = font(SANS_B, 56), font(SANS_B, 34)
+    t1, t2 = "Tam yolculuk kanalımızda", "uyku için sakin anlatım"
+    w1 = d.textlength(t1, font=f1)
+    d.rounded_rectangle((W / 2 - w1 / 2 - 50, CAP_Y - 70, W / 2 + w1 / 2 + 50, CAP_Y + 80), 40,
+                        fill=(12, 18, 40, 225), outline=GOLD, width=3)
+    d.text((W / 2, CAP_Y - 18), t1, font=f1, fill=(255, 255, 255), anchor="mm")
+    d.text((W / 2, CAP_Y + 40), t2, font=f2, fill=GOLD, anchor="mm")
+    return img
+
+
+def overlay_states(c, pieces, header, total):
+    """[(png image, seconds)] for the whole Short: header always, the caption that is being spoken, end card."""
+    f = font(SANS_BLACK, 82)
+    words = [(w, remap(a, pieces), remap(b, pieces)) for p in c["parts"] for w, a, b in p["words"]]
+    events = []                                 # (start, end, chunk, active index)
+    for ch in caption_chunks(words):
+        for i, w in enumerate(ch):
+            end = ch[i + 1][1] if i + 1 < len(ch) else w[2]
+            events.append((w[1], end, ch, i))
+    speech_end = words[-1][2]
+    states, t = [], 0.0
+
+    def add(img, until):
+        nonlocal t
+        if until - t > 0.001:
+            states.append((img, until - t))
+            t = until
+
+    blank = header
+    for k, (a, b, ch, i) in enumerate(events):
+        nxt = events[k + 1][0] if k + 1 < len(events) else speech_end + 0.3
+        add(blank, a)
+        layer = header.copy()
+        layer.alpha_composite(caption_layer(ch, i, f))
+        add(layer, nxt if nxt - b < 0.5 else b + 0.25)   # short gaps: keep the line on screen
+    end = header.copy()
+    end.alpha_composite(end_layer())
+    add(blank, min(total, speech_end + 0.3))
+    add(end, total)
+    return states
+
+
+def render(c, video, out, channel, n, tmp):
+    tail = 2.4
+    pieces = pieces_of(c, tail)
+    vlen = duration(video)
+    pieces[-1][1] = min(pieces[-1][1], vlen)
+    total = sum(b - a for a, b in pieces)
+    chapter = c["parts"][0]["sec"].get("chapter") or c["parts"][0]["sec"]["title"].title()
+    header = header_layer(channel, chapter)
+    tmp.mkdir(parents=True, exist_ok=True)
+    lst = []
+    for k, (img, d) in enumerate(overlay_states(c, pieces, header, total)):
+        p = tmp / f"o{n:02d}_{k:03d}.png"
+        img.save(p)
+        lst.append(f"file '{p.as_posix()}'\nduration {d:.3f}")
+    lst.append(f"file '{(tmp / f'o{n:02d}_{k:03d}.png').as_posix()}'")   # concat needs the last file twice
+    (tmp / f"o{n:02d}.txt").write_text("\n".join(lst), encoding="utf-8")
+
+    # keep only the pieces (pauses shortened), joined with very short sound fades
+    g, cat = [], ""
+    for i, (a, b) in enumerate(pieces):
+        g.append(f"[0:v]trim={a:.3f}:{b:.3f},setpts=PTS-STARTPTS[v{i}]")
+        g.append(f"[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,"
+                 f"afade=t=in:d=0.04,afade=t=out:st={max(0.0, b - a - 0.04):.3f}:d=0.04[a{i}]")
+        cat += f"[v{i}][a{i}]"
+    g.append(f"{cat}concat=n={len(pieces)}:v=1:a=1[cv][ca]")
+    g.append("[cv]split[x][y]")
+    g.append(f"[x]scale=-2:{H},crop={W}:{H},gblur=sigma=28,eq=brightness=-0.18:saturation=0.8[bg]")
+    g.append(f"[y]scale=-2:{FG_H},crop={W}:{FG_H}[fg]")
+    g.append(f"[bg][fg]overlay=0:{FG_Y}[base]")
+    g.append("[1:v]format=rgba[ov]")
+    g.append(f"[base][ov]overlay=0:0:eof_action=repeat,fade=t=in:d=0.25,"
+             f"fade=t=out:st={total - 0.5:.3f}:d=0.5,format=yuv420p[v]")
+    g.append(f"[ca]afade=t=out:st={total - 1.2:.3f}:d=1.2[a]")
+    run(["ffmpeg", "-y", "-ss", f"{pieces[0][0]:.3f}", "-t", f"{pieces[-1][1] - pieces[0][0]:.3f}",
+         "-i", str(video), "-f", "concat", "-safe", "0", "-i", str(tmp / f"o{n:02d}.txt"),
+         "-filter_complex", ";".join(_shift(g, pieces[0][0])),
+         "-map", "[v]", "-map", "[a]", "-r", "30", *venc(18), "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
+         "-t", f"{total:.3f}", "-movflags", "+faststart", str(out)])
+    return total
+
+
+def _shift(graph, t0):
+    """trim times are given in video time; the input is opened at t0 -> shift them."""
+    def fix(m):
+        a, b = float(m.group(2)), float(m.group(3))
+        return f"{m.group(1)}={a - t0:.3f}:{b - t0:.3f}"
+    return [re.sub(r"\b(a?trim)=([\d.]+):([\d.]+)", fix, x) for x in graph]
+
+
+# ---------- 5. texts for uploading ----------
+HASHTAGS = {"sleep_space": "#uzay #evren #bilim", "nature": "#doğa #belgesel #doğaharikaları",
+            "prehistory": "#dünyatarihi #tarihöncesi #bilim", "history": "#tarih #belgesel",
+            "ancient": "#tarih #antikçağ #belgesel", "": "#bilim #belgesel"}
+
+
+def upload_text(c, total):
+    hook = re.sub(r"\s*\.\.\.\s*", ", ", c["parts"][0]["text"].strip()).strip(" ,")
+    title = hook if len(hook) <= 90 else hook[:88].rsplit(" ", 1)[0].rstrip(",") + "…"
+    cat = SETTINGS.get("category", "")
+    tags = HASHTAGS.get(cat, HASHTAGS[""])
+    return "\n".join([
+        f"Başlık : {title} #shorts",
+        "Açıklama:",
+        f"  {hook}",
+        "  Tam yolculuk kanalımızda: uyku için sakin, uzun anlatım. 🌙",
+        f"  #shorts #uyku {tags}",
+        "İlgili video: yüklerken 'İlgili video' alanında bu Short'un alındığı uzun videoyu seç.",
+        f"Süre   : {total:.0f} sn",
+    ])
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--script", required=True)
+    ap.add_argument("--count", type=int, default=4, help="how many Shorts (default 4)")
+    ap.add_argument("--pick", help="exactly these candidates, e.g. 2,5,9 (numbers from shorts/adaylar.txt)")
+    ap.add_argument("--length", type=float, default=38, help="aimed speaking time in seconds (default 38)")
+    ap.add_argument("--max-length", type=float, default=52, help="longest speaking time (default 52)")
+    ap.add_argument("--channel", help="channel name at the top (default: SETTINGS channel, or 'Derin Zaman')")
+    ap.add_argument("--whisper-model", default="small")
+    ap.add_argument("--no-gpu", action="store_true")
+    a = ap.parse_args(argv)
+    if a.no_gpu:
+        GPU[0] = False
+
+    busy = [f for f in (HERE / "work").glob("calisiyor_*.txt") if f.stem.split("_")[-1].isdigit()
+            and f'"{f.stem.split("_")[-1]}"' in subprocess.run(
+                ["tasklist", "/FI", f"PID eq {f.stem.split('_')[-1]}", "/NH", "/FO", "CSV"],
+                capture_output=True, text=True).stdout]
+    if busy:                                    # two video encodes at once can crash the graphics driver
+        sys.exit("A video is being made right now (seslendir / goruntu_bul / montaj). "
+                 "Start shorts_yap.bat after it has finished.")
+    script = Path(a.script)
+    name = script.stem
+    vdir = HERE / "videolar" / name
+    video = vdir / f"{name}.mp4"
+    sections = parse_script(script)
+    wavs = [vdir / "ses" / f"bolum_{s['num']:02d}.wav" for s in sections]
+    if not video.exists() or not all(w.exists() for w in wavs):
+        sys.exit(f"Finished video or voice not found in {vdir}. Run seslendir.bat and montaj.bat first.")
+    voice_len = sum(duration(w) for w in wavs)
+    if abs(duration(video) - voice_len) > 2 or video.stat().st_mtime < max(w.stat().st_mtime for w in wavs):
+        sys.exit("The video is older than the voice-over (or a different length). Run montaj.bat first, "
+                 "otherwise the captions would not match the picture.")
+    channel = a.channel or SETTINGS.get("channel") or SETTINGS.get("kanal") or "Derin Zaman"
+    sdir = vdir / "shorts"
+    sdir.mkdir(exist_ok=True)
+
+    print("1/3 word times ...")
+    sents = timed_sentences(sections, vdir, a.whisper_model)
+    print("2/3 choosing the most striking parts ...")
+    cands = candidates(sents, a.length, a.max_length)
+    if not cands:
+        sys.exit("No part of the text looks suitable for a Short.")
+    shown = cands[:15]
+    lines = ["SHORTS ADAYLARI - en iyiden kötüye. Başka seçmek için:  shorts_yap.bat metin.txt --pick 2,5,9", ""]
+    for i, c in enumerate(shown, 1):
+        t = int(c["parts"][0]["start"])
+        lines.append(f"{i:2d}. [{t // 60}:{t % 60:02d}, {c['talk']:.0f} sn, puan {c['score']}]  "
+                     f"{' '.join(p['text'] for p in c['parts'])}")
+        lines.append("")
+    (sdir / "adaylar.txt").write_text("\n".join(lines), encoding="utf-8")
+    if a.pick:
+        nums = [int(x) for x in re.split(r"[,\s]+", a.pick) if x.strip()]
+        bad = [k for k in nums if not 1 <= k <= len(shown)]
+        if bad:
+            sys.exit(f"No candidate {bad} - see {sdir / 'adaylar.txt'} (1-{len(shown)}).")
+        picked = [shown[k - 1] for k in nums]
+    else:
+        picked = choose(cands, a.count)
+
+    print(f"3/3 making {len(picked)} Short(s) ...")
+    for old in sdir.glob("short_*.mp4"):
+        old.unlink()
+    texts = []
+    tmp = HERE / "work" / "shorts_tmp"
+    for n, c in enumerate(picked, 1):
+        out = sdir / f"short_{n:02d}.mp4"
+        total = render(c, video, out, channel, n, tmp)
+        print(f"  {out.name}  ({total:.0f} s)  {c['parts'][0]['text'][:70]}")
+        texts.append(f"=== {out.name} ===\n{upload_text(c, total)}\n")
+    (sdir / "shorts_metinleri.txt").write_text("\n".join(texts), encoding="utf-8")
+    for p in tmp.glob("o*"):
+        p.unlink()
+    print(f"Done: {sdir}\n  candidates: {sdir / 'adaylar.txt'}\n  titles and descriptions: {sdir / 'shorts_metinleri.txt'}")
+
+
+if __name__ == "__main__":
+    main()
