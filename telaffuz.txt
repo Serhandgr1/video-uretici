@@ -21,3 +21,6 @@ Pangea = Pan ge a    # found by --fix-voice
 Pangea'nın = Pan ge a' nın    # found by --fix-voice
 çöller = çöl-ler    # found by --fix-voice
 Sisin = Si sin    # found by --fix-voice
+sönmez = sön mez    # found by --fix-voice
+boşluğu = boş-lu-ğu    # found by --fix-voice
+gibidir = gi-bi-dir    # found by --fix-voice
