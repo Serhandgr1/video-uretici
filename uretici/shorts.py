@@ -212,6 +212,28 @@ def candidates(sents, target, longest):
     return kept
 
 
+def from_sentence(sents, start, target, longest):
+    """A Short that starts at the sentence you name (its first words are enough), for a moment the hook
+    score would not pick ('Güneş hiçbir zaman sönmez' has no numbers in it). -> candidate, or None"""
+    key = norm(re.sub(r"[^\w\s]", "", start)).split()
+    for i, s in enumerate(sents):
+        words = norm(re.sub(r"[^\w\s]", "", s["text"])).split()
+        if words[:len(key)] != key:
+            continue
+        parts, talk = [s], s["end"] - s["start"]
+        for nx in sents[i + 1:]:
+            d = nx["end"] - nx["start"]
+            if nx["sec"] is not s["sec"] or talk + d > longest or talk >= 18 and nx["para"] != parts[-1]["para"]:
+                break
+            parts.append(nx)
+            talk += d
+            if talk >= target:
+                break
+        prev_end = sents[i - 1]["end"] if i and sents[i - 1]["sec"] is s["sec"] else s["start"] - 1.0
+        return {"parts": parts, "score": 0, "talk": talk, "prev_end": prev_end}
+    return None
+
+
 def choose(cands, count):
     """Best ones that do not overlap; a second Short from the same section only if nothing else is left."""
     picked = []
@@ -523,6 +545,8 @@ def main(argv=None):
     ap.add_argument("--max-length", type=float, default=38, help="longest speaking time (default 38)")
     ap.add_argument("--speed", type=float, default=1.12, help="play the Short this much faster (default 1.12)")
     ap.add_argument("--titles", help="your own words on top, one per Short: 'Title 1|Title 2|...'")
+    ap.add_argument("--from", dest="starts", help="Shorts that start at these sentences (first words are "
+                    "enough): 'Güneş hiçbir zaman sönmez|Bir benzetme yapalım'")
     ap.add_argument("--channel", help="channel name at the top (default: SETTINGS channel, or 'Derin Zaman')")
     ap.add_argument("--whisper-model", default="small")
     ap.add_argument("--gpu", action="store_true", help="use the graphics card (off by default, see make_video)")
@@ -568,7 +592,14 @@ def main(argv=None):
                      f"{' '.join(p['text'] for p in c['parts'])}")
         lines.append("")
     (sdir / "adaylar.txt").write_text("\n".join(lines), encoding="utf-8")
-    if a.pick:
+    if a.starts:
+        picked = []
+        for st in [x.strip() for x in a.starts.split("|") if x.strip()]:
+            c = from_sentence(sents, st, a.length, a.max_length)
+            if not c:
+                sys.exit(f"No sentence starts with '{st}' in the script.")
+            picked.append(c)
+    elif a.pick:
         nums = [int(x) for x in re.split(r"[,\s]+", a.pick) if x.strip()]
         bad = [k for k in nums if not 1 <= k <= len(shown)]
         if bad:
