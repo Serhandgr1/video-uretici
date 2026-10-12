@@ -104,3 +104,11 @@ pixabay_140214    # sailboat
 pixabay_375594    # town lights on the shore
 pixabay_223459    # ship on the horizon
 pixabay_137009    # city lights at night
+
+pixabay_278841_3840    # auto: its tags/title say 'city'
+pixabay_112262_3840    # auto: its tags/title say 'satellite'
+
+pixabay_206272_3840    # auto: its tags/title say 'boat'
+pixabay_144597    # rooftops with chimneys and a lit window (Güneşimiz second scan)
+pixabay_135425    # dark hill with lit houses
+pixabay_158344    # a person by the lake under the northern lights
