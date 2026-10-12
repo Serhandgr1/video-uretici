@@ -131,11 +131,13 @@ def estimate_minutes(s, a):
 async def _tts_many(jobs, voice, rate, pitch):
     """Speak each text to an mp3 and keep the word timings (.json) next to it."""
     import edge_tts
-    sem = asyncio.Semaphore(4)
+    # gentle on the free service: it refused every request for hours after a busy day (12 Oct 2026)
+    sem = asyncio.Semaphore(2)
 
     async def one(text, out):
         err = "empty audio"
         async with sem:
+            await asyncio.sleep(0.6)                # a short pause between requests
             for attempt in range(6):
                 try:
                     bounds, tmp = [], out.with_name(out.name + ".part")
