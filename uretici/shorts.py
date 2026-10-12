@@ -418,13 +418,19 @@ def caption_layer(chunk, active, f):
 def end_layer():
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    f1, f2 = font(SANS_B, 56), font(SANS_B, 34)
-    t1, t2 = "Tam yolculuk kanalımızda", "uyku için sakin anlatım"
-    w1 = d.textlength(t1, font=f1)
+    f1, f2 = font(SANS_B, 52), font(SANS_B, 34)
+    t1, t2 = "Daha fazlası için abone ol", "Tam yolculuk kanalımızda"
+    w1 = max(d.textlength(t1, font=f1), d.textlength(t2, font=f2))
     d.rounded_rectangle((W / 2 - w1 / 2 - 50, CAP_Y - 70, W / 2 + w1 / 2 + 50, CAP_Y + 80), 40,
                         fill=(12, 18, 40, 225), outline=GOLD, width=3)
     d.text((W / 2, CAP_Y - 18), t1, font=f1, fill=(255, 255, 255), anchor="mm")
     d.text((W / 2, CAP_Y + 40), t2, font=f2, fill=GOLD, anchor="mm")
+    # a red subscribe button under the card (the familiar shape makes the ask clear at a glance)
+    f3 = font(SANS_B, 36)
+    t3 = "ABONE OL"
+    w3 = d.textlength(t3, font=f3)
+    d.rounded_rectangle((W / 2 - w3 / 2 - 34, CAP_Y + 110, W / 2 + w3 / 2 + 34, CAP_Y + 176), 14, fill=(204, 0, 0, 240))
+    d.text((W / 2, CAP_Y + 143), t3, font=f3, fill=(255, 255, 255), anchor="mm")
     return img
 
 
@@ -461,7 +467,51 @@ def overlay_states(c, pieces, header, total, speed=1.0):
     return states
 
 
-def render(c, video, out, channel, n, tmp, title=None, speed=1.12):
+SHOT = 3.5            # seconds per picture in a Short (fast cuts; the long video's shots are 9-25 s)
+
+
+def colour_score(f, cache):
+    """How striking a clip looks: colourful and bright, not dark (-1 for a dark clip). Cached by file."""
+    key = f"{f.name}|{f.stat().st_size}"
+    if key not in cache:
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(f), "-vf",
+                            f"fps={4 / max(duration(f), 1):.4f},scale=320:-2,signalstats,metadata=print",
+                            "-frames:v", "4", "-f", "null", "-"], capture_output=True, text=True,
+                           encoding="utf-8", errors="ignore")
+        y = [float(x) for x in re.findall(r"YAVG=([\d.]+)", r.stderr)]
+        sat = [float(x) for x in re.findall(r"SATAVG=([\d.]+)", r.stderr)]
+        ya, sa = (sum(y) / len(y) if y else 0), (sum(sat) / len(sat) if sat else 0)
+        cache[key] = -1.0 if ya < 30 else round(sa + min(ya, 110) * 0.5, 1)
+    return cache[key]
+
+
+def striking_clips(c, vdir):
+    """The section's chosen video clips (secim.json), most striking first. A Short opens on its best
+    picture instead of whatever the long video shows at that moment."""
+    try:
+        sel = json.loads((vdir / "secim.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    blocked = [l.split("#")[0].strip().lower() for l in (HERE / "blocklist.txt").read_text(encoding="utf-8").splitlines()
+               if l.split("#")[0].strip()] if (HERE / "blocklist.txt").exists() else []
+    cache_f = vdir / "shorts" / "renk.json"
+    cache = json.loads(cache_f.read_text(encoding="utf-8")) if cache_f.exists() else {}
+    out = []
+    for cid in sel.get(c["parts"][0]["sec"]["id"], []):
+        if any(b in cid.lower() for b in blocked):
+            continue
+        files = [f for f in (HERE / "work" / "footage").glob(cid + "_*.mp4")
+                 if "_preview" not in f.name and ".tmp." not in f.name]
+        if files:
+            f = max(files, key=lambda x: x.stat().st_size)
+            sc = colour_score(f, cache)
+            if sc >= 0:
+                out.append((sc, f))
+    cache_f.write_text(json.dumps(cache), encoding="utf-8")
+    return [f for _, f in sorted(out, key=lambda x: -x[0])]
+
+
+def render(c, video, out, channel, n, tmp, title=None, speed=1.12, clips=None):
     tail = 2.4 * speed                          # the end card stays about 2.4 s after the speed-up
     pieces = pieces_of(c, tail)
     vlen = duration(video)
@@ -478,15 +528,43 @@ def render(c, video, out, channel, n, tmp, title=None, speed=1.12):
     (tmp / f"o{n:02d}.txt").write_text("\n".join(lst), encoding="utf-8")
 
     # keep only the pieces (pauses shortened), joined with very short sound fades
-    g, cat = [], ""
+    g, cat, acat, extra = [], "", "", []
+    own = clips and len(clips) >= 3
     for i, (a, b) in enumerate(pieces):
-        g.append(f"[0:v]trim={a:.3f}:{b:.3f},setpts=PTS-STARTPTS[v{i}]")
+        if not own:
+            g.append(f"[0:v]trim={a:.3f}:{b:.3f},setpts=PTS-STARTPTS[v{i}]")
         g.append(f"[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,"
                  f"afade=t=in:d={0.1 if i == 0 else 0.04},afade=t=out:st={max(0.0, b - a - 0.04):.3f}:d=0.04[a{i}]")
         cat += f"[v{i}][a{i}]"
-    g.append(f"{cat}concat=n={len(pieces)}:v=1:a=1[cv0][ca0]")
+        acat += f"[a{i}]"
+    if own:
+        # the section's most striking clips, SHOT seconds each, best first (fast cuts for the Shorts feed)
+        shots, t, used = [], 0.0, {}
+        k = 0
+        while total - t > 0.05:
+            f = clips[k % len(clips)]
+            k += 1
+            d = min(SHOT, total - t)
+            if total - t - d < 1.0:             # no tiny last shot
+                d = total - t
+            ln = duration(f)
+            ss = min(ln * 0.15 + used.get(f, 0.0), max(0.0, ln - d - 0.2))
+            used[f] = used.get(f, 0.0) + SHOT
+            shots.append((f, ss, d))
+            t += d
+        sc = ""
+        for i, (f, ss, d) in enumerate(shots):
+            extra += ["-ss", f"{ss:.3f}", "-t", f"{d + 0.3:.3f}", "-i", str(f)]
+            g.append(f"[{2 + i}:v]trim=duration={d:.3f},setpts=PTS-STARTPTS,"
+                     f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30,setsar=1,"
+                     f"format=yuv420p[s{i}]")
+            sc += f"[s{i}]"
+        g.append(f"{sc}concat=n={len(shots)}:v=1:a=0[cv]")
+        g.append(f"{acat}concat=n={len(pieces)}:v=0:a=1[ca0]")
+    else:
+        g.append(f"{cat}concat=n={len(pieces)}:v=1:a=1[cv0][ca0]")
+        g.append(f"[cv0]setpts=PTS/{speed:.3f}[cv]")
     # a little faster than the sleep narration (atempo keeps the pitch of the voice)
-    g.append(f"[cv0]setpts=PTS/{speed:.3f}[cv]")
     g.append(f"[ca0]atempo={speed:.3f}[ca]")
     g.append("[cv]split[x][y]")
     g.append(f"[x]scale=-2:{H},crop={W}:{H},gblur=sigma=28,eq=brightness=-0.18:saturation=0.8[bg]")
@@ -497,7 +575,7 @@ def render(c, video, out, channel, n, tmp, title=None, speed=1.12):
              f"fade=t=out:st={total - 0.5:.3f}:d=0.5,format=yuv420p[v]")
     g.append(f"[ca]afade=t=out:st={total - 1.2:.3f}:d=1.2[a]")
     run(["ffmpeg", "-y", "-ss", f"{pieces[0][0]:.3f}", "-t", f"{pieces[-1][1] - pieces[0][0]:.3f}",
-         "-i", str(video), "-f", "concat", "-safe", "0", "-i", str(tmp / f"o{n:02d}.txt"),
+         "-i", str(video), "-f", "concat", "-safe", "0", "-i", str(tmp / f"o{n:02d}.txt"), *extra,
          "-filter_complex", ";".join(_shift(g, pieces[0][0])),
          "-map", "[v]", "-map", "[a]", "-r", "30", *venc(18), "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
          "-t", f"{total:.3f}", "-movflags", "+faststart", str(out)])
@@ -544,6 +622,9 @@ def main(argv=None):
                     "(default 29 = about 26 s in the Short after the speed-up)")
     ap.add_argument("--max-length", type=float, default=38, help="longest speaking time (default 38)")
     ap.add_argument("--speed", type=float, default=1.12, help="play the Short this much faster (default 1.12)")
+    ap.add_argument("--same-picture", action="store_true",
+                    help="show what the long video shows at that moment (default: the section's most striking "
+                         "clips, 3.5 s each, best first)")
     ap.add_argument("--titles", help="your own words on top, one per Short: 'Title 1|Title 2|...'")
     ap.add_argument("--from", dest="starts", help="Shorts that start at these sentences (first words are "
                     "enough): 'Güneş hiçbir zaman sönmez|Bir benzetme yapalım'")
@@ -617,7 +698,8 @@ def main(argv=None):
         c["voice"] = vdir / "ses" / "ses_tam.wav"   # the narration alone: where to cut without catching a word
         out = sdir / f"short_{n:02d}.mp4"
         own = (a.titles.split("|") + [""] * 20)[n - 1].strip() if a.titles else ""
-        total = render(c, video, out, channel, n, tmp, own or None, a.speed)
+        clips = [] if a.same_picture else striking_clips(c, vdir)
+        total = render(c, video, out, channel, n, tmp, own or None, a.speed, clips)
         print(f"  {out.name}  ({total:.0f} s)  {c['parts'][0]['text'][:70]}")
         texts.append(f"=== {out.name} ===\n{upload_text(c, total)}\n")
     (sdir / "shorts_metinleri.txt").write_text("\n".join(texts), encoding="utf-8")
