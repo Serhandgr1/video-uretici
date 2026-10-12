@@ -246,24 +246,28 @@ def meta_from_cache(work):
         for h in data.get("hits", []):                       # Pixabay
             if "id" in h and "pageURL" in h:
                 out[f"pixabay_{h['id']}"] = {"source": "Pixabay (Pixabay Content License)",
-                                              "title": h["pageURL"], "credit": h.get("user", "")}
+                                              "title": h["pageURL"], "credit": h.get("user", ""),
+                                              "tags": h.get("tags", "")}
         for v in data.get("videos", []):                     # Pexels
             if isinstance(v, dict) and "id" in v and "url" in v:
                 out[f"pexels_{v['id']}"] = {"source": "Pexels (Pexels License)", "title": v["url"],
-                                             "credit": (v.get("user") or {}).get("name", "")}
+                                             "credit": (v.get("user") or {}).get("name", ""),
+                                             "tags": v["url"].rstrip("/").rsplit("/", 1)[-1].replace("-", " ")}
         for pg in (data.get("query") or {}).get("pages", {}).values():   # Wikimedia Commons
             info = (pg.get("videoinfo") or pg.get("imageinfo") or [{}])[0]
             meta = info.get("extmetadata", {})
             title = pg.get("title", "")
             m = {"source": f"Wikimedia Commons ({meta.get('LicenseShortName', {}).get('value', '').strip()})",
                  "title": f"{title} (https://commons.wikimedia.org/wiki/{title.replace(' ', '_')})",
-                 "credit": re.sub(r"<[^>]+>", "", meta.get("Artist", {}).get("value", "")).strip()}
+                 "credit": re.sub(r"<[^>]+>", "", meta.get("Artist", {}).get("value", "")).strip(),
+                 "tags": title + " " + re.sub(r"<[^>]+>", " ", meta.get("ImageDescription", {}).get("value", ""))}
             out[f"{'commons' if 'videoinfo' in pg else 'commonsimg'}_{short_hash(title)}"] = m
         for item in (data.get("collection") or {}).get("items", []):     # NASA
             d = (item.get("data") or [{}])[0]
             if "nasa_id" in d:
                 nid = re.sub(r"[^A-Za-z0-9_-]", "_", d["nasa_id"])[:80]
-                out[f"nasa_{nid}"] = out[f"nasaimg_{nid}"] = _nasa_meta(d)
+                out[f"nasa_{nid}"] = out[f"nasaimg_{nid}"] = dict(
+                    _nasa_meta(d), tags=" ".join([d.get("title", ""), *d.get("keywords", [])]))
         for s in data.get("results", []):                    # Freesound (sounds and music)
             if isinstance(s, dict) and "id" in s and "name" in s:
                 lic = "CC0" if "zero" in s.get("license", "zero") else "CC BY - credit required"

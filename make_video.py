@@ -484,6 +484,44 @@ def main():
         full = [f for f in hits if "_preview" not in f.name]
         return max(full or hits, key=lambda f: f.stat().st_size) if hits else None
 
+    cache_info = {}
+
+    def pre_check(files):
+        """Before anything is cut: the chosen clips' own tags/titles (stock sites say 'satellite', 'pier',
+        'cabin' ...) and the objects seen in them. A clip that fails is taken out now, not after a 15-minute
+        final check. -> {clip: reason}"""
+        if not cache_info:
+            cache_info.update(meta_from_cache(work) or {"": {}})
+        bad = {}
+        for c in files:
+            if c in TRUSTED or blocked(c):
+                continue
+            info = dict(cache_info.get(clip_id(c), {}), **META.get(c, {}))
+            stock = c.name.startswith(("pixabay_", "pexels_"))
+            # stock videos: the uploader's tags; Commons / NASA: the title only (long descriptions mention
+            # all kinds of things that are not in the picture)
+            text = (info.get("tags", "") if stock else re.sub(r"\(https?://\S+\)", "", info.get("title", "")))
+            text = text.replace("-", " ").replace("_", " ")
+            m = AVOID.search(text) or (None if stock else BLOCK.search(text))
+            if m:
+                bad[c] = f"its tags/title say '{m.group(0)}'"
+                continue
+            if OBJECTS:
+                key = f"O|{short_hash(*sorted(RULES['forbid']), RULES['people'])}|{c}"
+                if key not in PROBES:
+                    PROBES[key] = ""
+                    still = c.suffix.lower() in IMG_EXT
+                    span = 0 if still else min(duration(c), PER_CLIP.get(clip_id(c)) or a.max_clip)
+                    frames_ = clip_frames(c, CLIP_START.get(c, 0.0), span, SHARED_N[0], work)
+                    for f in frames_[::max(1, len(frames_) // 4)][:4]:
+                        why = forbidden_objects(f, a.category)
+                        if why:
+                            PROBES[key] = why
+                            break
+                if PROBES[key]:
+                    bad[c] = f"shows: {PROBES[key]}"
+        return bad
+
     def saved_choice(secs):
         """assemble: use the clips chosen earlier (secim.json) instead of choosing again."""
         f = out.parent / "secim.json"
@@ -506,11 +544,21 @@ def main():
                       f"(goruntu_bul.bat ... --sections {n} to check it)")
             files = [c for c in (find_clip(x) for x in ids) if c]
             missing = len(ids) - len(files)         # files deleted meanwhile (not the ones taken out below)
+            bad = pre_check(files)
+            if bad:
+                ban_clips(bad, a.blocklist)
+                for c, why in bad.items():
+                    print(f"[{n}] pre-check took out {clip_id(c)}: {why}")
             gone = [c for c in files if blocked(c)]
             files = [c for c in files if not blocked(c)]
             if gone:
-                print(f"[{n}] {len(gone)} of your clips taken out by the final check (see the quality report); "
+                print(f"[{n}] {len(gone)} of your clips taken out by the checks (see blocklist.txt); "
                       f"the others are shown a bit longer - goruntu_bul.bat ... --sections {n} to pick others")
+            have = sum(min(STILL_SECS[0], a.max_clip) if c.suffix.lower() in IMG_EXT
+                       else min(PER_CLIP.get(clip_id(c)) or a.max_clip, a.max_clip) for c in files)
+            if files and have < d["length"] * 0.8:
+                print(f"[{n}] WARNING: only about {have:.0f} s of different pictures for {d['length']:.0f} s - "
+                      f"some will be shown twice. goruntu_bul.bat ... --sections {n} to add clips")
             if files:
                 d["clips"] = files
                 APPROVED.update(files)                  # you chose them: a look guess does not replace them

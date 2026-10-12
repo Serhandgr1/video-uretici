@@ -123,7 +123,8 @@ PROFILES["prehistory"] = {
               # human-made things seen in the first Derin Zaman video (none existed before people)
               "telescope", "observatory", "antenna", "satellite", "tent", "camping", "pier", "jetty", "dock",
               "boat", "rowboat", "cabin", "house", "hut", "village", "town", "lighthouse", "bridge", "railway",
-              "rails", "boardwalk", "sci-fi", "futuristic", "spaceship"],
+              "rails", "boardwalk", "spaceship", "castle", "castles", "cottage", "feet", "foot", "hands",
+              "alma", "paranal", "vlt", "silla"],              # observatories (Wikimedia night-sky photos)
     "music_queries": ["ambient nature music", "calm ambient pad", "soft ambient music"], "music_style": "pentatonic",
     "objects": "modern", "people": "none",
     "clip_good": ["a primeval forest with giant ferns in fog", "ancient untouched wild nature", "a volcano or glowing lava at night",

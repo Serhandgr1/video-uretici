@@ -55,3 +55,17 @@ pixabay_232408_3840    # auto: not allowed in this video: person
 
 pixabay_308800_3840    # auto: not allowed in this video: mouse
 pixabay_228967_3840    # auto: not allowed in this video: aeroplane
+
+# Derin Zaman frame scan 2026-10-12: human-made things in a video about the Earth before people
+pixabay_52429    # lighthouse
+pixabay_31569    # camping tents
+pixabay_94419    # pier
+pixabay_143027   # tags: village
+pixabay_109458   # rowboat
+pixabay_24368    # satellite
+pixabay_299883   # cabin with lit windows
+pixabay_175988   # castles on an alien planet
+commonsimg_8ff016a661    # ALMA radio telescopes
+commonsimg_7b2fb6648d    # Paranal observatory
+commonsimg_14e3251a97    # ESO photo with telescopes (Magellanic Clouds)
+commonsimg_06c50dc506    # city lights (Vinnytsia)
