@@ -3,7 +3,7 @@ GÜNEŞİMİZ: EN YAKIN YILDIZA SAKİN BİR YOLCULUK
 
 [SETTINGS | category: sleep_space | source: pixabay,nasa,images | look: the glowing surface of the sun in close-up, a slow solar prominence arching above the sun, the sun seen from space, the northern lights over a dark landscape, a calm sunset over the ocean, cinematic | not_look: people, cities, cars, text, diagrams, cartoon, bright neon colors, low quality | max_stills: 4 | max_brightness: 110 | max_highlights: 240]
 
-[SECTION 1: WELCOME TO OUR STAR | id: gunes-hosgeldiniz | video_queries: sunrise earth from space, earth orbit sunrise, sun from space, sunrise above clouds, sun rays space | look: a slow sunrise over the curve of the Earth seen from orbit | ambient_audio: soft cosmic drone]
+[SECTION 1: WELCOME TO OUR STAR | chapter: Güneşimize Hoş Geldiniz | id: gunes-hosgeldiniz | video_queries: sunrise earth from space, earth orbit sunrise, sun from space, sunrise above clouds, sun rays space | look: a slow sunrise over the curve of the Earth seen from orbit | ambient_audio: soft cosmic drone]
 
 Bu sessiz geceye hoş geldiniz. Bu anları bizimle paylaştığınız için teşekkür ederim.
 
@@ -29,7 +29,7 @@ O çizgi hiç durmaz. Her an dünyanın bir yerinde güneş doğar, başka bir y
 
 Şimdi bu ince ışık çizgisinden ayrılıyoruz. Dünya arkamızda yavaşça küçülüyor. Önce bir top kadar, sonra bir elma kadar, sonra gökyüzünde parlayan mavi bir nokta kadar kalıyor. Önümüzde ise Güneş, karanlığın içinde sıcak ve sakin bir ışıkla bizi bekliyor. Ama ona ulaşmadan önce, nasıl doğduğunu hatırlamak için zamanda geriye gideceğiz.
 
-[SECTION 2: THE BIRTH OF A STAR | id: gunes-dogus | video_queries: nebula space, star forming nebula, gas cloud space, protoplanetary disk, orion nebula, cosmic dust cloud | look: a vast glowing nebula of gas and dust in deep space | ambient_audio: deep space ambience]
+[SECTION 2: THE BIRTH OF A STAR | chapter: Bir Yıldızın Doğuşu | id: gunes-dogus | video_queries: nebula space, star forming nebula, gas cloud space, protoplanetary disk, orion nebula, cosmic dust cloud | look: a vast glowing nebula of gas and dust in deep space | ambient_audio: deep space ambience]
 
 Şimdi zamanda geriye doğru gidiyoruz. Çok, çok uzun zaman öncesine. Bundan yaklaşık dört buçuk milyar yıl önce, bugün Güneş'in bulunduğu yerde henüz hiçbir yıldız yoktu. Sadece karanlık ve uçsuz bucaksız bir bulut vardı.
 
@@ -53,7 +53,7 @@ Bu uyanışı görecek kimse yoktu. Ne bir göz, ne bir gezegen, ne de bir canl�
 
 Bunu düşündüğünüzde, içinizde sessiz bir bağ hissedebilirsiniz. Bedeninizi oluşturan maddenin bir kısmı da o eski buluttan geliyor. Güneşle aynı tozdan doğduk. Aynı sabırlı çekimle şekillendik. Bu gece onun ışığını hatırlarken, aslında çok eski bir akrabayı hatırlıyoruz.
 
-[SECTION 3: THE HEART OF THE SUN | id: gunes-kalbi | video_queries: sun surface, solar plasma, sun closeup, sun corona, glowing sun space, solar dynamics observatory | look: the glowing orange surface of the sun filling the frame | ambient_audio: low warm drone]
+[SECTION 3: THE HEART OF THE SUN | chapter: Güneş'in Kalbi | id: gunes-kalbi | video_queries: sun surface, solar plasma, sun closeup, sun corona, glowing sun space, solar dynamics observatory | look: the glowing orange surface of the sun filling the frame | ambient_audio: low warm drone]
 
 Şimdi Güneş'e yaklaşıyoruz. Onu uzaktan bir ateş topu gibi görürüz ama yakından bakıldığında ne kadar büyük olduğunu anlamak zordur. Güneşin içine, Dünya büyüklüğünde bir milyondan fazla gezegen sığabilirdi. Güneş sisteminin neredeyse bütün kütlesi, bu tek yıldızda toplanmıştır.
 
@@ -79,7 +79,7 @@ Bunu düşünürken nefesinizin yavaşladığını fark edebilirsiniz. Her şeyi
 
 Güneş'in kalbindeki bu sessiz çalışma, her saniye muazzam bir enerji üretir. Bu enerjinin yalnızca çok küçük bir kısmı Dünya'ya ulaşır. Ama o küçük kısım bile, gezegenimizdeki bütün rüzgârları, bütün dalgaları ve bütün canlıları beslemeye yeter. Güneş, karşılığında hiçbir şey istemeden, her gün bize bu hediyeyi gönderir.
 
-[SECTION 4: AN OCEAN OF FIRE | id: gunes-yuzeyi | video_queries: solar flare, solar prominence, sunspots, sun surface granulation, coronal loops, solar eruption | look: a slow solar prominence of glowing plasma arching above the surface of the sun | ambient_audio: soft cosmic drone]
+[SECTION 4: AN OCEAN OF FIRE | chapter: Ateşten Bir Okyanus | id: gunes-yuzeyi | video_queries: solar flare, solar prominence, sunspots, sun surface granulation, coronal loops, solar eruption | look: a slow solar prominence of glowing plasma arching above the surface of the sun | ambient_audio: soft cosmic drone]
 
 Şimdi Güneş'in yüzeyine geri dönüyoruz. Onu yakından görebilseydiniz, sakin bir ateş denizinin üzerinde süzüldüğünüzü sanırdınız. Yüzey hiç durmadan hareket eder ama bu hareketin içinde tuhaf bir huzur vardır.
 
@@ -103,7 +103,7 @@ Güneş, kendi etrafında da döner. Ama katı bir top gibi değil. Ortasındaki
 
 Şimdi bu ateş denizinin üzerinde, güvenli bir mesafede süzüldüğünüzü hayal edin. Sıcaklığı hissetmiyorsunuz, sadece ışığı görüyorsunuz. Altın, turuncu ve kızıl renkler, yavaş dalgalar hâlinde altınızda akıp gidiyor. Gözleriniz ağırlaşıyor ve bu sıcak renkler, zihninizi yumuşakça sarıyor.
 
-[SECTION 5: THE SOLAR WIND AND THE NORTHERN LIGHTS | id: gunes-ruzgari | video_queries: aurora borealis, northern lights night, aurora from space, aurora timelapse, northern lights mountains, aurora over lake | look: green northern lights slowly moving over a dark snowy landscape at night | ambient_audio: soft night wind]
+[SECTION 5: THE SOLAR WIND AND THE NORTHERN LIGHTS | chapter: Güneş Rüzgârı ve Kutup Işıkları | id: gunes-ruzgari | video_queries: aurora borealis, northern lights night, aurora from space, aurora timelapse, northern lights mountains, aurora over lake | look: green northern lights slowly moving over a dark snowy landscape at night | ambient_audio: soft night wind]
 
 Güneş sadece ışık göndermez. Yüzeyinden uzaya doğru, hiç durmadan ince bir madde akışı yayılır. Buna Güneş rüzgârı denir. Bu rüzgâr gözle görülmez, sesi duyulmaz. Ama bütün gezegenleri aşarak, Güneş sisteminin en uzak köşelerine kadar uzanır.
 
@@ -129,7 +129,7 @@ Gözlerinizi kapalı tutun ve bu yeşil ışıkların göz kapaklarınızın ard
 
 Işıklar yavaş yavaş solmaya başlıyor. Yeşil perde inceliyor, kenarlarındaki mor tonlar kayboluyor. Gökyüzü yeniden yıldızlara kalıyor. Vadi sessiz, kar parlak ve hava serin. Siz bu sessizliğin içinde, sıcak ve güvende hissediyorsunuz.
 
-[SECTION 6: THE SUN AND OUR EARTH | id: gunes-ve-dunya | video_queries: sunlight forest, sunset ocean, sun rays through trees, golden hour meadow, solar eclipse, sunrise mountains | look: soft golden sunlight shining through a misty forest | ambient_audio: gentle forest ambience]
+[SECTION 6: THE SUN AND OUR EARTH | chapter: Güneş ve Dünyamız | id: gunes-ve-dunya | video_queries: sunlight forest, sunset ocean, sun rays through trees, golden hour meadow, solar eclipse, sunrise mountains | look: soft golden sunlight shining through a misty forest | ambient_audio: gentle forest ambience]
 
 Şimdi Dünya'ya geri dönüyoruz. Güneş'ten bakıldığında gezegenimiz, karanlığın içinde küçük, mavi bir nokta gibi görünür. Ama bu küçük nokta, Güneş'in ışığıyla canlanan eşsiz bir dünyadır.
 
@@ -155,7 +155,7 @@ Güneş, rüzgârları da doğurur. Toprağı ve denizi farklı hızlarda ısıt
 
 Son ışıklar suyun üzerinde titreşiyor. Martılar kıyıya doğru süzülüyor ve sessizce konuyor. Kum hâlâ gündüzün sıcaklığını taşıyor. Ayaklarınızın altındaki bu sıcaklık, sekiz dakika önce Güneş'ten ayrılan ışığın son armağanı.
 
-[SECTION 7: GOODNIGHT TO THE SUN | id: gunes-iyi-geceler | video_queries: sunset timelapse ocean, twilight sky, night sky stars, milky way timelapse, calm lake night stars, starry night landscape | look: a calm starry night sky over a quiet dark lake after sunset | ambient_audio: soft night ambience]
+[SECTION 7: GOODNIGHT TO THE SUN | chapter: Güneş'e İyi Geceler | id: gunes-iyi-geceler | video_queries: sunset timelapse ocean, twilight sky, night sky stars, milky way timelapse, calm lake night stars, starry night landscape | look: a calm starry night sky over a quiet dark lake after sunset | ambient_audio: soft night ambience]
 
 Güneş ufkun altına iniyor. Gökyüzü önce turuncuya, sonra pembeye, sonra derin bir laciverte dönüyor. Gündüzün sıcaklığı yavaşça çekiliyor ve yerini gecenin serinliğine bırakıyor.
 

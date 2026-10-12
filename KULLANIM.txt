@@ -193,3 +193,12 @@ Cok dilli ses (Giuseppe) uzun paragraflarda bazen Ingilizce telaffuza kayar. Tel
 3 denemede de duzeltemezse ve butun bir ifade yanlis okunuyorsa, o paragrafi CUMLE CUMLE seslendirir (raporda
 "read sentence by sentence"). Duzeltmek icin seslendir.bat'i tekrar calistirman yeterli; sadece sorunlu
 paragraflar yeniden seslendirilir.
+
+YOUTUBE ACIKLAMASI (BOLUM SAATLERI) KENDILIGINDEN
+-------------------------------------------------
+Montaj her bittiginde videonun yanina <ad>_youtube_aciklama.txt yazar: bolum saatleri (0:00, 4:11 ...)
+ve kaynak listesi. Saatler her bolumun seslendirmesinden hesaplanir; metni degistirip yeniden
+seslendirdiginde, montajdan sonra saatler de kendiliginden dogru olur. Elle hesaplamana gerek yok.
+Bolum adini Turkce yazmak icin bolum satirina chapter ekle (yazmazsan Ingilizce basligi kullanir):
+   [SECTION 2: THE BIRTH OF A STAR | chapter: Bir Yildizin Dogusu | video_queries: ...]
+chapter seslendirmeyi ve klip secimini etkilemez.

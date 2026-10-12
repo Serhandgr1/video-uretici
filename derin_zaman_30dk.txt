@@ -3,7 +3,7 @@ DERİN ZAMAN VE KADİM DÜNYA: BİR PREHİSTORYA YOLCULUĞU
 
 [SETTINGS | category: prehistory | look: a breathtaking cinematic earth view in deep space, a vast untouched primeval forest with morning fog, gentle ocean waves on an ancient empty coastline, a detailed close-up of a fossilized ammonite in stone, majestic ancient mountains, cinematic photorealistic | not_look: modern humans, cities, cars, modern buildings, flat simple background, bright neon colors, text, diagrams, low quality | max_stills: 4 | max_brightness: 80 | max_highlights: 190]
 
-[SECTION 1: WELCOME TO DEEP TIME | video_queries: starry night sky, earth from space night, calm ocean night, milky way timelapse, mountains night stars, dark nature silhouette | look: a calm serene view of Earth at night from space, surrounded by soft starlight and quiet dark oceans | ambient_audio: soft cosmic drone]
+[SECTION 1: WELCOME TO DEEP TIME | chapter: Derin Zaman'a Hoş Geldiniz | video_queries: starry night sky, earth from space night, calm ocean night, milky way timelapse, mountains night stars, dark nature silhouette | look: a calm serene view of Earth at night from space, surrounded by soft starlight and quiet dark oceans | ambient_audio: soft cosmic drone]
 
 Bu sessiz geceye hoş geldiniz. Bu anları bizimle paylaştığınız için teşekkür ederim.
 
@@ -35,7 +35,7 @@ Kendinizi hazır hissettiğinizde gözlerinizi kapatabilirsiniz. Dinlemek zorund
 
 Şimdi... gezegenimizin hikâyesinin o yavaş ritminin, üzerinizden akıp gitmesine izin verin.
 
-[SECTION 2: THE CONTINENTS AT REST - PANGEA | video_queries: earth from space, ocean waves night, rocky coastline aerial, waves rocks coast, desert dunes aerial, sea waves sunset, pangea supercontinent | look: a majestic view of a vast ancient coastline with endless blue ocean waves under a calm sky | ambient_audio: deep ocean ambience]
+[SECTION 2: THE CONTINENTS AT REST - PANGEA | chapter: Dinlenen Kıtalar: Pangea | video_queries: earth from space, ocean waves night, rocky coastline aerial, waves rocks coast, desert dunes aerial, sea waves sunset, pangea supercontinent | look: a majestic view of a vast ancient coastline with endless blue ocean waves under a calm sky | ambient_audio: deep ocean ambience]
 
 Bir dünya hayal edin... yüz milyonlarca yıl önceki bir dünya.
 
@@ -67,7 +67,7 @@ Pangea, bu büyük birlikteliği yaklaşık yüz milyon yıl boyunca korudu. Son
 
 Burada, o kıyıda biraz daha kalın. Dalgaları sayın... bir... iki... üç... ve saymayı unuttuğunuzda, sorun değil. Dalgalar sizin yerinize saymaya devam edecek.
 
-[SECTION 3: THE PATIENT DRIFT OF LAND | video_queries: lava flow night, volcano eruption night, canyon aerial, rock layers, earth from space rotating, mountains aerial, iceland lava, mountain range clouds | look: glowing lava slowly flowing in the dark, majestic volcanic landscape, ancient rock layers and canyons seen from above | ambient_audio: deep subtle low drone]
+[SECTION 3: THE PATIENT DRIFT OF LAND | chapter: Karaların Sabırlı Yolculuğu | video_queries: lava flow night, volcano eruption night, canyon aerial, rock layers, earth from space rotating, mountains aerial, iceland lava, mountain range clouds | look: glowing lava slowly flowing in the dark, majestic volcanic landscape, ancient rock layers and canyons seen from above | ambient_audio: deep subtle low drone]
 
 Pangea'nın o devasa kara kütlesinin altında... Dünya hareket ediyordu. Ama aceleyle değil... derin ve sarsılmaz bir sabırla.
 
@@ -99,7 +99,7 @@ Bu ritimde derin bir rahatlama var. Dünya hiçbir zaman acele etmedi. Bir deniz
 
 Siz de şimdi o yavaş hareketin bir parçası olduğunuzu hissedin. Altınızdaki yatak... odanın zemini... toprağın derinlikleri. Hepsi sakin, ağır ve güvenli bir şekilde yerinde duruyor. Hiçbir şey sizden bir şey beklemiyor.
 
-[SECTION 4: THE SILENT GREEN REALM - ANCIENT FORESTS | video_queries: prehistoric forest foggy, fern forest, sunlight through misty trees, moss forest, rain on leaves, forest fog morning, horsetail plant, dragonfly macro | look: a misty primordial forest filled with towering fern trees, giant mosses, and soft rays of sunlight filtering through mist | ambient_audio: forest wind and gentle rain ambience]
+[SECTION 4: THE SILENT GREEN REALM - ANCIENT FORESTS | chapter: Sessiz Yeşil Diyar: Kadim Ormanlar | video_queries: prehistoric forest foggy, fern forest, sunlight through misty trees, moss forest, rain on leaves, forest fog morning, horsetail plant, dragonfly macro | look: a misty primordial forest filled with towering fern trees, giant mosses, and soft rays of sunlight filtering through mist | ambient_audio: forest wind and gentle rain ambience]
 
 Şimdi... bundan üç yüz milyon yıldan daha uzun bir süre öncesine, Karbonifer döneminin büyük ormanlarına doğru bir adım atın.
 
@@ -135,7 +135,7 @@ Sisle kaplı bu ormanın içinde, kendinize yumuşak bir yer bulun. Belki kalın
 
 Burada hiçbir şey sizi rahatsız etmeyecek. Orman, sizi de kendi sessizliğinin içine almış durumda.
 
-[SECTION 5: FOSSILIZED MOMENTS IN STONE | video_queries: ammonite fossil, trilobite fossil, amber, fossil, rock layers macro, sedimentary rock, stone texture macro, river pebbles water | look: extreme close-up of a golden amber stone glowing in light, an ammonite fossil in stone, ancient rock layer textures | ambient_audio: soft warm pad drone]
+[SECTION 5: FOSSILIZED MOMENTS IN STONE | chapter: Taşta Donmuş Anlar: Fosiller | video_queries: ammonite fossil, trilobite fossil, amber, fossil, rock layers macro, sedimentary rock, stone texture macro, river pebbles water | look: extreme close-up of a golden amber stone glowing in light, an ammonite fossil in stone, ancient rock layer textures | ambient_audio: soft warm pad drone]
 
 Derin Zaman, geride büyüleyici ve dingin izler bırakır.
 
@@ -169,7 +169,7 @@ Bir nehir kıyısındaki çakıl taşlarını düşünün. Su, onların üzerind
 
 Şimdi elinizde böyle bir taş tuttuğunuzu hayal edin. Serin, pürüzsüz ve ağır. Avucunuzun içinde yavaşça ısınıyor. Onun bu kadar uzun süre sabırla beklediğini düşünün... ve bu sabrın bir kısmının size de geçtiğini hissedin.
 
-[SECTION 6: A SANCTUARY IN THE VASTNESS | video_queries: earth from space, deep space galaxy nebula, starry sky timelapse, aurora night sky, glacier aerial, dark starry horizon, peaceful ocean night | look: a breathtaking view of Earth floating serenely in deep space against a backdrop of distant nebulas and starry galaxies | ambient_audio: deep space drone]
+[SECTION 6: A SANCTUARY IN THE VASTNESS | chapter: Uçsuzlukta Bir Sığınak | video_queries: earth from space, deep space galaxy nebula, starry sky timelapse, aurora night sky, glacier aerial, dark starry horizon, peaceful ocean night | look: a breathtaking view of Earth floating serenely in deep space against a backdrop of distant nebulas and starry galaxies | ambient_audio: deep space drone]
 
 Derin Zaman'a dönüp baktığımızda... evrenin ne kadar büyük olduğunu, ve günlük endişelerimizin bu kıyaslama karşısında ne kadar küçük kaldığını anlarız.
 
@@ -201,7 +201,7 @@ Bırakın düşünceleriniz, uzaktaki yıldızlar gibi küçülsün. Hâlâ orad
 
 Nefesiniz yavaşladı... bedeniniz ağırlaştı. Dünya sizi taşıyor, tıpkı milyarlarca yıldır her şeyi taşıdığı gibi. Hiçbir şey yapmanıza gerek yok. Sadece burada olun.
 
-[SECTION 7: GOODNIGHT TO THE ANCIENT EARTH | video_queries: night sky milky way, calm dark lake stars, moon reflection water, starry sky timelapse, peaceful night landscape, stars over mountains | look: a slow fade into a starry midnight lake reflecting the cosmic night sky, peaceful and calm | ambient_audio: soft fading cosmic pad]
+[SECTION 7: GOODNIGHT TO THE ANCIENT EARTH | chapter: Kadim Dünya'ya İyi Geceler | video_queries: night sky milky way, calm dark lake stars, moon reflection water, starry sky timelapse, peaceful night landscape, stars over mountains | look: a slow fade into a starry midnight lake reflecting the cosmic night sky, peaceful and calm | ambient_audio: soft fading cosmic pad]
 
 Derin Zaman'daki yolculuğumuz sessizce sona ererken... kadim dünya arka planda yavaşça kayboluyor.
 

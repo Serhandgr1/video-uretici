@@ -194,6 +194,26 @@ def apply_settings(a, sections):
               "AZURE_SPEECH_KEY and AZURE_SPEECH_REGION (free F0 tier) to use Azure with the same voice.")
 
 
+def write_description(out, sections, credit_lines):
+    """<video>_youtube_aciklama.txt: chapter times from the voice of each section (the video is exactly as
+    long as the voice), chapter names from 'chapter:' in the section line, and the sources."""
+    wavs = [out.parent / "ses" / f"bolum_{s['num']:02d}.wav" for s in sections]
+    if not all(w.exists() for w in wavs):
+        return
+    rows, t = [], 0.0
+    for s, w in zip(sections, wavs):
+        sec = int(t)
+        stamp = f"{sec // 3600}:{sec % 3600 // 60:02d}:{sec % 60:02d}" if t >= 3600 else f"{sec // 60}:{sec % 60:02d}"
+        rows.append(f"{stamp} {s.get('chapter') or s['title']}")
+        t += duration(w)
+    path = out.with_name(out.stem + "_youtube_aciklama.txt")
+    path.write_text("\n".join([
+        "BÖLÜMLER - YouTube açıklamasına olduğu gibi yapıştır (montaj her seferinde günceller)",
+        "", *rows, "", "", "KAYNAKLAR - açıklamanın sonuna yapıştır (lisans gereği)", "", *credit_lines, ""]),
+        encoding="utf-8")
+    print(f"  YouTube description (chapters + sources): {path}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--script", required=True, help="narration .txt (UTF-8)")
@@ -823,6 +843,7 @@ def main():
         m = META.get(c, {"source": "earlier run (see work/api_cache)", "title": c.name, "credit": ""})
         lines.append(f"- {m['source']}: {m['title']}" + (f"  - by/credit: {m['credit']}" if m["credit"] else ""))
     credits.write_text("\n".join(lines), encoding="utf-8")
+    write_description(out, all_sections, lines)
     final_clips = [c for c in res["used"] if c.suffix.lower() in VIDEO_EXT | IMG_EXT]
     record_video(out, final_clips, clip_text, a.category)
     save_json(arch_file, ARCHIVE)

@@ -293,7 +293,7 @@ def parse_header(h):
     """'SECTION 1: TITLE | video_queries: a, b | ambient_audio: c, d' -> title, video terms, sound terms"""
     parts = [p.strip() for p in h.split("|")]
     title = HEADER_PREFIX.sub("", parts[0]).strip()
-    video, ambient, look, not_look, sid = [], [], [], [], ""
+    video, ambient, look, not_look, sid, chapter = [], [], [], [], "", ""
     for p in parts[1:]:
         key, sep, val = p.partition(":")
         if not sep:
@@ -302,6 +302,8 @@ def parse_header(h):
         key = norm(key).replace(" ", "_")
         if key in ("id", "kimlik"):              # a fixed name for the section (keeps its clips if the title changes)
             sid = val.strip()
+        elif key.startswith(("chapter", "bolum_adi", "bölüm_adı")):   # chapter name in the YouTube description
+            chapter = val.strip()
         elif any(k in key for k in ("ambi", "audio", "sound", "ses")):
             ambient += vals
         elif key.startswith(("not_look", "no_look", "avoid_look", "olmasin")):
@@ -310,7 +312,7 @@ def parse_header(h):
             look += vals
         else:                                   # video_queries / queries / arama / plain list
             video += vals
-    return title, video, ambient, look, not_look, sid
+    return title, video, ambient, look, not_look, sid, chapter
 
 
 def parse_script(path):
@@ -336,9 +338,9 @@ def parse_script(path):
                     SETTINGS[norm(key).strip().replace("-", "_").replace(" ", "_")] = val.strip()
             continue
         if h is not None:
-            title, video, ambient, look, not_look, sid = parse_header(h)
+            title, video, ambient, look, not_look, sid, chapter = parse_header(h)
             cur = {"title": title, "queries": video, "ambient": ambient, "look": look, "not_look": not_look,
-                   "id": sid, "lines": []}
+                   "id": sid, "chapter": chapter, "lines": []}
             sections.append(cur)
             continue
         if re.fullmatch(r"-{3,}|_{3,}", s):
