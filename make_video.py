@@ -271,8 +271,12 @@ def main():
                         "music (muzik/ folder), assemble (video from the saved voice, clips and music)")
     g.add_argument("--keep-work", dest="cleanup", action="store_false",
                    help="do not delete the in-between files in the work folder after the video is finished")
+    # the graphics card is off by default: this RX 7700 XT's driver stopped responding several times under
+    # load (video encoding and the check models) - see the 12 Oct 2026 crash reports
+    g.add_argument("--gpu", dest="gpu", action="store_true", default=False,
+                   help="use the graphics card (AMD encoder, DirectML models): faster, only if the driver is stable")
     g.add_argument("--no-gpu", dest="gpu", action="store_false",
-                   help="do not use the graphics card (models and video encoding on the processor only)")
+                   help="do not use the graphics card (the default)")
     g.add_argument("--choose", type=float, default=2.5,
                    help="look at this many times the footage a section needs and keep the best (1 = first found)")
     g.add_argument("--mix-stills", action="store_true",

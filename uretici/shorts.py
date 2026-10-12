@@ -509,10 +509,10 @@ def main(argv=None):
     ap.add_argument("--max-length", type=float, default=52, help="longest speaking time (default 52)")
     ap.add_argument("--channel", help="channel name at the top (default: SETTINGS channel, or 'Derin Zaman')")
     ap.add_argument("--whisper-model", default="small")
-    ap.add_argument("--no-gpu", action="store_true")
+    ap.add_argument("--gpu", action="store_true", help="use the graphics card (off by default, see make_video)")
+    ap.add_argument("--no-gpu", action="store_true", help="(the default)")
     a = ap.parse_args(argv)
-    if a.no_gpu:
-        GPU[0] = False
+    GPU[0] = a.gpu and not a.no_gpu
 
     busy = [f for f in (HERE / "work").glob("calisiyor_*.txt") if f.stem.split("_")[-1].isdigit()
             and f'"{f.stem.split("_")[-1]}"' in subprocess.run(

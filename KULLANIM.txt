@@ -153,7 +153,7 @@ Dakikada yaklasik 110-120 kelime + sessizlikler. 1 saatlik anlatim icin ~6500-70
 - Once YENI icerik aranir; onceki videolarda kullanilan klipler onay sayfasinda ayri, kesik cizgili
   "Daha once kullandiklarimiz" satirinda cikar (istersen eklersin).
 - Uygulama yarida kalirsa ayni komutu tekrar calistir: toplanmis bolumler ve onay secimin hatirlanir.
-- Ekran karti kullanilir (AMD). Sorun olursa: --no-gpu
+- Ekran karti VARSAYILAN OLARAK KULLANILMAZ (surucu yuk altinda coktu). Hizlandirmak icin: --gpu
 - Video bitince work klasorundeki ara dosyalar silinir (saklamak icin: --keep-work).
 - 15 dakikadan uzun videolarda sahneler daha uzun (25 sn): daha sakin, daha hizli uretim. Elle: --max-clip 20
 - Her klipten, tarife (look) EN UYGUN kismi kullanilir (eskiden: kullanilabilir kismin basi). Kapatmak: --no-best-part
