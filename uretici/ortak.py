@@ -57,13 +57,28 @@ def norm(s):
     return s.replace("İ", "i").replace("I", "i").lower().replace("ı", "i")
 
 
+MEDIA_OUT = {".mp4", ".wav", ".m4a", ".mp3", ".mkv", ".mov", ".webm", ".jpg", ".png", ".aac"}
+
+
 def run(cmd):
     gpu = "h264_amf" in cmd
+    # FFmpeg writes to a temporary name first, renamed only when it has finished: a crash or a power cut
+    # never leaves a half-written file that a later run would take for a finished one
+    out = Path(str(cmd[-1])) if cmd and cmd[0] == "ffmpeg" else None
+    tmp = None
+    if out and out.suffix.lower() in MEDIA_OUT and "%" not in out.name:
+        tmp = out.with_name(out.stem + ".tmp" + out.suffix)
+        cmd = list(cmd[:-1]) + [str(tmp)]
     try:
         # a stuck graphics driver must not hang the whole run (normal encodes take seconds to minutes)
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                        timeout=1800 if gpu else None)
+        if tmp:
+            os.replace(tmp, out)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
+        if tmp:
+            tmp.unlink(missing_ok=True)
+            cmd = list(cmd[:-1]) + [str(out)]
         if gpu:
             # the AMD encoder failed (driver crash / reset): go on with the processor encoder for the rest
             print("  NOTE: the graphics card encoder failed - going on with the processor (slower, same picture)")
