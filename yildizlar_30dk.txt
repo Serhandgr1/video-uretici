@@ -3,6 +3,7 @@ YILDIZLAR: GÖKYÜZÜNDEKİ IŞIKLARIN SAKİN HİKÂYESİ
 
 [PAKET baslik: Yıldızlar: Gökyüzündeki Işıkların Hikâyesi | Derin Uyku İçin Rahatlatıcı Uzay Anlatımı 🌙]
 [PAKET kapak: Yıldız / Tozuyuz]
+[PAKET kapak_klip: pixabay_261858_3840.mp4 @ 8]
 [PAKET giris: Bu gece gökyüzüne baktığınızda gördüğünüz ışıkların hiçbiri, yıldızların şu anki hâli değil. Her biri geçmişten gelen bir mektup gibi. Bu gece o mektupları birlikte okuyoruz: bulutların içinde doğan yıldızlar, renklerinin sakladığı sır, Ülker ve Kutup Yıldızı'nın hikâyeleri ve bedenimizdeki yıldız tozu. 🌙]
 [PAKET short: Gökyüzüne dikkatle baktığınızda @45 = Yıldızların Renkleri Bir Sır Saklıyor ✨]
 [PAKET short: Şimdi bir an kendi bedeninizi düşünün = Kanınızdaki Demir Bir Yıldızda Doğdu ✨]
