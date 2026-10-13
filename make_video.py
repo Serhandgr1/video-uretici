@@ -181,6 +181,7 @@ def apply_settings(a, sections):
         setattr(a, key, val)
     if a.tts == "auto":
         a.tts = "azure" if os.environ.get("AZURE_SPEECH_KEY") and os.environ.get("AZURE_SPEECH_REGION") else "edge"
+    a.edge_lead_in = a.lead_in                      # used again if Azure stops working (ses.switch_to_edge)
     if a.tts == "azure":
         a.lead_in = ""                              # Azure is told the language directly (SSML)
     if not a.work:
@@ -394,6 +395,9 @@ def main():
     proj = json.loads(proj_file.read_text(encoding="utf-8")) if proj_file.exists() else {}
     proj_file.parent.mkdir(parents=True, exist_ok=True)
     a.report_dir = str(proj_file.parent)            # telaffuz_raporu.txt goes into the video folder
+    if a.stage != "voice" and proj.get("ses_motoru") == "edge" and a.tts == "azure":
+        a.tts, a.lead_in = "edge", a.edge_lead_in   # this video was voiced with edge-tts (Azure was not available)
+        print("Voice engine: edge-tts (this video's voice was made with it)")
     if a.stage in ("footage", "music") or (a.stage == "assemble" and "ses" in proj.get("asamalar", {})):
         a.voice_check = False
     voice_job = {}
@@ -616,8 +620,13 @@ def main():
         voice_done()
         vdir = out.parent / "ses"
         vdir.mkdir(exist_ok=True)
-        parts, info = [], []
+        engine = a.tts
         for s in all_sections:                      # (sections not in --sections come from the cache)
+            synth_section(s["num"], s["text"], work, a, lex)
+            if a.tts != engine:                     # Azure stopped midway: the whole video with edge-tts
+                break
+        parts, info = [], []
+        for s in all_sections:
             wav, length, _ = synth_section(s["num"], s["text"], work, a, lex)
             dst = vdir / f"bolum_{s['num']:02d}.wav"
             shutil.copy2(wav, dst)
@@ -628,7 +637,7 @@ def main():
         run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(work / "audio_list.txt"),
              "-c", "copy", str(work / "voice_all.wav")])
         loudnorm_2pass(work / "voice_all.wav", vdir / "ses_tam.wav", voice_chain(a), a.loudness)
-        project_note("ses", bolumler=info, ses_suresi=round(sum(x["sure"] for x in info), 1))
+        project_note("ses", bolumler=info, ses_suresi=round(sum(x["sure"] for x in info), 1), ses_motoru=a.tts)
         print(f"Voice-over written: {vdir}  (ses_tam.wav = the whole narration, bolum_NN.wav = one per section)")
         print(time_report())
         return

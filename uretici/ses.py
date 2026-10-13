@@ -198,6 +198,20 @@ def azure_body(para, a, lex):
     return out
 
 
+class VoiceUnavailable(Exception):
+    """The voice service cannot be used now (monthly quota used up, key refused, no connection)."""
+
+
+def switch_to_edge(a, why):
+    """Azure is not available: go on with the free edge-tts service (same voice). Every section is voiced
+    again with it, so one video never mixes the two."""
+    print(f"\n*** Azure Speech is not available: {why}\n"
+          "*** Going on with the free edge-tts service (same voice). Azure is used again once it works.\n")
+    a.tts = "edge"
+    a.lead_in = getattr(a, "edge_lead_in", a.lead_in)
+    a.engine_switched = True
+
+
 def azure_tts(body, out, a):
     import requests
     key = os.environ.get("AZURE_SPEECH_KEY", "").strip()
@@ -212,29 +226,33 @@ def azure_tts(body, out, a):
                               data=ssml.encode("utf-8"), timeout=120,
                               headers={"Ocp-Apim-Subscription-Key": key, "Content-Type": "application/ssml+xml",
                                        "X-Microsoft-OutputFormat": "riff-48khz-16bit-mono-pcm", **UA})
-            if r.status_code == 429:                # free tier: 20 requests per minute
-                err = "429 rate limit"
+            if r.status_code == 429:                # free tier: 20 requests per minute (or the quota is used up)
+                err = f"429 too many requests {r.text[:200]}"
                 time.sleep(15)
                 continue
-            if r.status_code in (400, 401, 403):
-                sys.exit(f"Azure Speech refused the request ({r.status_code}): {r.text[:300]}\n"
-                         "Check AZURE_SPEECH_KEY / AZURE_SPEECH_REGION and the voice name.")
+            if r.status_code == 400:                # our SSML is wrong: another service would not help
+                sys.exit(f"Azure Speech refused the request (400): {r.text[:300]}")
+            if r.status_code in (401, 403):         # monthly quota used up ('Out of call volume quota') or key refused
+                raise VoiceUnavailable(f"{r.status_code} {r.text[:200] or 'key refused or monthly quota used up'}")
             r.raise_for_status()
             out.write_bytes(r.content)
             return
         except requests.RequestException as e:
             err = e
             time.sleep(5 * (attempt + 1))
-    sys.exit(f"Azure Speech failed: {err}")
+    raise VoiceUnavailable(str(err))
 
 
 def speak_once(text, vdir, a):
     """Audio file for a short text with the current voice settings (used by the pronunciation check)."""
     if a.tts == "azure":
         f = vdir / f"az_{short_hash(a.voice, a.voice_lang, a.rate, a.pitch, a.ellipsis_pause, text)}.wav"
-        if not f.exists():
-            azure_tts(azure_body(text, a, []), f, a)
-        return f
+        try:
+            if not f.exists():
+                azure_tts(azure_body(text, a, []), f, a)
+            return f
+        except VoiceUnavailable as e:
+            switch_to_edge(a, e)
     lead = (a.lead_in or "").strip()
     return tts_files([f"{lead} {text}".strip()], vdir, a)[0]
 
@@ -295,20 +313,24 @@ def synth_section(num, text, work, a, lex):
     paras = speech_paragraphs(text, a, lex)
     seq, checks = [], []
     if a.tts == "azure":
-        # the same pieces as speech_paragraphs (a paragraph read sentence by sentence is several pieces),
-        # so every audio file is checked against its own text
-        for (orig, _, _, pause, _), (para, _, _) in zip(paras, speech_units(text, a)):
-            body = azure_body(para, a, lex)
-            f = vdir / f"az_{short_hash(a.voice, a.voice_lang, a.rate, a.pitch, body)}.wav"
-            if not f.exists():
-                azure_tts(body, f, a)
-            w = f.with_name(f.stem + "_trim.wav")
-            if not w.exists():
-                trim = "silenceremove=start_periods=1:start_threshold=-50dB"
-                run(["ffmpeg", "-y", "-i", str(f), "-af", f"{trim},areverse,{trim},areverse",
-                     "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", str(w)])
-            seq += [w, silence(pause, vdir)]
-            checks.append((orig, w))
+        try:
+            # the same pieces as speech_paragraphs (a paragraph read sentence by sentence is several pieces),
+            # so every audio file is checked against its own text
+            for (orig, _, _, pause, _), (para, _, _) in zip(paras, speech_units(text, a)):
+                body = azure_body(para, a, lex)
+                f = vdir / f"az_{short_hash(a.voice, a.voice_lang, a.rate, a.pitch, body)}.wav"
+                if not f.exists():
+                    azure_tts(body, f, a)
+                w = f.with_name(f.stem + "_trim.wav")
+                if not w.exists():
+                    trim = "silenceremove=start_periods=1:start_threshold=-50dB"
+                    run(["ffmpeg", "-y", "-i", str(f), "-af", f"{trim},areverse,{trim},areverse",
+                         "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", str(w)])
+                seq += [w, silence(pause, vdir)]
+                checks.append((orig, w))
+        except VoiceUnavailable as e:
+            switch_to_edge(a, e)
+            return synth_section(num, text, work, a, lex)
     else:
         files = tts_files([sp for _, sp, _, _, _ in paras], vdir, a)
         for (orig, _, cuts, pause, lead_n), f in zip(paras, files):
