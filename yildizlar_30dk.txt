@@ -1,6 +1,17 @@
 YILDIZLAR: GÖKYÜZÜNDEKİ IŞIKLARIN SAKİN HİKÂYESİ
 (Uyku dostu seslendirme. Uzay serisi, ikinci bölüm. Yaklaşık 30 dakika. Seslendirme için: yabancı isim yok, sayılar yazıyla, üç nokta yok.)
 
+[PAKET baslik: Yıldızlar: Gökyüzündeki Işıkların Hikâyesi | Derin Uyku İçin Rahatlatıcı Uzay Anlatımı 🌙]
+[PAKET kapak: Yıldız / Tozuyuz]
+[PAKET giris: Bu gece gökyüzüne baktığınızda gördüğünüz ışıkların hiçbiri, yıldızların şu anki hâli değil. Her biri geçmişten gelen bir mektup gibi. Bu gece o mektupları birlikte okuyoruz: bulutların içinde doğan yıldızlar, renklerinin sakladığı sır, Ülker ve Kutup Yıldızı'nın hikâyeleri ve bedenimizdeki yıldız tozu. 🌙]
+[PAKET short: Gökyüzüne dikkatle baktığınızda @45 = Yıldızların Renkleri Bir Sır Saklıyor ✨]
+[PAKET short: Şimdi bir an kendi bedeninizi düşünün = Kanınızdaki Demir Bir Yıldızda Doğdu ✨]
+[PAKET short: Küçük kızıl yıldızlar ise tam tersidir = Bu Yıldızların Hiçbiri Henüz Sönmedi ✨]
+[PAKET short: Bir süpernova, birkaç hafta boyunca = Gündüz Bile Görülen Yıldız Patlaması 💥]
+[PAKET short: Gökyüzünde küçük, parlak bir yıldız kümesi daha vardır = Anadolu'nun Yıldız Takvimi: Ülker 🌙]
+[PAKET etiketler: uyku için, derin uyku, uyurken dinle, uyku belgeseli, yıldızlar, uzay belgeseli, uzay uyku, samanyolu, süpernova, yıldız tozu, kutup yıldızı, ülker, rahatlatıcı, sakinleştirici anlatım, uykusuzluk, bilim anlatımı, derin zaman]
+[PAKET yorum: Bir sonraki yolculuk nereye olsun? Kara delikler mi, evrenin sınırları mı? 🌙]
+
 [SETTINGS | category: sleep_space | source: pixabay,nasa,images | look: a calm starry night sky, the milky way over a dark landscape, a glowing nebula in deep space, a sparkling star cluster, cinematic | not_look: people, cities, cars, telescopes, satellites, spacecraft, text, diagrams, cartoon, bright neon colors, low quality | max_stills: 4 | max_brightness: 110 | max_highlights: 240]
 
 [SECTION 1: WELCOME UNDER THE STARS | chapter: Yıldızların Altına Hoş Geldiniz | id: yildiz-hosgeldiniz | video_queries: night sky stars timelapse, milky way timelapse, starry sky, milky way mountains, stars night sky | look: the milky way slowly turning above a dark quiet landscape at night | ambient_audio: soft night ambience]
