@@ -612,15 +612,40 @@ def main():
             if twice and len(files) - len(twice) >= 6:  # the same clip in several sections looks repetitive
                 files = [c for c in files if c not in twice]
                 print(f"[{n}] {len(twice)} clip(s) already used in an earlier section left out")
-            earlier.update(clip_id(c) for c in files)
-            have = sum(min(STILL_SECS[0], a.max_clip) if c.suffix.lower() in IMG_EXT
-                       else min(PER_CLIP.get(clip_id(c)) or a.max_clip, a.max_clip) for c in files)
+            def secs_of(c):
+                return (min(STILL_SECS[0], a.max_clip) if c.suffix.lower() in IMG_EXT
+                        else min(PER_CLIP.get(clip_id(c)) or a.max_clip, a.max_clip))
+            have = sum(secs_of(c) for c in files)
+            added = []
+            if files and have < d["length"] * 0.8:
+                # clips were taken out: fill up from the backups of the earlier search (already checked once),
+                # so the section does not just repeat its few remaining clips
+                for c in d.get("pool", []):
+                    if have >= d["length"] * 0.9:
+                        break
+                    cid = clip_id(c)
+                    if cid in earlier or any(clip_id(x) == cid for x in files) or blocked(c):
+                        continue
+                    full = find_clip(cid) or c
+                    if not full.exists() or blocked(full):
+                        continue
+                    bad2 = pre_check([full])
+                    if bad2:
+                        ban_clips(bad2, a.blocklist)
+                        continue
+                    files.append(full)
+                    added.append(full)
+                    have += secs_of(full)
+                if added:
+                    print(f"[{n}] {len(added)} backup clip(s) from the earlier search added "
+                          f"(now about {have:.0f} s of different pictures)")
             if files and have < d["length"] * 0.8:
                 print(f"[{n}] WARNING: only about {have:.0f} s of different pictures for {d['length']:.0f} s - "
                       f"some will be shown twice. goruntu_bul.bat ... --sections {n} to add clips")
+            earlier.update(clip_id(c) for c in files)
             if files:
                 d["clips"] = files
-                APPROVED.update(files)                  # you chose them: a look guess does not replace them
+                APPROVED.update(c for c in files if c not in added)   # you chose them: a look guess does not replace them
             if missing:
                 print(f"[{d['s']['num']}] note: {missing} chosen clip(s) not found any more")
 
