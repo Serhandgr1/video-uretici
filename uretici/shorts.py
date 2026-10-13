@@ -223,7 +223,8 @@ def from_sentence(sents, start, target, longest):
         parts, talk = [s], s["end"] - s["start"]
         for nx in sents[i + 1:]:
             d = nx["end"] - nx["start"]
-            if nx["sec"] is not s["sec"] or talk + d > longest or talk >= 18 and nx["para"] != parts[-1]["para"]:
+            # a usual Short ends with its paragraph; a long one you asked for (@45) runs on into the next
+            if nx["sec"] is not s["sec"] or talk + d > longest or                     talk >= 18 and target <= 35 and nx["para"] != parts[-1]["para"]:
                 break
             parts.append(nx)
             talk += d
@@ -628,7 +629,8 @@ def main(argv=None):
                          "clips, 3.5 s each, best first)")
     ap.add_argument("--titles", help="your own words on top, one per Short: 'Title 1|Title 2|...'")
     ap.add_argument("--from", dest="starts", help="Shorts that start at these sentences (first words are "
-                    "enough): 'Güneş hiçbir zaman sönmez|Bir benzetme yapalım'")
+                    "enough): 'Güneş hiçbir zaman sönmez|Bir benzetme yapalım'; '@45' after one = that Short "
+                    "about 45 s long")
     ap.add_argument("--channel", help="channel name at the top (default: SETTINGS channel, or 'Derin Zaman')")
     ap.add_argument("--whisper-model", default="small")
     ap.add_argument("--gpu", action="store_true", help="use the graphics card (off by default, see make_video)")
@@ -677,7 +679,12 @@ def main(argv=None):
     if a.starts:
         picked = []
         for st in [x.strip() for x in a.starts.split("|") if x.strip()]:
-            c = from_sentence(sents, st, a.length, a.max_length)
+            st, _, secs = st.partition("@")             # 'Gökyüzüne dikkatle baktığınızda @45' = about 45 s long
+            st, target, longest = st.strip(), a.length, a.max_length
+            if secs.strip():
+                target = (float(secs) - 2.4) * a.speed  # speaking time before the speed-up, end card not counted
+                longest = target + 5
+            c = from_sentence(sents, st, target, longest)
             if not c:
                 sys.exit(f"No sentence starts with '{st}' in the script.")
             picked.append(c)
