@@ -136,3 +136,6 @@ pixabay_245799    # lit building reflected in a lake
 pixabay_130703_1920    # auto: not allowed in this video: train
 pixabay_227691_1920    # auto: empty / black picture
 pixabay_409    # night sky timelapse that turns into bright daylight (fisheye)
+
+pixabay_263320_3840    # auto: not allowed in this video: person
+pixabay_213425    # aurora over a mountain with lit houses and cars at the foot
