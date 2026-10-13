@@ -336,6 +336,83 @@ def forbidden_objects(image_path, category=None):
     return ""
 
 
+# Things the object detector has no class for (it knows 80 everyday objects), asked to the CLIP model instead.
+# Tested on the clips a frame scan caught by eye (Yıldızlar, 13 Oct): above 0.6 it finds a clock tower, a monk,
+# a person before a city, a fantasy alien world, car light trails - and no real night sky, nebula or landscape.
+# It does NOT see a few lit houses in a corner; the contact sheet (kontrol_sayfasi.html) is for that.
+CONCEPTS = {
+    "a building": ["a building", "a house", "a cabin", "a tower", "a clock tower", "a castle", "a church",
+                   "a wooden pier", "a bridge"],
+    "city lights": ["a city at night", "city lights", "street lights", "a village with lit windows",
+                    "car light trails on a road"],
+    "a person": ["a person", "a silhouette of a person", "a man standing", "a monk meditating", "people"],
+    "a collage": ["a collage of many photos", "a grid of pictures"],
+    "science fiction": ["a science fiction warp speed tunnel", "a fantasy alien world with waterfalls",
+                        "a video game scene"],
+}
+CONCEPT_NEUTRAL = ["a starry night sky", "the milky way", "a nebula in space", "a galaxy", "the sun in space",
+                   "a planet in space", "a black hole", "northern lights over mountains", "a full moon over a lake",
+                   "a mountain at night", "a dark forest at night", "the ocean at night", "sand dunes", "a comet",
+                   "star trails", "an exploding star", "clouds at sunset", "a lake at night", "trees at night",
+                   "a rocky beach at night", "glowing gas clouds", "a forest in daylight", "a river", "a waterfall",
+                   "wild animals", "a flower meadow", "a coral reef", "a volcano", "ancient ruins", "a painting"]
+CONCEPT_MIN = 0.6
+# which groups count in which kind of video (history videos may show buildings and people)
+CONCEPT_CATS = {"a building": ("sleep_space", "nature", "prehistory"), "city lights": ("sleep_space", "nature", "prehistory"),
+                "a person": None, "a collage": "all", "science fiction": ("nature", "prehistory", "history", "ancient")}
+
+
+def forbidden_concept(image_path, category):
+    """CLIP: does the picture show a building, city lights, a person, a collage or science fiction (where the
+    video must not)? -> short reason, or ''. A person counts only when the video allows no people."""
+    if not STYLE:
+        return ""
+    groups = [g for g, cats in CONCEPT_CATS.items()
+              if cats == "all" or (cats is None and RULES["people"] == "none") or (cats and category in cats)]
+    if category == "sleep_space":
+        groups.append("science fiction")            # a fantasy world or warp tunnel is not 'space' either
+    if not groups:
+        return ""
+    import numpy as np
+    from PIL import Image
+    labels = [p for g in groups for p in CONCEPTS[g]] + CONCEPT_NEUTRAL
+    owner = {p: g for g in groups for p in CONCEPTS[g]}
+    im = Image.open(image_path).convert("RGB")
+    w, h = im.size
+    f = 224 / min(w, h)
+    sm = im.resize((max(224, round(w * f)), max(224, round(h * f))), Image.BICUBIC)
+    sw = sm.size[0]
+    crops = [sm.crop((x, 0, x + 224, 224)) for x in (0, (sw - 224) // 2, sw - 224)] + [im.resize((224, 224), Image.BICUBIC)]
+    a = np.stack([((np.asarray(c, np.float32) / 255 - STYLE[0].mean) / STYLE[0].std).transpose(2, 0, 1) for c in crops])
+    with LOCKS["clip"]:
+        text = STYLE[0].texts(labels)
+        e = STYLE[0].vis.run(None, {"pixel_values": a})[0]
+    e /= np.linalg.norm(e, axis=1, keepdims=True)
+    lg = 100 * e @ text.T
+    p = np.exp(lg - lg.max(axis=1, keepdims=True))
+    p /= p.sum(axis=1, keepdims=True)
+    best, why = 0.0, ""
+    for row in p:
+        for g in groups:
+            s = float(sum(row[i] for i, lab in enumerate(labels) if owner.get(lab) == g))
+            if s > best:
+                best, why = s, g
+    return f"looks like {why}" if best >= CONCEPT_MIN else ""
+
+
+def turns_bright(p):
+    """A night timelapse that ends in daylight (or a flash): the brightest second is far above the clip's
+    usual brightness. -> (usual, brightest) or None.  (pixabay_409: about 25 for 12 s, then 114)"""
+    key = f"J|{p}"
+    if key not in PROBES:
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(p), "-vf", "fps=1,scale=320:-2,signalstats,metadata=print",
+                            "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="ignore")
+        y = sorted(float(x) for x in re.findall(r"YAVG=([\d.]+)", r.stderr))
+        PROBES[key] = [y[len(y) // 2], y[-1]] if y else [0, 0]
+    usual, top = PROBES[key]
+    return (usual, top) if top >= 80 and top > 3 * max(usual, 1) else None
+
+
 def style_check(p, start, length, n, work, min_score, good, bad):
     """Lowest style score over n frames of a clip (or the still itself). -> (score, reason)"""
     key = f"C|{short_hash(*good, '|', *bad)}|{p}"
@@ -364,7 +441,7 @@ class Quality:
 
     def precheck(self, url, local):
         """Cheap test on a preview picture, so obviously unsuitable videos are never downloaded."""
-        key = f"PRE|{short_hash(url, *(self.style or ([], []))[0], '|', *(self.style or ([], []))[1], self.max_bright, self.max_high, *sorted(RULES['forbid']), RULES['people'])}"
+        key = f"PRE|{short_hash(url, *(self.style or ([], []))[0], '|', *(self.style or ([], []))[1], self.max_bright, self.max_high, *sorted(RULES['forbid']), RULES['people'], 'K', CONCEPT_MIN, self.category)}"
         if key in PROBES:
             return PROBES[key]
         why = ""
@@ -379,6 +456,8 @@ class Quality:
                 why = "too dark"
             if not why and OBJECTS:
                 why = forbidden_objects(local)
+            if not why and STYLE:
+                why = forbidden_concept(local, self.category)
             if not why and STYLE and self.style_min and self.style:
                 sc, label = STYLE[0].score(local, *self.style)
                 if sc < self.style_min * 0.8:
@@ -515,5 +594,23 @@ def clip_length(p, q):
                     break
         if PROBES[key]:
             print(f"      skip (not allowed in this video: {PROBES[key]}): {p.name}")
+            return 0
+    if STYLE:                                   # buildings, city lights, collage, fantasy: things with no detector class
+        key = f"K|{q.category}|{RULES['people']}|{CONCEPT_MIN}|{p}"
+        if key not in PROBES:
+            PROBES[key] = ""
+            frames_ = clip_frames(p, CLIP_START.get(p, 0.0), 0 if still else d, SHARED_N[0], q.work)
+            for f in frames_[::max(1, len(frames_) // 4)][:4]:
+                why = forbidden_concept(f, q.category)
+                if why:
+                    PROBES[key] = why
+                    break
+        if PROBES[key]:
+            print(f"      skip ({PROBES[key]}): {p.name}")
+            return 0
+    if not still:
+        jump = turns_bright(p)
+        if jump:
+            print(f"      skip (turns bright: usually {jump[0]:.0f}, then {jump[1]:.0f}): {p.name}")
             return 0
     return d

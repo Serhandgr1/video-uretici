@@ -15,7 +15,7 @@ import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 from .ortak import (STILL_SECS, APPROVED, BLOCKED, CLIP_START, FPS, IMG_EXT, LOCKS, PROBES, SHARED_N, TRUSTED, WORKERS, chosen_clip_ids, clip_id, frames, run, short_hash, venc, write_list)
-from .analiz import (STYLE, brightness, clip_frames, forbidden_objects, ocr_engine)
+from .analiz import (STYLE, brightness, clip_frames, forbidden_concept, forbidden_objects, ocr_engine)
 from .muzik import (measure_lufs)
 
 
@@ -347,9 +347,15 @@ def final_check(out, res, a, work):
                 return f"too bright (average {avg:.0f}, highlights {high:.0f})"
             if ymax < 45:
                 return "empty / black picture"
+            near = sorted(x[0] for x in stats[max(0, i - 5):i] + stats[i + 1:i + 6])
+            if near and avg >= 80 and avg > 3 * max(near[len(near) // 2], 1):   # a sudden flash in a calm video
+                return f"sudden bright picture (average {avg:.0f}, around it {near[len(near) // 2]:.0f})"
         why_obj = forbidden_objects(f)
         if why_obj:
             return f"not allowed in this video: {why_obj}"
+        why_k = forbidden_concept(f, a.category)
+        if why_k and not any(t0 > 0 and abs(t - t0) <= a.xfade for t0, _, _, _ in res.get("timeline", [])):
+            return why_k
         style = res.get("styles", {}).get(section_at(t))
         in_fade = any(t0 > 0 and abs(t - t0) <= a.xfade for t0, _, _, _ in res.get("timeline", []))
         if STYLE and a.style_min and style and not in_fade:     # crossfade: two pictures blended, not the clip's fault
@@ -398,3 +404,26 @@ def ban_clips(problems, blocklist):
     if lines:
         with open(blocklist, "a", encoding="utf-8") as fh:
             fh.write("\n" + "\n".join(lines) + "\n")
+
+
+def contact_page(video, step=3.0):
+    """kontrol_sayfasi.html next to the video: a frame every few seconds with its time, to look over the whole
+    video in a minute (small things the checks cannot see: a few lit houses, a tiny person in a corner)."""
+    import base64
+    tmp = video.parent / "kontrol_tmp"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir()
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(video), "-vf",
+                    f"fps=1/{step},scale=320:-2,drawtext=fontfile='C\\:/Windows/Fonts/arialbd.ttf':"
+                    "text='%{pts\\:hms}':x=4:y=4:fontsize=16:fontcolor=yellow:box=1:boxcolor=black@0.6,tile=6x5",
+                    "-q:v", "4", str(tmp / "s_%03d.jpg")], capture_output=True)
+    sheets = sorted(tmp.glob("s_*.jpg"))
+    imgs = "\n".join(f'<img src="data:image/jpeg;base64,{base64.b64encode(f.read_bytes()).decode()}">' for f in sheets)
+    page = video.with_name("kontrol_sayfasi.html")
+    page.write_text(f"""<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Kontrol: {video.stem}</title>
+<style>body{{background:#111;color:#ddd;font-family:Segoe UI,sans-serif;margin:16px}}img{{width:100%;display:block;margin:0 0 6px}}</style>
+</head><body><h2>{video.name} &mdash; her {step:.0f} saniyede bir kare</h2>
+<p>Yüklemeden önce bir dakika göz at: insan, ev, ışıklı köy, yazı, kolaj, ani parlama var mı? Varsa saatini not et.</p>
+{imgs}</body></html>""", encoding="utf-8")
+    shutil.rmtree(tmp, ignore_errors=True)
+    return page

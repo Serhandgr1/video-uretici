@@ -554,6 +554,25 @@ def main():
                             break
                 if PROBES[key]:
                     bad[c] = f"shows: {PROBES[key]}"
+                    continue
+            if STYLE:                               # buildings, city lights, collage, fantasy (CLIP)
+                key = f"K|{a.category}|{RULES['people']}|{CONCEPT_MIN}|{c}"
+                if key not in PROBES:
+                    PROBES[key] = ""
+                    still = c.suffix.lower() in IMG_EXT
+                    span = 0 if still else min(duration(c), PER_CLIP.get(clip_id(c)) or a.max_clip)
+                    for f in clip_frames(c, CLIP_START.get(c, 0.0), span, SHARED_N[0], work)[::2][:4]:
+                        why = forbidden_concept(f, a.category)
+                        if why:
+                            PROBES[key] = why
+                            break
+                if PROBES[key]:
+                    bad[c] = PROBES[key]
+                    continue
+            if c.suffix.lower() not in IMG_EXT:
+                jump = turns_bright(c)
+                if jump:
+                    bad[c] = f"turns bright (usually {jump[0]:.0f}, then {jump[1]:.0f})"
         return bad
 
     def saved_choice(secs):
@@ -566,6 +585,7 @@ def main():
         if saved.get("_music") is False and a.music != "none":
             a.music = "none"                        # you switched the music off on the approval page
             print("music: off (as chosen on the approval page)")
+        earlier = set()                             # clip ids already used by an earlier section
         for d in secs:
             ids = choice_for(saved, d)
             n, t = d["s"]["num"], d["s"]["title"]
@@ -588,6 +608,11 @@ def main():
             if gone:
                 print(f"[{n}] {len(gone)} of your clips taken out by the checks (see blocklist.txt); "
                       f"the others are shown a bit longer - goruntu_bul.bat ... --sections {n} to pick others")
+            twice = [c for c in files if clip_id(c) in earlier]
+            if twice and len(files) - len(twice) >= 6:  # the same clip in several sections looks repetitive
+                files = [c for c in files if c not in twice]
+                print(f"[{n}] {len(twice)} clip(s) already used in an earlier section left out")
+            earlier.update(clip_id(c) for c in files)
             have = sum(min(STILL_SECS[0], a.max_clip) if c.suffix.lower() in IMG_EXT
                        else min(PER_CLIP.get(clip_id(c)) or a.max_clip, a.max_clip) for c in files)
             if files and have < d["length"] * 0.8:
@@ -915,6 +940,10 @@ def main():
         qpath = out.with_name(out.stem + "_kalite_raporu.txt")
         qpath.write_text("\n".join(quality_log), encoding="utf-8")
         print("\n".join(quality_log) + f"\n  quality report: {qpath}")
+        try:
+            print(f"  contact sheet (look it over before uploading): {contact_page(out)}")
+        except Exception as e:
+            print(f"  (contact sheet not made: {e})")
 
     if a.extend:
         long_out = extend_video(out, res["visuals"], res["ambient"], res["drone"], res["total"], a.extend, work)
