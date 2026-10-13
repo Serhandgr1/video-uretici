@@ -361,6 +361,8 @@ def header_layer(channel, title):
     text = "  ".join(channel.upper())           # letter-spaced channel name
     shadow_text(img, (W / 2, 200), text, f_ch, GOLD)
     f_t = font(SANS_BLACK, 66)
+    # emoji (✨ 🌙 ☀️) are not in the font and showed as empty boxes: they stay in the upload title only
+    title = " ".join(re.sub(r"[←-⯿☀-➿️\U0001f000-\U0001faff]", "", title).split())
     lines = wrap(title, f_t, W - 150, d)[:3]
     y = {1: 360, 2: 320, 3: 285}[len(lines)]
     for ln in lines:
