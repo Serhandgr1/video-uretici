@@ -132,3 +132,7 @@ pixabay_244020    # person inside a galaxy swirl
 pixabay_41510     # lights along the lake shore
 pixabay_190655    # monk meditating with lanterns
 pixabay_245799    # lit building reflected in a lake
+
+pixabay_130703_1920    # auto: not allowed in this video: train
+pixabay_227691_1920    # auto: empty / black picture
+pixabay_255447    # night sky timelapse that turns into bright daylight
