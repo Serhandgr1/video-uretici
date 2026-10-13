@@ -14,7 +14,7 @@ import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
-from .ortak import (STILL_SECS, APPROVED, BLOCKED, CLIP_START, FPS, IMG_EXT, LOCKS, PROBES, SHARED_N, TRUSTED, WORKERS, chosen_clip_ids, clip_id, frames, run, short_hash, venc, write_list)
+from .ortak import (STILL_SECS, APPROVED, BLOCKED, CLIP_START, FPS, IMG_EXT, LOCKS, META, PROBES, SHARED_N, TRUSTED, WORKERS, chosen_clip_ids, clip_id, frames, run, short_hash, venc, write_list)
 from .analiz import (STYLE, brightness, clip_frames, forbidden_concept, forbidden_objects, ocr_engine)
 from .muzik import (measure_lufs)
 
@@ -215,6 +215,17 @@ def plan_section(length, clips, durs, max_clip, xfade, firsts=None, lens=None, o
     return plan
 
 
+SITE_CREDIT = {"esa_": "ESA/Hubble", "webb_": "ESA/Webb", "eso_": "ESO"}
+
+
+def burn_credit(c):
+    """Credit that must be visible on screen while clip c is shown (ESA/Hubble, ESA/Webb, ESO), or ''."""
+    prefix = next((k for k in SITE_CREDIT if c.name.startswith(k)), None)
+    if not prefix:
+        return ""
+    return (META.get(c) or {}).get("burn_credit") or SITE_CREDIT[prefix]
+
+
 def build_section(num, length, plan, work, a, fade_in=0.0, fade_out=0.0):
     sdir = work / "segs"
     sdir.mkdir(exist_ok=True)
@@ -229,6 +240,17 @@ def build_section(num, length, plan, work, a, fade_in=0.0, fade_out=0.0):
                 render_still_seg(c, seg, ext, a.dim, n + num, work)
             else:
                 render_video_seg(c, seg, ss, ext, a.dim)
+        credit = burn_credit(c)
+        if credit:                                  # ESA/ESO: their licence wants the credit visible in the video
+            cseg = seg.with_name(seg.stem + f"_cr{short_hash(credit)}.mp4")
+            if not cseg.exists():
+                txt = (f"Görüntü: {credit}"[:70].replace("\\", "/").replace(":", "\\:").replace("'", "’")
+                       .replace(",", "\\,"))
+                run(["ffmpeg", "-y", "-i", str(seg), "-vf",
+                     f"drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':expansion=none:text='{txt}':fontsize=h/45:"
+                     "fontcolor=white@0.55:shadowcolor=black@0.6:shadowx=2:shadowy=2:x=w-tw-h/40:y=h-th-h/40",
+                     *venc(16), "-an", str(cseg)])
+            seg = cseg
         segs.append(seg)
 
     out = work / "sections" / f"section_{num:02d}_{short_hash(*segs, length, xfade, a.crf, a.preset, fade_in, fade_out, a.bitrate)}.mp4"

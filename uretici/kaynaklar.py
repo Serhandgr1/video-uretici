@@ -14,7 +14,7 @@ import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
-from .ortak import (ARCHIVE, COMMONS_OK, DISABLED, FILLER, IMG_EXT, LIBRARY, LOCKS, META, PREVIEW_OF, PROBES, REJECTED, VIDEO_EXT, blocked, cached_json, clip_id, fetch, probe_dims, remote_size, short_hash)
+from .ortak import (ARCHIVE, COMMONS_OK, DISABLED, FILLER, IMG_EXT, LIBRARY, LOCKS, META, PREVIEW_OF, PROBES, REJECTED, VIDEO_EXT, blocked, cached_json, clip_id, fetch, http_get, probe_dims, remote_size, short_hash)
 from .metin import (BLOCK, COLLAGE, SOUND_BLOCK, avoided, relevant)
 from .analiz import (ocr_engine, sharpest)
 
@@ -156,6 +156,71 @@ def nasa_image_iter(query, work, q):
             continue
         dest = work / "footage" / f"nasaimg_{re.sub(r'[^A-Za-z0-9_-]', '_', d['nasa_id'])[:80]}{Path(pick).suffix.lower()}"
         META[dest] = _nasa_meta(d)
+        yield fetch(pick, dest)
+
+
+# ESA/Hubble, ESA/Webb and ESO (the same web system): space videos and animations under CC BY 4.0.
+# Their rule: the credit must be VISIBLE in the video (a description alone is not enough) - the montaj burns
+# 'Görüntü: <credit>' into every shot of such a clip (see BURN_CREDIT in montaj.py).
+SPACE_SITES = {"esa": ("https://esahubble.org", "/videos/"), "webb": ("https://esawebb.org", "/videos/"),
+               "eso": ("https://www.eso.org", "/public/videos/")}
+SPACE_FORMATS = ("ultra_hd", "4k", "uhd", "hd_1080p25_screen", "hd_1080p30_screen", "hd_and_apple")
+SPACE_SKIP = re.compile(r"hubblecast|esocast|webbcast|episode|fulldome|full dome|dome|planetarium|interview|"
+                        r"press conference|trailer|teaser|logo|intro|alma|antenna|telescope|observatory|\bvlt\b|paranal|"
+                        r"la silla|chajnantor|\belt\b|astronomer|people", re.I)   # ESO: its own buildings
+
+
+def cached_page(work, url, params=None):
+    key = short_hash(url, json.dumps(params or {}, sort_keys=True))
+    f = work / "api_cache" / f"{key}.html"
+    if f.exists():
+        return f.read_text(encoding="utf-8")
+    text = http_get(url, params).text
+    f.parent.mkdir(exist_ok=True)
+    f.write_text(text, encoding="utf-8")
+    return text
+
+
+def space_site_iter(site, query, work, q):
+    """Search one of the ESA/ESO sites; short clips (no episodes, no fulldome), 1080p or better."""
+    base, path = SPACE_SITES[site]
+    try:
+        listing = cached_page(work, base + path, {"search": query})
+    except Exception as e:
+        print(f"      {site}: search failed ({e})")
+        return
+    ids = list(dict.fromkeys(re.findall(re.escape(path) + r"([a-z0-9_]+)/\"", listing)))
+    for vid in [i for i in ids if i not in ("feed", "archive", "search")][:40]:
+        if "dome" in vid or vid.endswith("_fd"):
+            continue
+        try:
+            page = cached_page(work, f"{base}{path}{vid}/")
+        except Exception:
+            continue
+        title = html.unescape((re.findall(r"<h1[^>]*>([^<]*)", page) or [""])[0]).strip()
+        if SPACE_SKIP.search(title) or BLOCK.search(title) or COLLAGE.search(title):
+            continue                                # (the site's own search already matched the words)
+        m = re.search(r"Duration:</t[hd]><td[^>]*>(?:(\d+) m )?(\d+) s", page)
+        secs = (int(m.group(1) or 0) * 60 + int(m.group(2))) if m else 0
+        if not 6 <= secs <= 180:                    # long ones are documentaries with narration and titles
+            continue
+        links = re.findall(r'href="(https?://[^"]+/videos/([a-z0-9_]+)/' + re.escape(vid) + r'\.(?:mp4|m4v))"', page)
+        pick = next((u for fmt in SPACE_FORMATS for u, f in links if f == fmt and q.video_ok(*probe_dims(u))), None)
+        if not pick:
+            continue
+        credit_html = (re.findall(r'<div class="credit"><p>(.*?)(?:<br|</p>)', page, re.S) or [""])[0]
+        credit_html = re.split(r"Music:|<strong>Music", credit_html)[0]      # (their music is not used)
+        credit = html.unescape(re.sub(r"<[^>]+>", "", credit_html)).strip(" ;,.") or {"esa": "ESA/Hubble", "webb": "ESA/Webb",
+                                                                                 "eso": "ESO"}[site]
+        thumb = (re.findall(r'og:image" content="([^"]+)"', page) or [""])[0].replace("http://", "https://")
+        if thumb:
+            why = q.precheck(thumb, work / "thumbs" / f"{site}_{vid}.jpg")
+            if why:
+                print(f"      skip before download ({why}): {site}_{vid}")
+                continue
+        dest = work / "footage" / f"{site}_{vid}.mp4"
+        META[dest] = {"source": f"{credit} (CC BY 4.0)", "title": f"{title} ({base}{path}{vid}/)",
+                      "credit": credit, "burn_credit": credit}
         yield fetch(pick, dest)
 
 
@@ -420,7 +485,10 @@ def footage_iter(sources, query, work, keys, q):
               "commons_images": lambda: commons_image_iter(query, work, q),
               "pexels": lambda: pexels_iter(query, work, keys["pexels"], q),
               "pixabay": lambda: pixabay_iter(query, work, keys["pixabay"], q),
-              "nasa": lambda: nasa_video_iter(query, work, q)}
+              "nasa": lambda: nasa_video_iter(query, work, q),
+              "esa": lambda: space_site_iter("esa", query, work, q),
+              "webb": lambda: space_site_iter("webb", query, work, q),
+              "eso": lambda: space_site_iter("eso", query, work, q)}
     if q.mix_stills:
         makers["images"] = lambda: nasa_image_iter(query, work, q)
     yield from take_turns((s, query, makers[s]()) for s in sources if s in makers and s not in DISABLED)
