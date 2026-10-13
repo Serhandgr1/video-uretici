@@ -24,3 +24,6 @@ Sisin = Si sin    # found by --fix-voice
 sönmez = sön mez    # found by --fix-voice
 boşluğu = boş-lu-ğu    # found by --fix-voice
 gibidir = gi-bi-dir    # found by --fix-voice
+yassı = yas-sı    # found by --fix-voice
+dileği = di-le-ği    # found by --fix-voice
+çiçeğe = çi-çe-ğe    # found by --fix-voice

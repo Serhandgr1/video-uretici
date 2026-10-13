@@ -400,8 +400,8 @@ def compare(expected, heard):
         if op == "equal" or i1 == i2:
             continue                                # inserted words are usually listener noise
         e, g = " ".join(exp[i1:i2]), " ".join(got[j1:j2])
-        if g.isdigit() or re.fullmatch(r"[\d\s.,]+", g):
-            continue                                # the listener wrote a number word as digits
+        if re.search(r"\d", g):
+            continue                                # the listener wrote a number word as digits ('7 buçuktur')
         if g and difflib.SequenceMatcher(None, e, g).ratio() >= 0.85:
             continue                                # same word, small spelling difference
         bad.append((e, g))
