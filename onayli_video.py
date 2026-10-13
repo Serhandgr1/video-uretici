@@ -68,8 +68,25 @@ class Page:
         self.choice_file = ctx["out"].parent / "secim.json" if ctx.get("out") else None
         saved = json.loads(self.choice_file.read_text(encoding="utf-8")) \
             if self.choice_file and self.choice_file.exists() else {}
+        work = Path(ctx["work"])
+        dirs = [work / "footage", ctx["out"].parent / "klipler" if ctx.get("out") else None,
+                mv.LIBRARY / ctx["a"].category]
+
+        def saved_file(cid):
+            """The file of a clip you chose last time, also when this run's search did not find it again."""
+            hits = [f for d_ in dirs if d_ and d_.exists() for pat in (cid + "_*", cid + ".*") for f in d_.glob(pat)
+                    if not f.name.endswith(".part") and ".tmp." not in f.name]
+            full = [f for f in hits if "_preview" not in f.name]
+            return (full or hits or [None])[0]
+
         for d, cards, old in zip(secs, self.cards, self.old):      # your choice of an earlier run comes back
             ids = mv.choice_for(saved, d) or []
+            known = {mv.clip_id(c) for c in cards + old}
+            for cid in ids:                           # (a new search finds other clips: add yours to the page)
+                f = None if cid in known else saved_file(cid)
+                if f and not mv.blocked(f):
+                    cards.append(f)
+                    d["scores"].setdefault(f, 1.0)
             again = sorted((c for c in cards + old if mv.clip_id(c) in ids), key=lambda c: ids.index(mv.clip_id(c)))
             if again:
                 d["clips"] = again
