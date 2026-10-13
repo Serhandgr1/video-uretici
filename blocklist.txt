@@ -112,3 +112,23 @@ pixabay_206272_3840    # auto: its tags/title say 'boat'
 pixabay_144597    # rooftops with chimneys and a lit window (Güneşimiz second scan)
 pixabay_135425    # dark hill with lit houses
 pixabay_158344    # a person by the lake under the northern lights
+
+pixabay_19642_3840    # auto: not allowed in this video: person
+pixabay_222271_1920    # auto: not allowed in this video: person
+pixabay_141479_2560    # auto: not allowed in this video: person
+
+# Yıldızlar frame scan (13 Oct): AI art and night scenes the checks missed
+pixabay_134252    # dark hill with town lights (was used in 4 sections)
+pixabay_19742     # Big Ben clock tower with the moon
+pixabay_17640     # warp-speed star streaks (sci-fi)
+pixabay_5924      # star trails with car light trails
+pixabay_35401     # house under the night sky
+pixabay_200365    # lake with a lit village
+nasaimg_PIA19872  # collage of many space pictures
+pixabay_248042    # person in front of a futuristic city
+pixabay_316989    # fantasy alien world
+pixabay_244013    # swirling sky over a pier with people
+pixabay_244020    # person inside a galaxy swirl
+pixabay_41510     # lights along the lake shore
+pixabay_190655    # monk meditating with lanterns
+pixabay_245799    # lit building reflected in a lake
