@@ -73,6 +73,20 @@ def sentences(para):
     return out
 
 
+def speech_units(text, a):
+    """The pieces the voice reads in one go: whole paragraphs, or the sentences of a paragraph in SPLIT.
+    -> [(text with its '...', paragraph index, last piece of its paragraph?)]"""
+    paras = [" ".join(p.split()) for p in text.split("\n\n") if p.strip()]
+    load_split(a)
+    # Azure is told the language (<lang>), it does not drift: it always reads whole paragraphs
+    split = set() if getattr(a, "tts", "") == "azure" else SPLIT
+    units = []
+    for i, para in enumerate(paras):
+        pieces = sentences(para) if para_key(ELLIPSIS.sub(",", para)) in split else [para]
+        units += [(p, i, k == len(pieces) - 1) for k, p in enumerate(pieces)]
+    return units
+
+
 def speech_paragraphs(text, a, lex):
     """Each paragraph is spoken in one go. '...' before a capital letter ends a sentence: it is spoken as '.'
     and a real pause is put there afterwards; '...' inside a sentence becomes a comma (no cut - cutting there
@@ -84,13 +98,8 @@ def speech_paragraphs(text, a, lex):
     -> [(original text, text for the voice, cut points as letter counts, pause after the paragraph, lead-in letters)]"""
     paras = [" ".join(p.split()) for p in text.split("\n\n") if p.strip()]
     lead = (getattr(a, "lead_in", "") or "").strip()
-    load_split(a)
     out = []
-    units = []                                      # (text, pause after it if it is not the paragraph's end)
-    for i, para in enumerate(paras):
-        pieces = sentences(para) if para_key(ELLIPSIS.sub(",", para)) in SPLIT else [para]
-        units += [(p, i, k == len(pieces) - 1) for k, p in enumerate(pieces)]
-    for para, i, para_end in units:
+    for para, i, para_end in speech_units(text, a):
         parts = [x.strip(" ,;") for x in (ELLIPSIS.split(apply_lexicon(para, lex)) if a.ellipsis_pause > 0
                                            else [apply_lexicon(para, lex)])]
         trailing = not parts[-1]
@@ -286,8 +295,9 @@ def synth_section(num, text, work, a, lex):
     paras = speech_paragraphs(text, a, lex)
     seq, checks = [], []
     if a.tts == "azure":
-        raw_paras = [p for p in text.split("\n\n") if p.strip()]
-        for (orig, _, _, pause, _), para in zip(paras, raw_paras):
+        # the same pieces as speech_paragraphs (a paragraph read sentence by sentence is several pieces),
+        # so every audio file is checked against its own text
+        for (orig, _, _, pause, _), (para, _, _) in zip(paras, speech_units(text, a)):
             body = azure_body(para, a, lex)
             f = vdir / f"az_{short_hash(a.voice, a.voice_lang, a.rate, a.pitch, body)}.wav"
             if not f.exists():
@@ -441,7 +451,8 @@ def check_voice(sections, work, a, lex, fix):
             takes, how = 1, ""
             if bad and fix:
                 takes, lang, prob, heard, bad = retake(orig, wav, lang, prob, heard, bad)
-            if bad and fix and any(len(e.split()) >= 2 for e, _ in bad) and para_key(orig) not in SPLIT:
+            if (bad and fix and a.tts != "azure" and any(len(e.split()) >= 2 for e, _ in bad)
+                    and para_key(orig) not in SPLIT):
                 # whole phrases still wrong (the voice drifted into another language): sentence by sentence
                 SPLIT.add(para_key(orig))
                 save_split()
