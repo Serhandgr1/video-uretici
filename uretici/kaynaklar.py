@@ -168,6 +168,7 @@ SPACE_SITES = {"esa": ("https://esahubble.org", "/videos/"), "webb": ("https://e
 # disk on 13 Oct); 4K only when there is no 1080p copy
 SPACE_FORMATS = ("hd_1080p25_screen", "hd_1080p30_screen", "hd_and_apple", "ultra_hd", "4k", "uhd")
 SPACE_PER_QUERY = 8
+SPACE_MAX_BYTES = 60e6       # a few seconds of a clip are used: bigger files are not worth the disk
 SPACE_SKIP = re.compile(r"hubblecast|esocast|webbcast|episode|fulldome|full dome|dome|planetarium|interview|"
                         r"press conference|trailer|teaser|logo|intro|alma|antenna|telescope|observatory|\bvlt\b|paranal|"
                         r"la silla|chajnantor|\belt\b|astronomer|people", re.I)   # ESO: its own buildings
@@ -211,7 +212,8 @@ def space_site_iter(site, query, work, q):
         if not 6 <= secs <= 180:                    # long ones are documentaries with narration and titles
             continue
         links = re.findall(r'href="(https?://[^"]+/videos/([a-z0-9_]+)/' + re.escape(vid) + r'\.(?:mp4|m4v))"', page)
-        pick = next((u for fmt in SPACE_FORMATS for u, f in links if f == fmt and q.video_ok(*probe_dims(u))), None)
+        pick = next((u for fmt in SPACE_FORMATS for u, f in links if f == fmt and q.video_ok(*probe_dims(u))
+                     and 0 < remote_size(u) <= SPACE_MAX_BYTES), None)
         if not pick:
             continue
         credit_html = (re.findall(r'<div class="credit"><p>(.*?)(?:<br|</p>)', page, re.S) or [""])[0]
