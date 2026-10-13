@@ -164,7 +164,10 @@ def nasa_image_iter(query, work, q):
 # 'Görüntü: <credit>' into every shot of such a clip (see BURN_CREDIT in montaj.py).
 SPACE_SITES = {"esa": ("https://esahubble.org", "/videos/"), "webb": ("https://esawebb.org", "/videos/"),
                "eso": ("https://www.eso.org", "/public/videos/")}
-SPACE_FORMATS = ("ultra_hd", "4k", "uhd", "hd_1080p25_screen", "hd_1080p30_screen", "hd_and_apple")
+# 1080p first: the video is made in 1080p, and their 4K files are 100-250 MB each (60 of them filled the
+# disk on 13 Oct); 4K only when there is no 1080p copy
+SPACE_FORMATS = ("hd_1080p25_screen", "hd_1080p30_screen", "hd_and_apple", "ultra_hd", "4k", "uhd")
+SPACE_PER_QUERY = 8
 SPACE_SKIP = re.compile(r"hubblecast|esocast|webbcast|episode|fulldome|full dome|dome|planetarium|interview|"
                         r"press conference|trailer|teaser|logo|intro|alma|antenna|telescope|observatory|\bvlt\b|paranal|"
                         r"la silla|chajnantor|\belt\b|astronomer|people", re.I)   # ESO: its own buildings
@@ -190,8 +193,11 @@ def space_site_iter(site, query, work, q):
         print(f"      {site}: search failed ({e})")
         return
     ids = list(dict.fromkeys(re.findall(re.escape(path) + r"([a-z0-9_]+)/\"", listing)))
+    taken = 0
     for vid in [i for i in ids if i not in ("feed", "archive", "search")][:40]:
-        if "dome" in vid or vid.endswith("_fd"):
+        if taken >= SPACE_PER_QUERY:
+            break
+        if "dome" in vid or vid.endswith("_fd") or "cast" in vid or vid.startswith(("astro_", "ann")):
             continue
         try:
             page = cached_page(work, f"{base}{path}{vid}/")
@@ -218,6 +224,7 @@ def space_site_iter(site, query, work, q):
             if why:
                 print(f"      skip before download ({why}): {site}_{vid}")
                 continue
+        taken += 1
         dest = work / "footage" / f"{site}_{vid}.mp4"
         META[dest] = {"source": f"{credit} (CC BY 4.0)", "title": f"{title} ({base}{path}{vid}/)",
                       "credit": credit, "burn_credit": credit}
