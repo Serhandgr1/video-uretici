@@ -360,6 +360,8 @@ def parse_script(path):
                 if sep:
                     SETTINGS[norm(key).strip().replace("-", "_").replace(" ", "_")] = val.strip()
             continue
+        if h is not None and re.match(r"^\s*PAKET\b", h, re.I):
+            continue                                # [PAKET ...] lines are for paket_yap.bat (title, cover, Shorts)
         if h is not None:
             title, video, ambient, look, not_look, sid, chapter = parse_header(h)
             cur = {"title": title, "queries": video, "ambient": ambient, "look": look, "not_look": not_look,
