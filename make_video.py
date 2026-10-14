@@ -58,12 +58,12 @@ from uretici.muzik import *  # noqa: F401,F403  (make_video.X keeps working)
 from uretici.montaj import *  # noqa: F401,F403  (make_video.X keeps working)
 from uretici.ortak import (keep_awake, STILL_SECS, APPROVED, ARCHIVE, FALLBACK_QUERIES, GPU, HERE, IMG_EXT, LIBRARY, META, POOL_LOG, PRE_LEN, PROBES, PROBE_FILE, REJECTED, TIMES, USED_BEFORE, VIDEOS, VIDEO_EXT, blocked, clip_id, duration, load_blocklist, memory_check, run, save_json, save_probes, short_hash, tick, time_report, write_list)
 from uretici.metin import (AVOID, AVOID_ALWAYS, BLOCK, COLLAGE, LOOK, PROFILES, RULES, SETTINGS, SOUND_BLOCK, auto_ambient, compile_block, detect_category, parse_script, section_style)
-from uretici.ses import (LEXICON_HEADER, _WHISPER, check_voice, estimate_minutes, load_lexicon, synth_section, voice_chain)
+from uretici.ses import (LEXICON_HEADER, PARA_START, _WHISPER, check_voice, estimate_minutes, load_lexicon, synth_section, voice_chain)
 from uretici.analiz import (MODERN_OBJECTS, OBJECTS, Objects, Quality, STYLE, Style, VEHICLES, clip_length, object_names)
 from uretici.kaynaklar import (meta_from_cache, previously_used, record_video, save_to_library)
 from uretici.toplama import (gather_clips, local_clips)
 from uretici.muzik import (build_ambient_track, build_music_bed, combine_beds, drone_source, loudnorm_2pass, mix_layers, pick_ambient)
-from uretici.montaj import (PER_CLIP, ban_clips, best_offset, build_section, cleanup, extend_video, final_check, plan_section)
+from uretici.montaj import (MARK_SECS, PER_CLIP, ban_clips, best_offset, build_section, cleanup, extend_video, final_check, plan_section)
 
 REVIEW = None           # onayli_video.py puts its approval page here; None = fully automatic
 
@@ -721,6 +721,7 @@ def main():
         USED_BEFORE.update(taken)                   # (preview copies and 4K files share the clip id)
         section_notes.clear()
         audio_parts, video_parts, amb_parts, plan_txt, timeline = [], [], [], [], []
+        mark_times = []                             # (start, end) of on-screen marks: our own text, not a clip's
         secs = []
         for idx, s in enumerate(sections):
             print(f"[{s['num']}] {s['title']}")
@@ -890,9 +891,12 @@ def main():
                 t_shot += dd
             t_section += length
             print(f"[{s['num']}] building {len(plan)} shots from {len(clips)} clips")
+            starts = PARA_START.get(s["num"], {})
+            marks = [(starts[i], lab) for i, lab in s.get("marks", []) if i in starts]
+            mark_times += [(t_section - length + t0, t_section - length + t0 + MARK_SECS) for t0, _ in marks]
             video_parts.append(build_section(s["num"], length, plan, work, a,
                                              fade_in=2.0 if idx == 0 else 0.0,
-                                             fade_out=3.0 if idx == len(sections) - 1 else 0.0))
+                                             fade_out=3.0 if idx == len(sections) - 1 else 0.0, marks=marks))
             audio_parts.append(wav)
             amb = None
             if use_ambient:
@@ -932,6 +936,7 @@ def main():
         print(f"Video written: {out}  ({total / 60:.1f} min)")
         return {"visuals": visuals, "ambient": ambient, "drone": drone, "total": total,
                 "used": used, "used_amb": used_amb, "timeline": timeline, "music_note": music_note,
+                "mark_times": mark_times,
                 "styles": {s["num"]: section_style(s) for s in sections}}
 
     problems = {}

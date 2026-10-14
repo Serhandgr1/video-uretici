@@ -226,7 +226,12 @@ def burn_credit(c):
     return (META.get(c) or {}).get("burn_credit") or SITE_CREDIT[prefix]
 
 
-def build_section(num, length, plan, work, a, fade_in=0.0, fade_out=0.0):
+MARK_SECS = 4.0        # an on-screen mark ('28 / 100') stays this long, fading in and out
+
+
+def build_section(num, length, plan, work, a, fade_in=0.0, fade_out=0.0, marks=()):
+    """marks: [(seconds from the section start, text)] - small labels shown bottom right, e.g. the number of
+    a fact in a '100 facts' video (the narration does not say the number)."""
     sdir = work / "segs"
     sdir.mkdir(exist_ok=True)
     xfade = a.xfade
@@ -253,7 +258,7 @@ def build_section(num, length, plan, work, a, fade_in=0.0, fade_out=0.0):
             seg = cseg
         segs.append(seg)
 
-    out = work / "sections" / f"section_{num:02d}_{short_hash(*segs, length, xfade, a.crf, a.preset, fade_in, fade_out, a.bitrate)}.mp4"
+    out = work / "sections" / f"section_{num:02d}_{short_hash(*segs, length, xfade, a.crf, a.preset, fade_in, fade_out, a.bitrate, *marks)}.mp4"
     out.parent.mkdir(exist_ok=True)
     if out.exists():
         return out
@@ -272,7 +277,16 @@ def build_section(num, length, plan, work, a, fade_in=0.0, fade_out=0.0):
         fades += f",fade=t=in:st=0:d={fade_in}"
     if fade_out:
         fades += f",fade=t=out:st={max(0.0, length - fade_out):.3f}:d={fade_out}"
-    graph.append(f"[{prev}]tpad=stop_mode=clone:stop_duration=2{fades},format=yuv420p[v]")
+    labels = ""
+    for t0, text in marks:
+        txt = str(text).replace("\\", "/").replace(":", "\\:").replace("'", "’").replace(",", "\\,")
+        t1 = t0 + MARK_SECS
+        alpha = (f"if(lt(t\\,{t0 + 0.6:.2f})\\,(t-{t0:.2f})/0.6\\,"
+                 f"if(gt(t\\,{t1 - 0.8:.2f})\\,({t1:.2f}-t)/0.8\\,1))")
+        labels += (f",drawtext=fontfile='C\\:/Windows/Fonts/ariblk.ttf':expansion=none:text='{txt}':"
+                   f"fontsize=h/16:fontcolor=white:alpha='{alpha}':borderw=3:bordercolor=black@0.6:"
+                   f"x=w-tw-h/18:y=h-th-h/9:enable='between(t\\,{t0:.2f}\\,{t1:.2f})'")
+    graph.append(f"[{prev}]tpad=stop_mode=clone:stop_duration=2{fades}{labels},format=yuv420p[v]")
     cmd = ["ffmpeg", "-y"]
     for s in segs:
         cmd += ["-i", str(s)]
@@ -384,7 +398,8 @@ def final_check(out, res, a, work):
             sc, why = STYLE[0].score(f, *style)
             if sc < a.style_min * 0.8:
                 return f"does not match the wanted look (looks like '{why}')"
-        if use_ocr:
+        ours = any(t0 - step <= t <= t1 + step for t0, t1 in res.get("mark_times", []))   # (frame times are only exact to a step) or burn_credit(clip_at(t) or Path())
+        if use_ocr and not ours:                    # (our own number marks and credit lines are text on purpose)
             eng = ocr_engine()
             with LOCKS["ocr"]:
                 found, _ = eng(str(f))

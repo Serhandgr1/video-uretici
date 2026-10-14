@@ -397,6 +397,15 @@ def parse_script(path):
                 out.append(dict(sec, text=part.strip()))
         else:
             out.append(dict(sec, text=text))
+    for s in out:                                   # '§28 / 100§ Venüs ...': shown on screen, never spoken
+        paras, marks = [], []
+        for i, p in enumerate(x for x in s["text"].split("\n\n") if x.strip()):
+            m = re.match(r"\s*§\s*([^§]{1,20}?)\s*§\s*", p)
+            if m:
+                marks.append((i, m.group(1)))
+                p = p[m.end():]
+            paras.append(p)
+        s["text"], s["marks"] = "\n\n".join(paras), marks
     seen = set()
     for n, s in enumerate(out, 1):
         s["num"] = n

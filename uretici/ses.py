@@ -305,6 +305,9 @@ def render_paragraph(mp3, cuts, ell_pause, dst, lead_letters=0):
     run(["ffmpeg", "-y", "-i", str(tmp), "-af", f"{trim},areverse,{trim},areverse", "-c:a", "pcm_s16le", str(dst)])
 
 
+PARA_START = {}    # section number -> {paragraph index: seconds from the section start}
+
+
 def synth_section(num, text, work, a, lex):
     """Voice for one section with real pauses -> (wav whose length is a whole number of video frames,
     length, [(original paragraph, paragraph wav)])."""
@@ -339,6 +342,13 @@ def synth_section(num, text, work, a, lex):
                 render_paragraph(f, cuts, a.ellipsis_pause, w, lead_n)
             seq += [w, silence(pause, vdir)]
             checks.append((orig, w))
+    starts, t = {}, 0.0                             # where each paragraph begins (for on-screen marks)
+    for k, (_, i, _) in enumerate(speech_units(text, a)):
+        if 2 * k + 1 >= len(seq):
+            break
+        starts.setdefault(i, round(t, 3))
+        t += duration(seq[2 * k]) + duration(seq[2 * k + 1])
+    PARA_START[num] = starts
     lst = vdir / f"s{num:02d}.txt"
     write_list(seq, lst)
     raw = vdir / f"s{num:02d}_raw.wav"
