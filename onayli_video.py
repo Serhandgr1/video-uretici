@@ -113,6 +113,8 @@ class Page:
     def card(self, c, d, chosen, warn=""):
         durs, max_clip = self.ctx["durs"], self.ctx["max_clip"]
         dur = durs.get(c, 0) or 0
+        if not dur and c.exists():                  # (clips of earlier videos / backups: measure them now)
+            dur = durs[c] = (math.inf if c.suffix.lower() in mv.IMG_EXT else mv.duration(c)) or 0
         w, h = mv.probe_dims(c)
         m = mv.META.get(c, {})
         return {"id": self.file_id(c), "preview": self.file_id(preview(c, self.ctx["work"])),
@@ -502,7 +504,7 @@ def review(secs, ctx):
     for i, d in enumerate(secs):
         ids = choice.get("sections", {}).get(str(i)) or []
         for x, seconds in choice.get("lens", {}).items():        # seconds you chose per clip
-            if x in page.files:
+            if x in page.files and float(seconds or 0) > 0.5:
                 mv.PER_CLIP[mv.clip_id(page.files[x])] = float(seconds)
         picked = [page.files[x] for x in ids if x in page.files]
         removed = [c for c in d["clips"] if c not in picked]       # compared before the 4K swap

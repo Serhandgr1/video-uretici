@@ -590,7 +590,8 @@ def main():
         if not f.exists():
             return
         saved = json.loads(f.read_text(encoding="utf-8"))
-        PER_CLIP.update({k: float(v) for k, v in saved.get("_lens", {}).items()})
+        # (a card that showed '0 sn' on the approval page sent 0: that means 'not measured', not 'do not show')
+        PER_CLIP.update({k: float(v) for k, v in saved.get("_lens", {}).items() if float(v or 0) > 0.5})
         if saved.get("_music") is False and a.music != "none":
             a.music = "none"                        # you switched the music off on the approval page
             print("music: off (as chosen on the approval page)")
@@ -889,7 +890,7 @@ def main():
             for c in clips:                         # e.g. clips added on the approval page (library, your own)
                 if not durs.get(c):
                     durs[c] = clip_length(c, q) or (math.inf if c.suffix.lower() in IMG_EXT else duration(c))
-            lens = {c: PER_CLIP[clip_id(c)] for c in clips if clip_id(c) in PER_CLIP}
+            lens = {c: PER_CLIP[clip_id(c)] for c in clips if (PER_CLIP.get(clip_id(c)) or 0) > 0.5}
             firsts = {c: best_offset(c, durs[c], lens.get(c, a.max_clip), section_style(s), work)
                       for c in clips} if a.best_part else {}
             plan = plan_section(length, clips, durs, a.max_clip, a.xfade, firsts, lens,
