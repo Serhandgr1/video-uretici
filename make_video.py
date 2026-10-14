@@ -512,7 +512,8 @@ def main():
             url, w = (cache_info.get(cid, {}).get("full") or ["", 0])
             if url and w:
                 print(f"  {cid}: only the small preview was here - downloading the full-size file ({w} px)")
-                got = fetch(url, work / "footage" / f"{cid}_{w}.mp4")
+                prev = next((f for f in hits if "_preview" in f.name), None)
+                got = fetch_part(url, work / "footage" / f"{cid}_{w}.mp4", duration(prev) if prev else 0)
                 if got and got.exists():
                     return got
             print(f"  WARNING: {cid} is used in its small preview size (no full-size link found)")

@@ -168,6 +168,37 @@ MAX_DOWNLOAD = 300e6           # bytes; longer files are skipped (we only use a 
 _DEST_LOCKS, _DL_LOCK, _WIKI_LOCK = {}, threading.Lock(), threading.Lock()
 
 
+CUT_SECS = 34.0         # a full-size clip is fetched only for this long (longest shot 25 s + crossfade + room)
+
+
+def fetch_part(url, dest, length):
+    """Only the part of a long full-size video that the montaj can use: CUT_SECS seconds after its intro
+    (the first 15 %), read straight from the server with ffmpeg (HTTP range requests, no re-encoding).
+    length: the video's duration (known from its small preview copy). Short videos, or a server that
+    refuses, -> the whole file as before. The part is saved as <name>_cut.mp4 and used like a short clip."""
+    if not length or length <= CUT_SECS + 10:
+        return fetch(url, dest)
+    part = dest.with_name(dest.stem + "_cut.mp4")
+    if part.exists() and part.stat().st_size > 0:
+        return part
+    start = round(length * 0.15, 2)
+    take = min(CUT_SECS, length * 0.85 - 0.5)
+    tmp = part.with_name(part.stem + ".tmp.mp4")
+    print(f"      download {part.name}  ({take:.0f} of {length:.0f} s)")
+    try:
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{start}", "-i", url, "-t", f"{take}",
+                        "-map", "0:v:0", "-c", "copy", "-an", "-movflags", "+faststart", str(tmp)],
+                       capture_output=True, timeout=300, check=True)
+        if duration(tmp) >= take * 0.8:
+            tmp.replace(part)
+            return part
+    except (subprocess.SubprocessError, OSError):
+        pass
+    tmp.unlink(missing_ok=True)
+    print(f"      (part download failed, fetching the whole file): {dest.name}")
+    return fetch(url, dest)
+
+
 def fetch(url, dest):
     """Download to dest (one thread per file; Wikimedia one at a time, 2 s apart)."""
     with _DL_LOCK:

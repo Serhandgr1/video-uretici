@@ -14,7 +14,7 @@ import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
-from .ortak import (ASPECT, CLIP_START, GPU, HERE, IMG_EXT, LOCKS, META, PREVIEW_OF, PROBES, REJECTED, SHARED_N, clip_id, duration, fetch, http_get, ort_providers, ort_session, probe_dims, run, short_hash)
+from .ortak import (ASPECT, CLIP_START, GPU, HERE, IMG_EXT, LOCKS, META, PREVIEW_OF, PROBES, REJECTED, SHARED_N, clip_id, duration, fetch, fetch_part, http_get, ort_providers, ort_session, probe_dims, run, short_hash)
 from .metin import (RULES)
 
 
@@ -24,7 +24,7 @@ def fetch_full(p, q, durs):
     info = PREVIEW_OF.get(p)
     if not info:
         return p, ""
-    full = fetch(info["url"], info["dest"])
+    full = fetch_part(info["url"], info["dest"], duration(p))   # only the usable part of a long video
     if full is None:
         return None, "file too big"
     PROBES.pop(str(full), None)
@@ -33,8 +33,10 @@ def fetch_full(p, q, durs):
         return None, f"real size {w}x{h}"
     META[full] = dict(META.get(p, {}))
     durs[full] = durs.get(p) or duration(full)
-    if p in CLIP_START:
+    if p in CLIP_START and not full.stem.endswith("_cut"):
         CLIP_START[full] = CLIP_START[p]
+    if full.stem.endswith("_cut"):
+        durs[full] = duration(full)
     if q.max_blur:
         b = blur(full, CLIP_START.get(full, 0.0), min(durs[full], 60))
         if b > q.max_blur:
@@ -561,7 +563,8 @@ def clip_length(p, q):
     d = math.inf if still else duration(p)
     if d < 4:
         return 0
-    if not still and d > 20:                    # skip intro/title (first 15 %) and credits (last 10 %)
+    if not still and d > 20 and not p.stem.endswith("_cut"):   # skip intro/title (first 15 %) and credits
+                                                # (last 10 %) - a _cut part is already past the intro
         CLIP_START[p] = d * 0.15
         d *= 0.75
     avg, high = brightness(p)
