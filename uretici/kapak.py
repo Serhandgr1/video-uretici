@@ -41,6 +41,11 @@ def cut_out(img, mode):
         return img, Image.new("L", img.size, 255)
     a = np.asarray(img.convert("L"), dtype=np.float32)
     m = np.clip((a - 18) * 6, 0, 255).astype(np.uint8)
+    # fade out near the picture's own borders: a flare cut off by the photo edge must not end in a hard line
+    hh, ww = m.shape
+    fx = np.clip(np.minimum(np.arange(ww), np.arange(ww)[::-1]) / (ww * 0.06), 0, 1)
+    fy = np.clip(np.minimum(np.arange(hh), np.arange(hh)[::-1]) / (hh * 0.06), 0, 1)
+    m = (m * np.minimum.outer(fy, fx)).astype(np.uint8)
     mask = Image.fromarray(m).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(3))
     ys, xs = np.nonzero(np.asarray(mask) > 40)
     box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
