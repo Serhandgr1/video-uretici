@@ -403,9 +403,11 @@ def forbidden_concept(image_path, category):
 def turns_bright(p):
     """A night timelapse that ends in daylight (or a flash): the brightest second is far above the clip's
     usual brightness. -> (usual, brightest) or None.  (pixabay_409: about 25 for 12 s, then 114)"""
-    key = f"J|{p}"
+    key = f"J2|{p}"
     if key not in PROBES:
-        r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(p), "-vf", "fps=1,scale=320:-2,signalstats,metadata=print",
+        # key frames only (about one per second or two): decoding every frame of a 4K clip took ~15 s per clip
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-skip_frame", "nokey", "-i", str(p), "-vf",
+                            "scale=320:-2,signalstats,metadata=print",
                             "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="ignore")
         y = sorted(float(x) for x in re.findall(r"YAVG=([\d.]+)", r.stderr))
         PROBES[key] = [y[len(y) // 2], y[-1]] if y else [0, 0]
