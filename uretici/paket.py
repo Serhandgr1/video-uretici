@@ -274,7 +274,7 @@ def main():
         ("ses", "Seslendirme", [py, str(ROOT / "make_video.py"), "--script", str(script), "--stage", "voice", *extra]),
         ("goruntu", "Görüntü seçimi",
          [py, str(ROOT / ("onayli_video.py" if a.onay else "make_video.py")), "--script", str(script),
-          "--stage", "footage", *extra]),
+          "--stage", "footage", "--preview-first", *extra]),     # small copies first, 4K only for the chosen
         ("montaj", "Montaj", [py, str(ROOT / "make_video.py"), "--script", str(script), "--stage", "assemble", *extra]),
     ]
     shorts_cmd = [py, "-m", "uretici.shorts", "--script", str(script)]
