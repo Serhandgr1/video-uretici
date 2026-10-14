@@ -167,7 +167,7 @@ SPACE_SITES = {"esa": ("https://esahubble.org", "/videos/"), "webb": ("https://e
 # 1080p first: the video is made in 1080p, and their 4K files are 100-250 MB each (60 of them filled the
 # disk on 13 Oct); 4K only when there is no 1080p copy
 SPACE_FORMATS = ("hd_1080p25_screen", "hd_1080p30_screen", "hd_and_apple", "ultra_hd", "4k", "uhd")
-SPACE_PER_QUERY = 8
+SPACE_PER_QUERY = 4      # their clips are big and most fail the checks: a few per search
 SPACE_MAX_BYTES = 60e6       # a few seconds of a clip are used: bigger files are not worth the disk
 SPACE_SKIP = re.compile(r"hubblecast|esocast|webbcast|episode|fulldome|full dome|dome|planetarium|interview|"
                         r"press conference|trailer|teaser|logo|intro|alma|antenna|telescope|observatory|\bvlt\b|paranal|"
@@ -228,8 +228,17 @@ def space_site_iter(site, query, work, q):
                 continue
         taken += 1
         dest = work / "footage" / f"{site}_{vid}.mp4"
+        lite = next((u for u, f in links if f in ("medium_podcast", "medium_mpeg1", "hd_and_apple") and u != pick), None)
+        full_url = ""
+        if q.preview_mode and lite and not dest.exists() and 0 < remote_size(lite) <= 15e6:
+            # like Pixabay: judge a smaller copy, fetch the full-size part only if the clip is chosen
+            w, h = probe_dims(pick)
+            prev = work / "footage" / f"{site}_{vid}_preview.mp4"
+            PREVIEW_OF[prev] = {"url": pick, "dest": work / "footage" / f"{site}_{vid}_{w}.mp4", "w": w, "h": h}
+            PROBES[str(prev)] = [w, h]              # judged as the full file it stands for
+            dest, pick, full_url = prev, lite, pick
         META[dest] = {"source": f"{credit} (CC BY 4.0)", "title": f"{title} ({base}{path}{vid}/)",
-                      "credit": credit, "burn_credit": credit}
+                      "credit": credit, "burn_credit": credit, "full_url": full_url}
         yield fetch_part(pick, dest, remote_length(pick))   # only the usable part
 
 

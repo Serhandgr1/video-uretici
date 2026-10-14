@@ -504,6 +504,14 @@ def main():
         hits = [f for d in (work / "footage", LIBRARY / a.category) if d.exists()
                 for pat in (cid + "_*", cid + ".*") for f in d.glob(pat) if not f.name.endswith(".part")]
         full = [f for f in hits if "_preview" not in f.name]
+        prev = next((f for f in hits if "_preview" in f.name), None)
+        if prev and not full and prev in PREVIEW_OF:  # a small copy whose full-size link is known (any site)
+            info = PREVIEW_OF[prev]
+            print(f"  {cid}: downloading the full-size part behind its small copy")
+            got = fetch_part(info["url"], info["dest"], duration(prev))
+            if got and got.exists():
+                META.setdefault(got, dict(META.get(prev, {})))
+                return got
         if hits and not full and cid.startswith("pixabay_"):
             # only the small copy of the approval page is here (its 4K link was lost, e.g. after a restart):
             # fetch the full-size file now - a preview in the video is about 1000 px wide
