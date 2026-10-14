@@ -15,7 +15,7 @@ UZAY HAKKINDA 100 BİLGİ: BİRİNCİ BÖLÜM
 [PAKET etiketler: uzay hakkında 100 bilgi, uzay bilgileri, ilginç uzay bilgileri, uyku için, derin uyku, uyurken dinle, uzay belgeseli, uzay uyku, galaksi, samanyolu, kara delik, karanlık madde, gezegenler, rahatlatıcı, bilim anlatımı, derin zaman]
 [PAKET yorum: Hangi bilgi sizi en çok şaşırttı? Numarasını yorumlara yazın, ikinci bölümde buluşalım. 🌙]
 
-[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | look: a spiral galaxy in deep space, a glowing nebula, the milky way over a dark landscape, a planet in space, cinematic | not_look: people, cities, cars, telescopes, satellites, spacecraft, text, diagrams, cartoon, bright neon colors, low quality | max_stills: 4 | max_brightness: 110 | max_highlights: 240]
+[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | look: a spiral galaxy in deep space, a glowing nebula, the milky way over a dark landscape, a planet in space, cinematic | not_look: people, cities, cars, telescopes, satellites, spacecraft, text, diagrams, cartoon, bright neon colors, low quality | max_stills: 4 | max_brightness: 130 | max_highlights: 250]
 
 [SECTION 1: OUR HOME IN THE GALAXY | chapter: Galaksideki Evimiz (Bilgi 1-5) | id: bilgi1-evimiz | video_queries: milky way galaxy, milky way timelapse, spiral galaxy, galaxy space, milky way night sky | look: the glowing band of the milky way over a dark quiet landscape | ambient_audio: soft cosmic drone]
 

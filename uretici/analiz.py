@@ -445,7 +445,7 @@ class Quality:
 
     def precheck(self, url, local):
         """Cheap test on a preview picture, so obviously unsuitable videos are never downloaded."""
-        key = f"PRE|{short_hash(url, *(self.style or ([], []))[0], '|', *(self.style or ([], []))[1], self.max_bright, self.max_high, *sorted(RULES['forbid']), RULES['people'], 'K', CONCEPT_MIN, self.category)}"
+        key = f"PRE|{short_hash(url, *(self.style or ([], []))[0], '|', *(self.style or ([], []))[1], self.max_bright, self.max_high, *sorted(RULES['forbid']), RULES['people'], 'K2', CONCEPT_MIN, self.category)}"
         if key in PROBES:
             return PROBES[key]
         why = ""
@@ -464,7 +464,10 @@ class Quality:
                 why = forbidden_concept(local, self.category)
             if not why and STYLE and self.style_min and self.style:
                 sc, label = STYLE[0].score(local, *self.style)
-                if sc < self.style_min * 0.8:
+                # a thumbnail is small by nature: 'low resolution / blurry / pixelated' is judged later on the
+                # real file (it threw away a third of good space clips on 14 Oct)
+                low_res = any(w in label for w in ("low resolution", "blurry", "pixelated", "noisy"))
+                if sc < self.style_min * 0.8 and not low_res:
                     why = f"looks like '{label}'"
         except Exception as e:
             why = ""                                 # preview missing: decide after download
