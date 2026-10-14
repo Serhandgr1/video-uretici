@@ -398,8 +398,11 @@ def final_check(out, res, a, work):
             sc, why = STYLE[0].score(f, *style)
             if sc < a.style_min * 0.8:
                 return f"does not match the wanted look (looks like '{why}')"
-        ours = any(t0 - step <= t <= t1 + step for t0, t1 in res.get("mark_times", []))   # (frame times are only exact to a step) or burn_credit(clip_at(t) or Path())
-        if use_ocr and not ours:                    # (our own number marks and credit lines are text on purpose)
+        # our own number marks and ESA/ESO credit lines are text on purpose (frame times are only exact to a step;
+        # around a crossfade the credited clip may be the one before or after)
+        ours = (any(t0 - step <= t <= t1 + step for t0, t1 in res.get("mark_times", []))
+                or any(burn_credit(c) for c in (clip_at(t), clip_at(t - a.xfade - 1), clip_at(t + a.xfade + 1)) if c))
+        if use_ocr and not ours:
             eng = ocr_engine()
             with LOCKS["ocr"]:
                 found, _ = eng(str(f))

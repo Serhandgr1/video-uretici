@@ -143,3 +143,15 @@ pixabay_213425    # aurora over a mountain with lit houses and cars at the foot
 
 
 
+
+pixabay_324830_3840    # auto: shows: person
+pixabay_347388_3840    # auto: shows: person
+
+pixabay_378357_2560    # auto: shows: person
+
+webb_weic2301b    # auto: text/logo on screen: 'Gorunt:NAASA.CASTSci,A.Pagan(STti).A:J
+eso_la_silla_horalek_1    # auto: text/logo on screen: 'Gorunti:NASAESA,DigitizedSkySurvey2Gur
+pixabay_348034_3840    # auto: looks like science fiction
+
+pixabay_6_1920    # auto: empty / black picture
+pixabay_133518_1920    # auto: not allowed in this video: person
