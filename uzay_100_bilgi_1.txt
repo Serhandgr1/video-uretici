@@ -3,7 +3,7 @@ UZAY HAKKINDA 100 BİLGİ: BİRİNCİ BÖLÜM
 
 [PAKET baslik: Uzay Hakkında 100 Bilgi (1. Bölüm) | Derin Uyku İçin Rahatlatıcı Uzay Belgeseli 🌙]
 [PAKET kapak: 100 / Bilgi]
-[PAKET giris: Şu an siz bu sesi dinlerken, trilyonlarca görünmez parçacık hiçbir iz bırakmadan bedeninizin içinden geçiyor. Bu gece uzay hakkında yüz bilginin ilk ellisini dinliyoruz: galaksimizin gizli köşeleri, yıldızların hayatı, kara delikler, karanlık madde ve gezegenlerdeki tuhaflıklar. İkinci bölüm kanalımızda. 🌙]
+[PAKET giris: Şu an siz bu sesi dinlerken, trilyonlarca görünmez parçacık hiçbir iz bırakmadan bedeninizin içinden geçiyor. Uzay hakkında yüz şaşırtıcı bilgi, birinci bölüm: galaksimizin gizli köşeleri, yıldızların hayatı, kara delikler, karanlık madde gezegenlerdeki tuhaflıklar ve yirmi bonus bilgi. İkinci bölüm kanalımızda. 🌙]
 [PAKET short: Güneşimiz o kadar büyüktür ki @36 = Güneş'e 1 Milyon Dünya Sığar ☀️]
 [PAKET short: Venüs, Güneş sistemindeki gezegenlerin @36 = Venüs'te Bir Gün Bir Yıldan Uzun 🪐]
 [PAKET short: Galaksimizin merkezine yakın dev bir toz bulutunda @36 = Galaksinin Merkezi Ahududu Kokuyor 🍓]
@@ -19,7 +19,7 @@ UZAY HAKKINDA 100 BİLGİ: BİRİNCİ BÖLÜM
 
 [SECTION 1: OUR HOME IN THE GALAXY | chapter: Galaksideki Evimiz (Bilgi 1-5) | id: bilgi1-evimiz | video_queries: milky way galaxy, milky way timelapse, spiral galaxy, galaxy space, milky way night sky | look: the glowing band of the milky way over a dark quiet landscape | ambient_audio: soft cosmic drone]
 
-Şu an siz bu sesi dinlerken, trilyonlarca görünmez parçacık hiçbir iz bırakmadan bedeninizin içinden geçiyor. Galaksimizin merkezinde ise ahududu kokan bulutlar süzülüyor. Bu gece, uzay hakkında bunun gibi tam elli şaşırtıcı bilgiyi birlikte dinleyeceğiz.
+Şu an siz bu sesi dinlerken, trilyonlarca görünmez parçacık hiçbir iz bırakmadan bedeninizin içinden geçiyor. Galaksimizin merkezinde ise ahududu kokan bulutlar süzülüyor. Uzay hakkında yüz şaşırtıcı bilgi. Bu gece, birinci bölümle başlıyoruz.
 
 Bu sessiz geceye hoş geldiniz. Bu gece burada olduğunuz için teşekkür ederim.
 
@@ -151,7 +151,7 @@ Sırada, evrenin en büyük gizemlerinden biri var. Görünmeyen madde.
 
 [SECTION 10: SEEDS OF LIFE | chapter: Hayatın Kozmik Tohumları (Bilgi 46-50) | id: bilgi1-hayat | video_queries: earth from space, blue planet, milky way over lake, calm lake night stars, starry night landscape, quiet night stars | look: a calm starry night sky reflected in a quiet dark lake | ambient_audio: soft night ambience]
 
-Son durağımız, hayatın kozmik tohumları.
+Şimdi hayatın kozmik tohumlarına bakıyoruz.
 
 §46 / 100§ Bazı gökbilimciler, galaksinin her yerinin hayata uygun olmadığını düşünüyor. Merkeze çok yakın yerler yıldız patlamalarıyla fazla hareketli, çok uzak yerler ise gezegen yapacak malzemeden yoksun olabilir. Güneşimiz, bu ikisinin arasındaki sakin bir kuşakta duruyor. Bilim insanları buna galaktik yaşanabilir kuşak diyor.
 
@@ -162,6 +162,62 @@ Son durağımız, hayatın kozmik tohumları.
 §49 / 100§ Galaksi, dev ve sabırlı bir geri dönüşüm ustası gibidir. Ölen bir yıldızın uzaya bıraktığı gaz ve toz, milyonlarca yıl sonra yeni bir bulutun parçası olur. O buluttan yeni yıldızlar, yeni gezegenler ve belki yeni canlılar doğar. Evrende hiçbir şey kaybolmaz, sadece biçim değiştirir.
 
 §50 / 100§ Bedeninizdeki demir, soluduğunuz oksijen ve kemiklerinizdeki kalsiyum, milyarlarca yıl önce yıldızların içinde oluştu. Siz, çok uzun bir yolculuğun sonunda bir araya gelmiş yıldız tozusunuz. Gökyüzüne baktığınızda, aslında kendi uzak geçmişinize bakıyorsunuz.
+
+[SECTION 11: BONUS - POSTCARDS FROM THE SOLAR SYSTEM | chapter: Bonus: Güneş Sisteminden Kartpostallar | id: bilgi1-bonus-gunes-sistemi | video_queries: saturn planet, mars sunset, moon surface, jupiter planet, mercury planet, planets space | look: a giant ringed planet glowing softly in deep space | ambient_audio: soft cosmic drone]
+
+Şimdi size birkaç bonus bilgi daha getirdim. Önce Güneş sisteminden küçük kartpostallar.
+
+§BONUS 1§ Satürn, Güneş sisteminin en hafif gezegenidir. Ortalama yoğunluğu sudan bile düşüktür. Yani Satürn'ü sığdıracak kadar büyük bir okyanus olsaydı, bu dev gezegen halkalarıyla birlikte suyun üzerinde sakin sakin yüzerdi.
+
+§BONUS 2§ Mars'ta gün batımı, Dünya'dakinin tam tersine mavimsi renktedir. Havadaki ince toz, kırmızı ışığı dağıtır, mavi ışığı ise Güneş'in çevresinde toplar. Kızıl bir çölün üzerinde, soğuk ve mavi bir akşam ışığı.
+
+§BONUS 3§ Ay, her yıl Dünya'dan yaklaşık dört santimetre uzaklaşıyor. Bu, tırnaklarımızın uzama hızına yakın. Milyonlarca yıl önce Ay gökyüzünde daha büyük görünüyordu. Çok uzak bir gelecekte ise biraz daha küçük görünecek.
+
+§BONUS 4§ Jüpiter'deki büyük kırmızı leke, Dünya'dan daha büyük bir fırtınadır. İnsanlar onu yüzyıllardır izliyor. Bu süre boyunca hiç dinmedi. Ama son yıllarda yavaş yavaş küçüldüğü görülüyor. Belki bir gün bu kadim fırtına da sessizce dağılacak.
+
+§BONUS 5§ Merkür'de bir gün, yani güneşin doğup yeniden doğması, Dünya'daki yaklaşık yüz yetmiş altı güne denk gelir. Merkür'ün Güneş etrafındaki bir yılı ise sadece seksen sekiz gün sürer. Yani Merkür'de tek bir gün, iki yıl kadar uzundur.
+
+[SECTION 12: BONUS - SOUNDS AND SMELLS OF SPACE | chapter: Bonus: Uzayın Sesi ve Kokusu | id: bilgi1-bonus-ses-koku | video_queries: moon surface, moon from space, earth from space, silent space, stars space, deep space | look: the grey surface of the moon under a black starry sky | ambient_audio: deep space ambience]
+
+Sırada uzayın sesi ve kokusuyla ilgili birkaç tuhaf bilgi var.
+
+§BONUS 6§ Uzayda ses yayılmaz. Ses, havanın ya da suyun titreşimiyle taşınır. Uzayın boşluğunda ise taşıyacak bir şey yoktur. Dev bir yıldız patlasa bile, yanında duran biri hiçbir şey duymazdı. Evren, büyük ölçüde derin bir sessizlik içindedir.
+
+§BONUS 7§ Uzay yürüyüşünden dönen astronotlar, giysilerinde tuhaf bir koku fark ettiklerini anlatır. Kimisi bunu kızarmış ete, kimisi sıcak metale, kimisi de yanık bir kibrite benzetir. Uzayın kendine ait, garip bir kokusu varmış gibi.
+
+§BONUS 8§ Ay'da rüzgâr ve yağmur yoktur. Bu yüzden oraya bırakılan ayak izleri, çok çok uzun süre bozulmadan kalabilir. Belki milyonlarca yıl. Ay'ın tozlu yüzeyinde, sessiz birer hatıra gibi bekliyorlar.
+
+§BONUS 9§ Ay'a giden astronotlar, ay tozunun barut gibi koktuğunu söylemiştir. Bu ince, gri toz giysilere ve aletlere yapışır, kapsülün içine kadar taşınırdı. Ay'ın kokusunu bilen çok az insan var.
+
+§BONUS 10§ Uzayda uzun süre kalan astronotların boyu birkaç santimetre uzar. Çünkü çekim olmadığında omurganın aralarındaki boşluklar biraz açılır. Dünya'ya döndüklerinde ise birkaç ay içinde eski boylarına geri dönerler.
+
+[SECTION 13: BONUS - FARAWAY WORLDS | chapter: Bonus: Uzak Dünyalar | id: bilgi1-bonus-uzak-dunyalar | video_queries: neptune planet, uranus planet, pluto, icy moon, mars dust storm, outer planets | look: a distant icy blue planet turning slowly in the dark | ambient_audio: low warm drone]
+
+Şimdi Güneş sisteminin uzak köşelerine gidiyoruz.
+
+§BONUS 11§ Satürn'ün uydularından birinin iki yüzü birbirinden tamamen farklıdır. Bir yüzü kar gibi beyaz, öbür yüzü kömür gibi kapkaradır. Uzaktan bakınca, yarısı boyanmış bir ceviz gibi görünür.
+
+§BONUS 12§ Mars'ta bazen öyle büyük toz fırtınaları çıkar ki, bütün gezegeni haftalarca, hatta aylarca sarar. Gökyüzü kararır, güneş ışığı soluklaşır. Kızıl gezegen, kendi tozunun içinde uzun bir uykuya dalmış gibi olur.
+
+§BONUS 13§ Plüton ve en büyük uydusu, birbirine hep aynı yüzlerini gösterir. Sanki el ele tutuşmuş iki dansçı gibi, aralarındaki ortak bir noktanın etrafında birlikte dönerler. Uzayın en sakin dansı.
+
+§BONUS 14§ Neptün, Güneş'in etrafındaki bir turunu yaklaşık yüz altmış beş yılda tamamlar. Keşfedildiği günden bu yana, Güneş'in etrafında sadece bir kez tam tur atabildi. Neptün'ün takviminde, insanlığın bütün modern tarihi tek bir yıldan ibaret.
+
+§BONUS 15§ Güneş sisteminin en yüksek uçurumu, Uranüs'ün küçük bir uydusundadır. Yaklaşık yirmi kilometre yüksekliğindedir. Oradaki çekim o kadar zayıftır ki, uçurumdan düşen bir taş, dibe ulaşmak için on dakikadan fazla süzülürdü.
+
+[SECTION 14: BONUS - THE NIGHT SKY | chapter: Bonus: Gece Gökyüzü | id: bilgi1-bonus-gece | video_queries: night sky stars, milky way over lake, calm lake night stars, starry night landscape, meteor night sky, quiet night stars | look: a calm starry night sky reflected in a quiet dark lake | ambient_audio: soft night ambience]
+
+Son olarak, her gece başımızın üzerindeki gökyüzüne dönüyoruz.
+
+§BONUS 16§ Gece gökyüzünde Ay'dan sonraki en parlak ışık, Venüs gezegenidir. Bazen o kadar parlak görünür ki, insanlar onu uzaktan yaklaşan bir ışık sanır. Çok açık havalarda, gündüz bile soluk bir nokta olarak seçilebilir.
+
+§BONUS 17§ Gökyüzünde gördüğümüz kayan yıldızların çoğu, bir kum tanesinden bile küçüktür. Havamıza büyük bir hızla girerler ve sürtünmeyle ısınıp kısa bir an parlarlar. Küçücük bir toz tanesinin son ve en güzel ışığı.
+
+§BONUS 18§ Yeryüzünün dört yüz kilometre kadar üzerinde dolaşan uzay istasyonundaki astronotlar, bir günde on altı kez gün doğumu, on altı kez de gün batımı görür. Her doksan dakikada bir, yeni bir sabah.
+
+§BONUS 19§ Bugün dünyadaki insanların üçte birinden fazlası, şehir ışıkları yüzünden Samanyolu'nu hiç göremiyor. Atalarımızın her gece baktığı o sütlü yol, artık sadece karanlık yerlere gidenlerin görebildiği bir hazine.
+
+§BONUS 20§ Güneş'ten çıkan ışık, Plüton'a yaklaşık beş buçuk saatte ulaşır. Plüton'dan bakıldığında Güneş, gökyüzünde sadece çok parlak bir yıldız gibi görünür. Ama o uzak ve soğuk dünyada bile, gün ışığı hâlâ Güneş'ten gelir.
 
 Şimdi gecenin sessizliği her yeri sarıyor. Yıldızlar yerlerinde, sabırla ve sessizce parlıyor. Galaksimiz, siz uyurken de büyük ve yavaş dönüşüne devam ediyor. Yapmanız gereken hiçbir şey yok. Sadece bu yumuşak karanlığın içinde dinlenebilirsiniz.
 
