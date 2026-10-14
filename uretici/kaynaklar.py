@@ -14,7 +14,7 @@ import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
-from .ortak import (ARCHIVE, COMMONS_OK, DISABLED, FILLER, IMG_EXT, LIBRARY, LOCKS, META, PREVIEW_OF, PROBES, REJECTED, VIDEO_EXT, blocked, cached_json, clip_id, fetch, http_get, probe_dims, remote_size, short_hash)
+from .ortak import (ARCHIVE, COMMONS_OK, DISABLED, FILLER, IMG_EXT, LIBRARY, LOCKS, META, PREVIEW_OF, PROBES, REJECTED, VIDEO_EXT, blocked, cached_json, clip_id, fetch, fetch_part, http_get, probe_dims, remote_length, remote_size, short_hash)
 from .metin import (BLOCK, COLLAGE, SOUND_BLOCK, avoided, relevant)
 from .analiz import (ocr_engine, sharpest)
 
@@ -140,7 +140,7 @@ def nasa_video_iter(query, work, q):
             continue
         dest = work / "footage" / f"nasa_{re.sub(r'[^A-Za-z0-9_-]', '_', d['nasa_id'])[:80]}.mp4"
         META[dest] = _nasa_meta(d)
-        yield fetch(pick, dest)
+        yield fetch_part(pick, dest, remote_length(pick))   # only the usable part
 
 
 def nasa_image_iter(query, work, q):
@@ -230,7 +230,7 @@ def space_site_iter(site, query, work, q):
         dest = work / "footage" / f"{site}_{vid}.mp4"
         META[dest] = {"source": f"{credit} (CC BY 4.0)", "title": f"{title} ({base}{path}{vid}/)",
                       "credit": credit, "burn_credit": credit}
-        yield fetch(pick, dest)
+        yield fetch_part(pick, dest, remote_length(pick))   # only the usable part
 
 
 def commons_iter(query, work, q):

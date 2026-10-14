@@ -176,9 +176,13 @@ def fetch_part(url, dest, length):
     (the first 15 %), read straight from the server with ffmpeg (HTTP range requests, no re-encoding).
     length: the video's duration (known from its small preview copy). Short videos, or a server that
     refuses, -> the whole file as before. The part is saved as <name>_cut.mp4 and used like a short clip."""
+    if dest.exists() and dest.stat().st_size > 0:  # the whole file is here already (an earlier run)
+        return dest
     if not length or length <= CUT_SECS + 10:
         return fetch(url, dest)
     part = dest.with_name(dest.stem + "_cut.mp4")
+    if dest in META:                                # source and credit go with the part
+        META[part] = dict(META[dest])
     if part.exists() and part.stat().st_size > 0:
         return part
     start = round(length * 0.15, 2)
@@ -197,6 +201,19 @@ def fetch_part(url, dest, length):
     tmp.unlink(missing_ok=True)
     print(f"      (part download failed, fetching the whole file): {dest.name}")
     return fetch(url, dest)
+
+
+def remote_length(url):
+    """Duration of an online video in seconds, read from its header only (0 if unknown)."""
+    key = f"L|{url}"
+    if key not in PROBES:
+        try:
+            r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", url],
+                               capture_output=True, text=True, timeout=60)
+            PROBES[key] = float(r.stdout.strip().split()[0])
+        except (subprocess.SubprocessError, ValueError, IndexError, OSError):
+            PROBES[key] = 0.0
+    return PROBES[key]
 
 
 def fetch(url, dest):
