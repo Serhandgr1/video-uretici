@@ -641,10 +641,15 @@ def main(argv=None):
     keep_awake()
     GPU[0] = a.gpu and not a.no_gpu
 
-    busy = [f for f in (HERE / "work").glob("calisiyor_*.txt") if f.stem.split("_")[-1].isdigit()
-            and f'"{f.stem.split("_")[-1]}"' in subprocess.run(
-                ["tasklist", "/FI", f"PID eq {f.stem.split('_')[-1]}", "/NH", "/FO", "CSV"],
-                capture_output=True, text=True).stdout]
+    busy = []
+    for f in (HERE / "work").glob("calisiyor_*.txt"):
+        pid = f.stem.split("_")[-1]
+        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH", "/FO", "CSV"],
+                             capture_output=True, text=True).stdout if pid.isdigit() else ""
+        if f'"{pid}"' in out and "python" in out.lower():
+            busy.append(f)
+        else:                                   # left over after a crash or power cut (the number may now
+            f.unlink(missing_ok=True)           # belong to another program, e.g. the browser)
     if busy:                                    # two video encodes at once can crash the graphics driver
         sys.exit("A video is being made right now (seslendir / goruntu_bul / montaj). "
                  "Start shorts_yap.bat after it has finished.")
