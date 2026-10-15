@@ -15,7 +15,7 @@ UZAY HAKKINDA 100 BİLGİ: İKİNCİ BÖLÜM
 [PAKET etiketler: uzay hakkında 100 bilgi, uzay bilgileri, ilginç uzay bilgileri, uyku için, derin uyku, uyurken dinle, uzay belgeseli, uzay uyku, satürn, plüton, kara delik, nötron yıldızı, evrenin geleceği, rahatlatıcı, bilim anlatımı, derin zaman]
 [PAKET yorum: Hangi bilgi sizi en çok şaşırttı? Numarasını yorumlara yazın. Birinci bölüm de kanalımızda. 🌙]
 
-[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | look: a planet in deep space, a glowing nebula, a spiral galaxy, an icy moon, cinematic | not_look: people, cities, cars, telescopes, satellites, spacecraft, text, diagrams, cartoon, bright neon colors, low quality | max_stills: 6 | mix_stills: yes | max_brightness: 130 | max_highlights: 250]
+[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | look: a planet in deep space, a glowing nebula, a spiral galaxy, an icy moon, cinematic | not_look: people, cities, cars, spacecraft, text, diagrams, cartoon, bright neon colors, low quality | max_stills: 6 | mix_stills: yes | max_brightness: 130 | max_highlights: 250]
 
 [SECTION 1: DEEP WAVES | chapter: Derin Dalgalar (Bilgi 51-55) | id: bilgi2-dalgalar | video_queries: deep space, neutron star, pulsar, gravitational waves, space waves animation, stars space | look: a dark deep space scene with soft waves of light | ambient_audio: soft cosmic drone]
 

@@ -13,7 +13,7 @@ YILDIZLAR: GÖKYÜZÜNDEKİ IŞIKLARIN SAKİN HİKÂYESİ
 [PAKET etiketler: uyku için, derin uyku, uyurken dinle, uyku belgeseli, yıldızlar, uzay belgeseli, uzay uyku, samanyolu, süpernova, yıldız tozu, kutup yıldızı, ülker, rahatlatıcı, sakinleştirici anlatım, uykusuzluk, bilim anlatımı, derin zaman]
 [PAKET yorum: Bir sonraki yolculuk nereye olsun? Kara delikler mi, evrenin sınırları mı? 🌙]
 
-[SETTINGS | category: sleep_space | source: pixabay,nasa,images | look: a calm starry night sky, the milky way over a dark landscape, a glowing nebula in deep space, a sparkling star cluster, cinematic | not_look: people, cities, cars, telescopes, satellites, spacecraft, text, diagrams, cartoon, bright neon colors, low quality | max_stills: 4 | max_brightness: 110 | max_highlights: 240]
+[SETTINGS | category: sleep_space | source: pixabay,nasa,images | look: a calm starry night sky, the milky way over a dark landscape, a glowing nebula in deep space, a sparkling star cluster, cinematic | not_look: people, cities, cars, spacecraft, text, diagrams, cartoon, bright neon colors, low quality | max_stills: 4 | max_brightness: 110 | max_highlights: 240]
 
 [SECTION 1: WELCOME UNDER THE STARS | chapter: Yıldızların Altına Hoş Geldiniz | id: yildiz-hosgeldiniz | video_queries: night sky stars timelapse, milky way timelapse, starry sky, milky way mountains, stars night sky | look: the milky way slowly turning above a dark quiet landscape at night | ambient_audio: soft night ambience]
 

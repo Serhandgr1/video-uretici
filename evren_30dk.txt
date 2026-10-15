@@ -12,7 +12,7 @@ EVREN: BAŞLANGICINDAN BUGÜNE SAKİN BİR YOLCULUK
 [PAKET etiketler: uyku için, derin uyku, uyurken dinle, uyku belgeseli, evren, büyük patlama, galaksi, samanyolu, karanlık madde, karanlık enerji, uzay belgeseli, uzay uyku, rahatlatıcı, sakinleştirici anlatım, uykusuzluk, bilim anlatımı, derin zaman]
 [PAKET yorum: Bir sonraki yolculuk nereye olsun? Kara delikler mi, okyanusun derinlikleri mi? 🌙]
 
-[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | look: a spiral galaxy in deep space, a glowing nebula, a field of countless distant galaxies, the milky way over a dark landscape, cinematic | not_look: people, cities, cars, telescopes, satellites, spacecraft, text, diagrams, cartoon, bright neon colors, low quality | max_stills: 4 | max_brightness: 110 | max_highlights: 240]
+[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | look: a spiral galaxy in deep space, a glowing nebula, a field of countless distant galaxies, the milky way over a dark landscape, cinematic | not_look: people, cities, cars, spacecraft, text, diagrams, cartoon, bright neon colors, low quality | max_stills: 4 | max_brightness: 110 | max_highlights: 240]
 
 [SECTION 1: WELCOME TO THE UNIVERSE | chapter: Evrene Hoş Geldiniz | id: evren-hosgeldiniz | video_queries: earth from space, earth rotating space, milky way timelapse, galaxy space, spiral galaxy, stars space | look: the earth slowly turning in space with stars behind it | ambient_audio: soft cosmic drone]
 
