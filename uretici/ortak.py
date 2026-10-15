@@ -178,6 +178,7 @@ def fetch_part(url, dest, length):
     refuses, -> the whole file as before. The part is saved as <name>_cut.mp4 and used like a short clip."""
     if dest.exists() and dest.stat().st_size > 0:  # the whole file is here already (an earlier run)
         return dest
+    make_room(dest.parent)
     if not length or length <= CUT_SECS + 10:
         return fetch(url, dest)
     part = dest.with_name(dest.stem + "_cut.mp4")
@@ -216,8 +217,37 @@ def remote_length(url):
     return PROBES[key]
 
 
+MIN_FREE_GB = 4.0       # below this, unused downloads are deleted before the next one (a full disk crashed
+                        # a montaj on 15 Oct)
+KEEP_FILES = set()      # files the running video needs (its chosen clips): never deleted by make_room
+_ROOM_LOCK = threading.Lock()
+
+
+def make_room(folder):
+    """Free disk space when it runs low: delete the oldest downloads in `folder` that no finished video links to
+    (hard links), that are not in KEEP_FILES and that were not touched in the last 10 minutes."""
+    if disk_free_gb(folder) >= MIN_FREE_GB:
+        return
+    with _ROOM_LOCK:
+        if disk_free_gb(folder) >= MIN_FREE_GB:
+            return
+        now, freed, n = time.time(), 0, 0
+        files = sorted((f for f in Path(folder).iterdir() if f.is_file()), key=lambda f: f.stat().st_mtime)
+        for f in files:
+            st = f.stat()
+            if st.st_nlink > 1 or now - st.st_mtime < 600 or f in KEEP_FILES or clip_id(f) in KEEP_FILES:
+                continue
+            freed += st.st_size
+            n += 1
+            f.unlink(missing_ok=True)
+            if disk_free_gb(folder) >= MIN_FREE_GB + 2:
+                break
+        print(f"      (disk almost full: {n} unused downloads deleted, {freed / 1e9:.1f} GB freed)")
+
+
 def fetch(url, dest):
     """Download to dest (one thread per file; Wikimedia one at a time, 2 s apart)."""
+    make_room(Path(dest).parent)
     with _DL_LOCK:
         lock = _DEST_LOCKS.setdefault(str(dest), threading.Lock())
     with lock:
@@ -432,15 +462,32 @@ def chosen_clip_ids():
     return ids
 
 
+def write_safely(path, text):
+    """Write through a temporary file: a full disk or a crash leaves the old file, never an empty one
+    (an empty probe_cache.json stopped every later run on 15 Oct)."""
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        tmp.write_text(text, encoding="utf-8")
+        tmp.replace(path)
+    except OSError as e:
+        tmp.unlink(missing_ok=True)
+        print(f"      (could not save {path.name}: {e})")
+
+
+def disk_free_gb(path="."):
+    return shutil.disk_usage(Path(path).resolve().anchor).free / 1e9
+
+
 def save_probes():
     if PROBE_FILE[0]:
         with _SAVE_LOCK:
-            PROBE_FILE[0].write_text(json.dumps(PROBES.copy()), encoding="utf-8")
+            write_safely(PROBE_FILE[0], json.dumps(PROBES.copy()))
 
 
 def save_json(path, data):
     with _SAVE_LOCK:
-        Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+        write_safely(path, json.dumps(data, ensure_ascii=False, indent=1))
 POOL_LOG = []           # (score, clip) of every suitable candidate of the section being filled
 STILL_SECS = [8.0]      # longest time a photo is on screen (12 s in long videos)
 TRUSTED = set()         # clips you added yourself: the final check reports them but never replaces them

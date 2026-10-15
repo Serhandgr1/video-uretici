@@ -56,7 +56,7 @@ from uretici.kaynaklar import *  # noqa: F401,F403  (make_video.X keeps working)
 from uretici.toplama import *  # noqa: F401,F403  (make_video.X keeps working)
 from uretici.muzik import *  # noqa: F401,F403  (make_video.X keeps working)
 from uretici.montaj import *  # noqa: F401,F403  (make_video.X keeps working)
-from uretici.ortak import (keep_awake, STILL_SECS, APPROVED, ARCHIVE, FALLBACK_QUERIES, GPU, HERE, IMG_EXT, LIBRARY, META, POOL_LOG, PRE_LEN, PROBES, PROBE_FILE, REJECTED, TIMES, USED_BEFORE, VIDEOS, VIDEO_EXT, blocked, clip_id, duration, load_blocklist, memory_check, run, save_json, save_probes, short_hash, tick, time_report, write_list)
+from uretici.ortak import (KEEP_FILES, disk_free_gb, write_safely, keep_awake, STILL_SECS, APPROVED, ARCHIVE, FALLBACK_QUERIES, GPU, HERE, IMG_EXT, LIBRARY, META, POOL_LOG, PRE_LEN, PROBES, PROBE_FILE, REJECTED, TIMES, USED_BEFORE, VIDEOS, VIDEO_EXT, blocked, clip_id, duration, load_blocklist, memory_check, run, save_json, save_probes, short_hash, tick, time_report, write_list)
 from uretici.metin import (AVOID, AVOID_ALWAYS, BLOCK, COLLAGE, LOOK, PROFILES, RULES, SETTINGS, SOUND_BLOCK, auto_ambient, compile_block, detect_category, parse_script, section_style)
 from uretici.ses import (LEXICON_HEADER, PARA_START, _WHISPER, check_voice, estimate_minutes, load_lexicon, synth_section, voice_chain)
 from uretici.analiz import (MODERN_OBJECTS, OBJECTS, Objects, Quality, STYLE, Style, VEHICLES, clip_length, object_names)
@@ -469,7 +469,10 @@ def main():
     import atexit
     atexit.register(lambda: mark.unlink(missing_ok=True))
     if probe_file.exists():
-        PROBES.update(json.loads(probe_file.read_text(encoding="utf-8")))
+        try:
+            PROBES.update(json.loads(probe_file.read_text(encoding="utf-8")))
+        except ValueError:                          # a damaged cache only costs time: start a new one
+            print("Note: work/probe_cache.json was damaged - starting a new one")
     if a.out:
         out = Path(a.out)
     else:                                           # every video gets its own folder
@@ -596,6 +599,9 @@ def main():
             a.music = "none"                        # you switched the music off on the approval page
             print("music: off (as chosen on the approval page)")
         earlier = set()                             # clip ids already used by an earlier section
+        for v in saved.values():                    # the chosen clips are never deleted to make disk room
+            if isinstance(v, list):
+                KEEP_FILES.update(x for x in v if isinstance(x, str))
         for d in secs:
             ids = choice_for(saved, d)
             n, t = d["s"]["num"], d["s"]["title"]
@@ -857,7 +863,7 @@ def main():
                                      "meta": {str(c): META[c] for c in pool if c in META}}
             save_json(resume_file, RESUME)              # a crash later does not lose this section
             save_json(rej_file, sorted(REJECTED))
-            probe_file.write_text(json.dumps(PROBES), encoding="utf-8")
+            write_safely(probe_file, json.dumps(PROBES))
 
         if voice_done():                            # final takes (after the pronunciation check)
             for d in secs:
