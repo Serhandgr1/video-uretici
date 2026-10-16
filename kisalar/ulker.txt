@@ -1,7 +1,7 @@
 ÜLKER
 (Kısa video, kendi sesimizle. Kayıt: kisalar\ulker.m4a)
 
-[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | rate: +10% | pitch: +0Hz | soru: Ülker yıldız kümesini hiç duydunuz mu? | baslik: Ülker Yıldız Kümesini Hiç Duydunuz mu? 🌾 | gorseller: commonsimg_Pleiades_large.jpg; nasaimg_PIA09262.jpg; commonsimg_Pleiades_large.jpg; | vurgu: ülker, anadolu, subaru, yedi, japon | etiketler: #ülker #yıldız #uzay #astronomi #bilim | tags: ülker, ülker yıldız kümesi, pleiades, yedi kız kardeş, subaru logosu, yıldız takvimi, anadolu, tarih, gökyüzü, yıldızlar, astronomi, uzay bilgileri, ilginç bilgiler, bilmediğiniz bilgiler, bilim, derin zaman, shorts]
+[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | rate: +10% | pitch: +0Hz | soru: Ülker yıldız kümesini hiç duydunuz mu? | baslik: Ülker Yıldız Kümesini Hiç Duydunuz mu? 🌾 | kes: 9.3-12.7, 22.2-28.4, 34.65-37.15 | gorseller: commonsimg_Pleiades_large.jpg; nasaimg_PIA09262.jpg; commonsimg_Pleiades_large.jpg; | vurgu: ülker, anadolu, subaru, yedi, japon | etiketler: #ülker #yıldız #uzay #astronomi #bilim | tags: ülker, ülker yıldız kümesi, pleiades, yedi kız kardeş, subaru logosu, yıldız takvimi, anadolu, tarih, gökyüzü, yıldızlar, astronomi, uzay bilgileri, ilginç bilgiler, bilmediğiniz bilgiler, bilim, derin zaman, shorts]
 
 [SECTION 1: QUESTION | id: u-soru | video_queries: pleiades star cluster, star cluster, starry night sky]
 
@@ -17,11 +17,11 @@ Anadolu'da çiftçiler, ekim ve hasat zamanını Ülker'in doğuşu ve batışı
 
 [SECTION 4: TWIST | id: u-tuhaf | video_queries: star cluster, stars space, deep space stars]
 
-Ama işin şaşırtıcı yanı şu.
+Ama işin şaşırtıcı kısmı şu.
 
 [SECTION 5: SUBARU | id: u-subaru | video_queries: pleiades star cluster, blue stars nebula, star cluster]
 
-Japonlar bu kümeye Subaru adını verdi. Subaru otomobil markasının logosundaki yıldızlar, işte buradan geliyor.
+Japonlar bu kümeye Subaru adını verdiler. O otomobilin logosundaki yıldızlar, işte buradan geliyor.
 
 [SECTION 6: END | id: u-son | video_queries: stars rising night sky, night sky timelapse, milky way night sky]
 

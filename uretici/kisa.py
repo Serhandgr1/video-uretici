@@ -237,8 +237,12 @@ def own_voice(script, vdir):
         return None
     out = vdir / "ses_tek.wav"
     trim = "silenceremove=start_periods=1:start_threshold=-45dB"
+    # parts to throw away (a sentence read twice, a slip): [SETTINGS | kes: 9.3-12.7, 22.2-28.4] in seconds
+    cuts = [tuple(float(x) for x in c.split("-")) for c in str(SETTINGS.get("kes", "")).replace(" ", "").split(",")
+            if re.fullmatch(r"[\d.]+-[\d.]+", c)]
+    drop = ("aselect='not(" + "+".join(f"between(t,{a_},{b})" for a_, b in cuts) + ")',asetpts=N/SR/TB,") if cuts else ""
     run(["ffmpeg", "-y", "-i", str(rec), "-af",
-         f"{trim},areverse,{trim},areverse,highpass=f=90,afftdn=nf=-25,"
+         f"{drop}{trim},areverse,{trim},areverse,highpass=f=90,afftdn=nf=-25,"
          "deesser=i=0.6:m=0.5:f=0.45,"                       # softer sharp 's' sounds
          "equalizer=f=200:t=q:w=1.2:g=-2,equalizer=f=3000:t=q:w=1.5:g=1.5,"   # less boom, a bit more clarity
          "alimiter=limit=0.89:attack=2:release=50,"                         # catches plosive bursts
@@ -315,13 +319,7 @@ def make(script):
     clips = ({k + 1: chosen.get(g[0], []) for k, g in enumerate(shots)}
              if chosen and all(chosen.get(g[0]) for g in shots) else local_pick(shot_sections, vdir))
 
-    pieces, overlays = [], []
-    for k in range(len(shots)):
-        length = bounds[k + 1] - bounds[k]
-        src = named[k] if k < len(named) and named[k] else clips[k + 1][0]
-        seg = tmp / f"seg_{k:02d}.mp4"
-        segment(src, seg, length, src.suffix.lower() in IMG_EXT)
-        pieces.append(seg)
+    overlays = []
     # the big question stays only while the question itself is spoken (up to the first '?');
     # the rest of the first section gets normal captions
     first = sections[0]["text"].split()
@@ -335,36 +333,49 @@ def make(script):
         nxt = chs[i + 1][0][1] if i + 1 < len(chs) else total
         overlays.append((caption_layer([w for w, _, _ in ch], keys), ch[0][1], min(ch[-1][2] + 0.25, nxt) - 0.01))
 
-    # overlay timeline: one PNG per span (empty between captions)
-    # channel name and title on top all the time (like the other Shorts); question and captions switched on
-    # and off with exact times (the old one-PNG-per-span list lost a few seconds now and then)
+    # channel name and title on top all the time; question and captions switched on and off with exact times.
+    # Done shot by shot (a few layers at a time): all layers in one command ran out of memory.
     header = header_layer(str(SETTINGS.get("kanal", "Derin Zaman")),
                           str(SETTINGS.get("baslik", "")).strip() or sections[0]["text"])
     hdr = tmp / "header.png"
     header.save(hdr)
-    ov_inputs, ov_graph, last = [], [], "base"
-    for k, (img, a_, b) in enumerate(sorted(overlays, key=lambda x: x[1])):
+    pngs = []
+    for k, (img, a_, b) in enumerate(overlays):
         pth = tmp / f"ov_{k:03d}.png"
         img.save(pth)
-        ov_inputs += ["-loop", "1", "-framerate", "30", "-t", f"{total:.3f}", "-i", str(pth)]
-        ov_graph.append(f"[{k + 4}:v]format=rgba[o{k}];[{last}][o{k}]overlay=0:0:"
-                        f"enable='between(t,{a_:.3f},{b:.3f})'[b{k}]")
-        last = f"b{k}"
+        pngs.append((pth, a_, b))
+    pieces = []
+    for k in range(len(shots)):
+        t0, t1 = bounds[k], bounds[k + 1]
+        length = t1 - t0
+        src = named[k] if k < len(named) and named[k] else clips[k + 1][0]
+        raw = tmp / f"raw_{k:02d}.mp4"
+        segment(src, raw, length, src.suffix.lower() in IMG_EXT)
+        mine = [(pth, max(0.0, a_ - t0), min(length, b - t0)) for pth, a_, b in pngs if a_ < t1 and b > t0]
+        ins = ["-i", str(raw), "-loop", "1", "-framerate", "30", "-t", f"{length:.3f}", "-i", str(hdr)]
+        graph, last = ["[1:v]format=rgba[hd];[0:v][hd]overlay=0:0[l0]"], "l0"
+        for j, (pth, a_, b) in enumerate(mine):
+            ins += ["-loop", "1", "-framerate", "30", "-t", f"{length:.3f}", "-i", str(pth)]
+            graph.append(f"[{j + 2}:v]format=rgba[o{j}];[{last}][o{j}]overlay=0:0:"
+                         f"enable='between(t,{a_:.3f},{b:.3f})'[l{j + 1}]")
+            last = f"l{j + 1}"
+        graph.append(f"[{last}]format=yuv420p[v]")
+        seg = tmp / f"seg_{k:02d}.mp4"
+        run(["ffmpeg", "-y", *ins, "-filter_complex", ";".join(graph), "-map", "[v]",
+             "-frames:v", str(int(round(length * 30))), "-r", "30", "-an", *venc(18), str(seg)])
+        pieces.append(seg)
     (tmp / "segs.txt").write_text("\n".join(f"file '{p.as_posix()}'" for p in pieces), encoding="utf-8")
 
     out = vdir / f"{Path(script).stem}.mp4"
     music = pick_music(Path(script).stem)
     m_in = ["-stream_loop", "-1", "-i", str(music)] if music else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono"]
-    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(tmp / "segs.txt"),
-         "-loop", "1", "-framerate", "30", "-t", f"{total:.3f}", "-i", str(hdr), "-i", str(wav),
-         *m_in, *ov_inputs,
+    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(tmp / "segs.txt"), "-i", str(wav), *m_in,
          "-filter_complex",
-         "[1:v]format=rgba[hd];[0:v][hd]overlay=0:0[base];" + ";".join(ov_graph) + f";[{last}]format=yuv420p[v];"
-         f"[3:a]aresample=48000,aformat=channel_layouts=mono,loudnorm=I={-14 + MUSIC_DB:.0f}:LRA=7,"
+         f"[2:a]aresample=48000,aformat=channel_layouts=mono,loudnorm=I={-14 + MUSIC_DB:.0f}:LRA=7,"
          f"afade=t=in:d=0.6,atrim=0:{total:.3f}[m];"
-         f"[2:a]apad,atrim=0:{total:.3f}[vo];[vo][m]amix=inputs=2:normalize=0:duration=first,"
+         f"[1:a]apad,atrim=0:{total:.3f}[vo];[vo][m]amix=inputs=2:normalize=0:duration=first,"
          f"afade=t=out:st={max(0.0, total - 0.6):.3f}:d=0.6[a]",
-         "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}", "-r", "30", *venc(18), "-c:a", "aac", "-b:a", "192k",
+         "-map", "0:v", "-map", "[a]", "-t", f"{total:.3f}", "-r", "30", *venc(18), "-c:a", "aac", "-b:a", "192k",
          "-ac", "2", "-movflags", "+faststart", str(out)])
     for p in tmp.glob("*"):
         p.unlink(missing_ok=True)
@@ -410,6 +421,8 @@ def main():
     ap.add_argument("--script", required=True)
     a = ap.parse_args()
     keep_awake()
+    from .ortak import GPU
+    GPU[0] = False                              # the AMD encoder is off by default (driver crashes)
     make(a.script)
 
 
