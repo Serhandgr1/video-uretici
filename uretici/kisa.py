@@ -202,44 +202,82 @@ def segment(src, dst, length, still):
          *venc(18), str(dst)])
 
 
+SHOT_MIN = 6.0         # a picture stays at least this long (one per sentence was far too fast)
+
+
+def one_voice(sections, vdir):
+    """The whole script read in ONE go (natural flow between sentences; reading sentence by sentence and gluing
+    them sounded chopped). -> wav, loudness-normalised."""
+    from types import SimpleNamespace
+    from xml.sax.saxutils import escape
+    from .ses import azure_tts
+    from .ortak import short_hash
+    a = SimpleNamespace(voice=SETTINGS.get("voice", "it-IT-GiuseppeMultilingualNeural"), voice_lang="tr-TR",
+                        rate=SETTINGS.get("rate", "+8%"), pitch=SETTINGS.get("pitch", "+0Hz"))
+    body = "".join(escape(" ".join(s["text"].split())) + ('<break time="300ms"/>' if s["num"] == 1 else " ") for s in sections)
+    raw = vdir / f"ses_tek_{short_hash(body, a.rate, a.pitch)}.wav"
+    if not raw.exists():
+        azure_tts(body, raw, a)
+    out = vdir / "ses_tek.wav"
+    trim = "silenceremove=start_periods=1:start_threshold=-50dB"
+    run(["ffmpeg", "-y", "-i", str(raw), "-af", f"{trim},areverse,{trim},areverse,highpass=f=70,"
+         "loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000", "-ac", "1", str(out)])
+    return out
+
+
 def make(script):
     sections = parse_script(script)
     vdir = VIDEOS / Path(script).stem
-    wavs = [vdir / "ses" / f"bolum_{s['num']:02d}.wav" for s in sections]
-    if not all(w.exists() for w in wavs):
-        sys.exit("Voice not found - run seslendir.bat for this script first.")
+    vdir.mkdir(parents=True, exist_ok=True)
     keys = [key_of(x) for x in str(SETTINGS.get("vurgu", "")).split(",") if x.strip()]
-    chosen = section_clips(vdir, sections) if (vdir / "secim.json").exists() else {}
-    clips = chosen if chosen and all(chosen.get(x["num"]) for x in sections) else local_pick(sections, vdir)
     tmp = HERE / "work" / "kisa_tmp"
     tmp.mkdir(parents=True, exist_ok=True)
+    wav = one_voice(sections, vdir)
+    total = duration(wav) + 0.3
     cache_f = vdir / "kelimeler.json"
     cache = json.loads(cache_f.read_text(encoding="utf-8")) if cache_f.exists() else {}
+    words = [w for s in sections for w in s["text"].split()]
+    owner = [s["num"] for s in sections for _ in s["text"].split()]
+    heard = section_words(wav, "small", cache)
+    cache_f.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+    times = align(words, heard) or [(total * i / len(words), total * (i + 1) / len(words)) for i in range(len(words))]
+    start = {}
+    for (a_, _), n in zip(times, owner):
+        start.setdefault(n, a_)
+    end = {n: max(b for (_, b), m in zip(times, owner) if m == n) for n in start}
 
-    pieces, overlays, t, used = [], [], 0.0, set()
-    for s, wav in zip(sections, wavs):
-        length = duration(wav)
-        files = [f for f in clips.get(s["num"], []) if f not in used] or clips.get(s["num"], [])
-        if not files:
-            sys.exit(f"No pictures for section {s['num']} - run goruntu_bul.bat first.")
-        src = files[0]
-        used.add(src)
-        seg = tmp / f"seg_{s['num']:02d}.mp4"
+    # shots: the question alone, then sentences grouped until the shot is at least SHOT_MIN seconds
+    shots, cur = [[1]], []
+    for s in sections[1:]:
+        cur.append(s["num"])
+        if end[cur[-1]] - start[cur[0]] >= SHOT_MIN:
+            shots.append(cur)
+            cur = []
+    if cur:
+        if len(shots) > 1 and end[cur[-1]] - start[cur[0]] < SHOT_MIN * 0.6:
+            shots[-1] += cur
+        else:
+            shots.append(cur)
+    bounds = [0.0] + [start[g[0]] - 0.05 for g in shots[1:]] + [total]
+    by_num = {s["num"]: s for s in sections}
+    shot_sections = [dict(by_num[g[0]], queries=[q for n in g for q in by_num[n].get("queries", [])], num=k + 1)
+                     for k, g in enumerate(shots)]
+    chosen = section_clips(vdir, sections) if (vdir / "secim.json").exists() else {}
+    clips = ({k + 1: chosen.get(g[0], []) for k, g in enumerate(shots)}
+             if chosen and all(chosen.get(g[0]) for g in shots) else local_pick(shot_sections, vdir))
+
+    pieces, overlays = [], []
+    for k in range(len(shots)):
+        length = bounds[k + 1] - bounds[k]
+        src = clips[k + 1][0]
+        seg = tmp / f"seg_{k:02d}.mp4"
         segment(src, seg, length, src.suffix.lower() in IMG_EXT)
         pieces.append(seg)
-        words = s["text"].split()
-        if s["num"] == 1:                                   # the question: big in the middle, all of it
-            overlays.append((question_layer(s["text"]), t, t + length))
-        else:
-            heard = section_words(wav, "small", cache)
-            times = align(words, heard) or [(length * i / len(words), length * (i + 1) / len(words))
-                                            for i in range(len(words))]
-            timed = [(w, a, b) for w, (a, b) in zip(words, times)]
-            for ch in chunks_of(timed):
-                overlays.append((caption_layer([w for w, _, _ in ch], keys), t + ch[0][1], t + ch[-1][2]))
-        t += length
-    cache_f.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
-    total = t
+    q_words = len(sections[0]["text"].split())
+    overlays.append((question_layer(sections[0]["text"]), 0.0, start.get(2, end[1] + 0.3) - 0.02))
+    timed = [(w, a_, b) for w, (a_, b) in zip(words[q_words:], times[q_words:])]
+    for ch in chunks_of(timed):
+        overlays.append((caption_layer([w for w, _, _ in ch], keys), ch[0][1], ch[-1][2] + 0.08))
 
     # overlay timeline: one PNG per span (empty between captions)
     blank = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -264,10 +302,10 @@ def make(script):
 
     out = vdir / f"{Path(script).stem}.mp4"
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(tmp / "segs.txt"),
-         "-f", "concat", "-safe", "0", "-i", str(tmp / "ov.txt"), "-i", str(vdir / "ses" / "ses_tam.wav"),
+         "-f", "concat", "-safe", "0", "-i", str(tmp / "ov.txt"), "-i", str(wav),
          "-filter_complex",
          "[1:v]format=rgba[ov];[0:v][ov]overlay=0:0:eof_action=repeat,format=yuv420p[v];"
-         f"[2:a]loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000,afade=t=out:st={max(0.0, total - 0.4):.3f}:d=0.4[a]",
+         f"[2:a]apad,afade=t=out:st={max(0.0, total - 0.4):.3f}:d=0.4[a]",
          "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}", "-r", "30", *venc(18), "-c:a", "aac", "-b:a", "192k",
          "-ac", "2", "-movflags", "+faststart", str(out)])
     for p in tmp.glob("*"):
