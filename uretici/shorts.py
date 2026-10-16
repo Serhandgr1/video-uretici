@@ -630,9 +630,6 @@ def main(argv=None):
                     help="show what the long video shows at that moment (default: the section's most striking "
                          "clips, 3.5 s each, best first)")
     ap.add_argument("--titles", help="your own words on top, one per Short: 'Title 1|Title 2|...'")
-    ap.add_argument("--hooks", help="a question in front of each Short, voiced and shown big: 'Q1|Q2|...' "
-                                    "(empty = no question for that Short)")
-    ap.add_argument("--hook-pics", help="picture for each question: a file, a clip name, or 'pixabay:english words'")
     ap.add_argument("--from", dest="starts", help="Shorts that start at these sentences (first words are "
                     "enough): 'Güneş hiçbir zaman sönmez|Bir benzetme yapalım'; '@45' after one = that Short "
                     "about 45 s long")
@@ -722,12 +719,6 @@ def main(argv=None):
             k = (same * 3) % len(clips)
             clips = clips[k:] + clips[:k]
         total = render(c, video, out, channel, n, tmp, own or None, a.speed, clips)
-        q = (a.hooks.split("|") + [""] * 20)[n - 1].strip() if a.hooks else ""
-        if q:
-            from .kanca import add_hook, hook_picture
-            spec = (a.hook_pics.split("|") + [""] * 20)[n - 1].strip() if a.hook_pics else ""
-            pic = hook_picture(spec, vdir, HERE / "work") or (clips[0] if clips else video)
-            total = add_hook(out, q, pic, HERE / "work")
         print(f"  {out.name}  ({total:.0f} s)  {c['parts'][0]['text'][:70]}")
         texts.append(f"=== {out.name} ===\n{upload_text(c, total, own or None)}\n")
     (sdir / "shorts_metinleri.txt").write_text("\n".join(texts), encoding="utf-8")
