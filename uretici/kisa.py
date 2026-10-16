@@ -219,7 +219,10 @@ def own_voice(script, vdir):
     out = vdir / "ses_tek.wav"
     trim = "silenceremove=start_periods=1:start_threshold=-45dB"
     run(["ffmpeg", "-y", "-i", str(rec), "-af",
-         f"{trim},areverse,{trim},areverse,highpass=f=80,afftdn=nf=-25,"
+         f"{trim},areverse,{trim},areverse,highpass=f=90,afftdn=nf=-25,"
+         "deesser=i=0.6:m=0.5:f=0.45,"                       # softer sharp 's' sounds
+         "equalizer=f=200:t=q:w=1.2:g=-2,equalizer=f=3000:t=q:w=1.5:g=1.5,"   # less boom, a bit more clarity
+         "alimiter=limit=0.89:attack=2:release=50,"                         # catches plosive bursts
          "silenceremove=stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB,"   # pauses longer than 0.45 s cut
          "acompressor=threshold=-20dB:ratio=3:attack=10:release=150,"
          "loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000", "-ac", "1", str(out)])
