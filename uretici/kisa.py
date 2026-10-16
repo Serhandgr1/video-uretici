@@ -249,7 +249,10 @@ def own_voice(script, vdir):
     parts = "".join(f"[0:a]atrim={a_:.3f}:{b:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,"
                     f"afade=t=out:st={max(0.0, b - a_ - 0.015):.3f}:d=0.015[p{k}];" for k, (a_, b) in enumerate(keep))
     run(["ffmpeg", "-y", "-i", str(rec), "-filter_complex",
-         parts + "".join(f"[p{k}]" for k in range(len(keep))) + f"concat=n={len(keep)}:v=0:a=1,aresample=48000[a]",
+         parts + "".join(f"[p{k}]" for k in range(len(keep))) + f"concat=n={len(keep)}:v=0:a=1,"
+         # the silence before the first and after the last word is cut (leaving 0.1 s); nothing else is touched
+         "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.1,areverse,"
+         "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.1,areverse,aresample=48000[a]",
          "-map", "[a]", "-ac", "1", str(out)])
     print(f"  voice: your recording {rec.name}")
     return out
