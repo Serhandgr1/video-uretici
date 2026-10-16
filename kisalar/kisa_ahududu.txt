@@ -1,0 +1,36 @@
+GALAKSİNİN MERKEZİ AHUDUDU KOKUYOR
+(Kısa video. Her bölüm bir cümle ve kendi görüntüsü. İlk bölüm soru: ekranda büyük yazılır.)
+
+[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | mix_stills: yes | max_stills: 2 | rate: +8% | pitch: +0Hz | para_pause: 0.1 | pause: 0.12 | ellipsis_pause: 0.3 | loudness: -16 | vurgu: ahududu, samanyolu, molekül, rom, galaksi | look: the glowing center of the milky way galaxy, a colourful nebula in deep space | not_look: people, cities, cars, spacecraft, text, diagrams, cartoon, low quality | max_brightness: 140 | max_highlights: 250]
+
+[SECTION 1: QUESTION | id: k-soru | video_queries: milky way galaxy center, galactic center, milky way core]
+
+Galaksimizin merkezi ahududu kokuyor desem, inanır mısınız?
+
+[SECTION 2: CENTER | id: k-merkez | video_queries: galactic center, milky way timelapse, milky way galaxy]
+
+Samanyolu'nun kalbinde, dev bir toz ve gaz bulutu var.
+
+[SECTION 3: CLOUD | id: k-bulut | video_queries: nebula gas cloud, cosmic dust cloud, star forming nebula]
+
+Gökbilimciler bu bulutun içinde ilginç bir molekül buldu.
+
+[SECTION 4: MOLECULE | id: k-molekul | video_queries: colorful nebula, glowing gas space, nebula space]
+
+Bu molekül, Dünya'da ahududuya o tatlı kokusunu veren maddelerden biri.
+
+[SECTION 5: TWIST | id: k-tuhaf | video_queries: deep space stars, space zoom stars, stars space]
+
+Ama asıl tuhaf olan şu.
+
+[SECTION 6: RUM | id: k-rom | video_queries: orange nebula, red nebula, cosmic cloud]
+
+Aynı molekül, romun kokusundaki maddelerden de biri.
+
+[SECTION 7: SWEET | id: k-tatli | video_queries: galaxy center, spiral galaxy, milky way center]
+
+Yani evrenin ortasında, meyveli ve tatlı bir koku süzülüyor.
+
+[SECTION 8: END | id: k-son | video_queries: milky way night sky, starry night sky, milky way timelapse]
+
+Koklamak isterdiniz, değil mi?

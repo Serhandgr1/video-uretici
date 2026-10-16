@@ -1,0 +1,288 @@
+r"""Short videos made from their OWN short script (kisalar/<name>.txt), not cut from a long video.
+
+Every [SECTION] is one sentence with its own pictures; the first section is the question (shown big in the
+middle of the screen), the rest get small one-line captions at the bottom with key words in yellow.
+Full-screen vertical picture, a cut with every sentence, no pauses, a lively voice.
+
+  1. seslendir.bat kisalar\kisa_ahududu.txt          (voice - the script's [SETTINGS] make it quick and lively)
+  2. goruntu_bul.bat kisalar\kisa_ahududu.txt        (pictures per sentence, approval page)
+  3. kisa_yap.bat kisalar\kisa_ahududu.txt           (this file: the vertical Short)
+
+Key words in yellow: [SETTINGS | vurgu: ahududu, molekül, rom] (plus numbers)."""
+import argparse
+import json
+import math
+import re
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter
+
+from .metin import SETTINGS, parse_script
+from .ortak import HERE, IMG_EXT, duration, fetch_part, keep_awake, norm, run, venc
+from .shorts import SANS_B, SANS_BLACK, align, font, key_of, section_words, shadow_text, wrap
+
+W, H = 1080, 1920
+VIDEOS = HERE / "videolar"
+YELLOW = (255, 214, 40)
+CAP_Y = int(H * 0.80)
+
+
+def find_file(cid, vdir, meta):
+    """The best local file for a chosen clip id; a small preview copy is swapped for the full-size part."""
+    work = HERE / "work" / "footage"
+    hits = [f for d in (work, vdir / "klipler") if d.exists() for pat in (cid + "_*", cid + ".*")
+            for f in d.glob(pat) if not f.name.endswith(".part") and ".tmp." not in f.name]
+    full = [f for f in hits if "_preview" not in f.name]
+    if full:
+        return max(full, key=lambda f: f.stat().st_size)
+    prev = next((f for f in hits if "_preview" in f.name), None)
+    m = meta.get(str(prev)) or next((v for k, v in meta.items() if Path(k).name.startswith(cid)), {}) if prev else {}
+    url = (m or {}).get("full_url")
+    if prev and url:
+        got = fetch_part(url, work / f"{cid}_full.mp4", duration(prev))
+        if got and got.exists():
+            return got
+    return prev
+
+
+def section_clips(vdir, sections):
+    """{section number: [files]} from the approval / search choice (secim.json, else bolumler.json)."""
+    sel = json.loads((vdir / "secim.json").read_text(encoding="utf-8")) if (vdir / "secim.json").exists() else {}
+    res = json.loads((vdir / "bolumler.json").read_text(encoding="utf-8")) if (vdir / "bolumler.json").exists() else {}
+    meta = {k: v for r in res.values() if isinstance(r, dict) for k, v in r.get("meta", {}).items()}
+    out = {}
+    for s in sections:
+        ids = sel.get(s["id"]) or [re.sub(r"_(preview|cut|\d+)$", "", Path(c).stem) if not Path(c).stem.startswith("pixabay_")
+                                   else "_".join(Path(c).stem.split("_")[:2]) for c in res.get(s["id"], {}).get("clips", [])]
+        files = [f for f in (find_file(i, vdir, meta) for i in ids) if f]
+        out[s["num"]] = files
+    return out
+
+
+def local_pool():
+    """Pictures already on this computer (earlier downloads, clips of finished videos), full size only."""
+    blocked = [l.split("#")[0].strip().lower() for l in (HERE / "blocklist.txt").read_text(encoding="utf-8").splitlines()
+               if l.split("#")[0].strip()] if (HERE / "blocklist.txt").exists() else []
+    seen, out = set(), []
+    for d in [HERE / "work" / "footage", *sorted(VIDEOS.glob("*/klipler")), *sorted((HERE / "kutuphane").glob("*"))]:
+        if not d.is_dir():
+            continue
+        for f in d.iterdir():
+            if f.suffix.lower() not in {".mp4", ".jpg", ".jpeg", ".png"} or "_preview" in f.name or ".tmp." in f.name \
+                    or f.name.startswith("prep_") or f.name.endswith(".part"):
+                continue
+            cid = "_".join(f.stem.split("_")[:2]) if f.stem.startswith("pixabay_") else f.stem
+            if cid in seen or any(b in f.name.lower() for b in blocked):
+                continue
+            seen.add(cid)
+            out.append(f)
+    return out
+
+
+def local_pick(sections, vdir):
+    """For every sentence the best matching picture from the local pool (CLIP: picture vs the sentence's search
+    words). Seconds instead of minutes of searching; each picture used once."""
+    import numpy as np
+    from .analiz import Style
+    st = Style()
+    cache_f = HERE / "work" / "kisa_vektor.json"
+    cache = json.loads(cache_f.read_text(encoding="utf-8")) if cache_f.exists() else {}
+    tmp = HERE / "work" / "kisa_tmp"
+    tmp.mkdir(parents=True, exist_ok=True)
+    pool, vecs = [], []
+    for f in local_pool():
+        key = f"{f.name}|{f.stat().st_size}"
+        if key not in cache:
+            img = f
+            if f.suffix.lower() == ".mp4":
+                img = tmp / "v.jpg"
+                run(["ffmpeg", "-y", "-ss", f"{duration(f) * 0.4:.2f}", "-i", str(f), "-frames:v", "1",
+                     "-vf", "scale=448:-2", str(img)])
+            try:
+                cache[key] = [round(float(x), 5) for x in st.embed(img)]
+            except Exception:
+                continue
+        pool.append(f)
+        vecs.append(cache[key])
+    cache_f.write_text(json.dumps(cache), encoding="utf-8")
+    m = np.array(vecs, np.float32)
+    out, used = {}, set()
+    for s in sections:
+        prompts = [f"a photo of {q}" for q in (s.get("queries") or [s["title"]])]
+        t = st.texts(prompts).mean(axis=0)
+        t /= np.linalg.norm(t)
+        order = np.argsort(-(m @ t))
+        pick = [pool[i] for i in order if pool[i] not in used][:3]
+        used.add(pick[0])
+        out[s["num"]] = pick
+        print(f"  [{s['num']}] {pick[0].name}")
+    return out
+
+
+def is_key(word, keys):
+    k = key_of(word)
+    return bool(re.search(r"\d", word)) or any(k.startswith(x) for x in keys if len(x) >= 3)
+
+
+def question_layer(text):
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    f = font(SANS_BLACK, 92)
+    lines = wrap(text, f, W - 150, d)
+    while len(lines) > 5 and f.size > 60:
+        f = font(SANS_BLACK, f.size - 6)
+        lines = wrap(text, f, W - 150, d)
+    step = int(f.size * 1.2)
+    y = H / 2 - step * (len(lines) - 1) / 2
+    for i, ln in enumerate(lines):
+        shadow_text(img, (W / 2, y), ln, f, YELLOW if i == len(lines) - 1 else (255, 255, 255), stroke=5)
+        y += step
+    return img
+
+
+def caption_layer(words, keys):
+    """One small line at the bottom, key words in yellow."""
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    f = font(SANS_B, 58)
+    texts = [w for w in words]
+    space = d.textlength(" ", font=f)
+    widths = [d.textlength(t, font=f) for t in texts]
+    total = sum(widths) + space * (len(texts) - 1)
+    if total > W - 120:
+        f = font(SANS_B, int(58 * (W - 120) / total))
+        space = d.textlength(" ", font=f)
+        widths = [d.textlength(t, font=f) for t in texts]
+        total = sum(widths) + space * (len(texts) - 1)
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).text((W / 2, CAP_Y), " ".join(texts), font=f, fill=(0, 0, 0, 180), anchor="mm",
+                            stroke_width=10, stroke_fill=(0, 0, 0, 180))
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10)))
+    x = (W - total) / 2
+    for t, wd in zip(texts, widths):
+        d.text((x, CAP_Y), t, font=f, fill=YELLOW if is_key(t, keys) else (255, 255, 255), anchor="lm",
+               stroke_width=5, stroke_fill=(0, 0, 0))
+        x += wd + space
+    return img
+
+
+def chunks_of(words, longest=24):
+    """Script words with times -> caption lines of a few words."""
+    out, cur = [], []
+    for w in words:
+        if cur and len(" ".join(x[0] for x in cur + [w])) > longest:
+            out.append(cur)
+            cur = []
+        cur.append(w)
+        if re.search(r"[.!?;:,]$", w[0]) and len(cur) >= 2:
+            out.append(cur)
+            cur = []
+    if cur:
+        if out and len(cur) == 1:
+            out[-1] = out[-1] + cur
+        else:
+            out.append(cur)
+    return out
+
+
+def segment(src, dst, length, still):
+    """A full-screen vertical piece of a clip (centre crop), or a photo with a slow zoom."""
+    frames = int(round(length * 30))
+    if still:
+        run(["ffmpeg", "-y", "-loop", "1", "-i", str(src), "-vf",
+             f"scale={W * 2}:{H * 2}:force_original_aspect_ratio=increase,crop={W * 2}:{H * 2},"
+             f"zoompan=z='1+0.08*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={W}x{H}:fps=30,"
+             "setsar=1,format=yuv420p", "-frames:v", str(frames), "-an", *venc(18), str(dst)])
+        return
+    d = duration(src)
+    ss = max(0.0, min(d * 0.25, d - length - 0.2))
+    run(["ffmpeg", "-y", "-ss", f"{ss:.2f}", "-i", str(src), "-vf",
+         f"scale=-2:{H},crop={W}:{H},fps=30,setsar=1,format=yuv420p", "-frames:v", str(frames), "-an",
+         *venc(18), str(dst)])
+
+
+def make(script):
+    sections = parse_script(script)
+    vdir = VIDEOS / Path(script).stem
+    wavs = [vdir / "ses" / f"bolum_{s['num']:02d}.wav" for s in sections]
+    if not all(w.exists() for w in wavs):
+        sys.exit("Voice not found - run seslendir.bat for this script first.")
+    keys = [key_of(x) for x in str(SETTINGS.get("vurgu", "")).split(",") if x.strip()]
+    chosen = section_clips(vdir, sections) if (vdir / "secim.json").exists() else {}
+    clips = chosen if chosen and all(chosen.get(x["num"]) for x in sections) else local_pick(sections, vdir)
+    tmp = HERE / "work" / "kisa_tmp"
+    tmp.mkdir(parents=True, exist_ok=True)
+    cache_f = vdir / "kelimeler.json"
+    cache = json.loads(cache_f.read_text(encoding="utf-8")) if cache_f.exists() else {}
+
+    pieces, overlays, t, used = [], [], 0.0, set()
+    for s, wav in zip(sections, wavs):
+        length = duration(wav)
+        files = [f for f in clips.get(s["num"], []) if f not in used] or clips.get(s["num"], [])
+        if not files:
+            sys.exit(f"No pictures for section {s['num']} - run goruntu_bul.bat first.")
+        src = files[0]
+        used.add(src)
+        seg = tmp / f"seg_{s['num']:02d}.mp4"
+        segment(src, seg, length, src.suffix.lower() in IMG_EXT)
+        pieces.append(seg)
+        words = s["text"].split()
+        if s["num"] == 1:                                   # the question: big in the middle, all of it
+            overlays.append((question_layer(s["text"]), t, t + length))
+        else:
+            heard = section_words(wav, "small", cache)
+            times = align(words, heard) or [(length * i / len(words), length * (i + 1) / len(words))
+                                            for i in range(len(words))]
+            timed = [(w, a, b) for w, (a, b) in zip(words, times)]
+            for ch in chunks_of(timed):
+                overlays.append((caption_layer([w for w, _, _ in ch], keys), t + ch[0][1], t + ch[-1][2]))
+        t += length
+    cache_f.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+    total = t
+
+    # overlay timeline: one PNG per span (empty between captions)
+    blank = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    spans, cur = [], 0.0
+    for img, a, b in sorted(overlays, key=lambda x: x[1]):
+        a = max(a, cur)
+        if a > cur + 0.01:
+            spans.append((blank, a - cur))
+        b = max(b, a + 0.05)
+        spans.append((img, b - a))
+        cur = b
+    if total > cur:
+        spans.append((blank, total - cur))
+    lst = []
+    for k, (img, d) in enumerate(spans):
+        p = tmp / f"ov_{k:03d}.png"
+        img.save(p)
+        lst.append(f"file '{p.as_posix()}'\nduration {d:.3f}")
+    lst.append(f"file '{p.as_posix()}'")
+    (tmp / "ov.txt").write_text("\n".join(lst), encoding="utf-8")
+    (tmp / "segs.txt").write_text("\n".join(f"file '{p.as_posix()}'" for p in pieces), encoding="utf-8")
+
+    out = vdir / f"{Path(script).stem}.mp4"
+    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(tmp / "segs.txt"),
+         "-f", "concat", "-safe", "0", "-i", str(tmp / "ov.txt"), "-i", str(vdir / "ses" / "ses_tam.wav"),
+         "-filter_complex",
+         "[1:v]format=rgba[ov];[0:v][ov]overlay=0:0:eof_action=repeat,format=yuv420p[v];"
+         f"[2:a]loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000,afade=t=out:st={max(0.0, total - 0.4):.3f}:d=0.4[a]",
+         "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}", "-r", "30", *venc(18), "-c:a", "aac", "-b:a", "192k",
+         "-ac", "2", "-movflags", "+faststart", str(out)])
+    for p in tmp.glob("*"):
+        p.unlink(missing_ok=True)
+    print(f"Short: {out}  ({total:.1f} s)")
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Kendi kısa metninden dikey Short yapar")
+    ap.add_argument("--script", required=True)
+    a = ap.parse_args()
+    keep_awake()
+    make(a.script)
+
+
+if __name__ == "__main__":
+    main()
