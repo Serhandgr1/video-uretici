@@ -207,6 +207,26 @@ def segment(src, dst, length, still):
 SHOT_MIN = 6.0         # a picture stays at least this long (one per sentence was far too fast)
 
 
+def own_voice(script, vdir):
+    """Your own recording, if there is one: kisalar/<name>.m4a/.mp3/.wav (or [SETTINGS | ses: file]). It is
+    cleaned (low rumble cut, gentle noise reduction, long silences shortened, loudness for Shorts)."""
+    script = Path(script)
+    named = str(SETTINGS.get("ses", "")).strip()
+    cands = ([script.parent / named, Path(named)] if named else []) +         [script.with_suffix(x) for x in (".m4a", ".mp3", ".wav", ".aac", ".ogg", ".opus")]
+    rec = next((c for c in cands if c.exists() and c.is_file()), None)
+    if not rec:
+        return None
+    out = vdir / "ses_tek.wav"
+    trim = "silenceremove=start_periods=1:start_threshold=-45dB"
+    run(["ffmpeg", "-y", "-i", str(rec), "-af",
+         f"{trim},areverse,{trim},areverse,highpass=f=80,afftdn=nf=-25,"
+         "silenceremove=stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB,"   # pauses longer than 0.45 s cut
+         "acompressor=threshold=-20dB:ratio=3:attack=10:release=150,"
+         "loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000", "-ac", "1", str(out)])
+    print(f"  voice: your recording {rec.name}")
+    return out
+
+
 def one_voice(sections, vdir):
     """The whole script read in ONE go (natural flow between sentences; reading sentence by sentence and gluing
     them sounded chopped). -> wav, loudness-normalised."""
@@ -234,7 +254,7 @@ def make(script):
     keys = [key_of(x) for x in str(SETTINGS.get("vurgu", "")).split(",") if x.strip()]
     tmp = HERE / "work" / "kisa_tmp"
     tmp.mkdir(parents=True, exist_ok=True)
-    wav = one_voice(sections, vdir)
+    wav = own_voice(script, vdir) or one_voice(sections, vdir)
     total = duration(wav) + 0.3
     cache_f = vdir / "kelimeler.json"
     cache = json.loads(cache_f.read_text(encoding="utf-8")) if cache_f.exists() else {}
@@ -276,7 +296,8 @@ def make(script):
         segment(src, seg, length, src.suffix.lower() in IMG_EXT)
         pieces.append(seg)
     q_words = len(sections[0]["text"].split())
-    overlays.append((question_layer(sections[0]["text"]), 0.0, start.get(2, end[1] + 0.3) - 0.02))
+    overlays.append((question_layer(str(SETTINGS.get("soru", "")).strip() or sections[0]["text"]), 0.0,
+                     start.get(2, end[1] + 0.3) - 0.02))
     timed = [(w, a_, b) for w, (a_, b) in zip(words[q_words:], times[q_words:])]
     for ch in chunks_of(timed):
         overlays.append((caption_layer([w for w, _, _ in ch], keys), ch[0][1], ch[-1][2] + 0.08))
