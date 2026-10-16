@@ -1,7 +1,7 @@
 GALAKSİNİN MERKEZİ AHUDUDU KOKUYOR
 (Kısa video. Her bölüm bir cümle ve kendi görüntüsü. İlk bölüm soru: ekranda büyük yazılır.)
 
-[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | mix_stills: yes | max_stills: 2 | rate: +10% | pitch: +0Hz | para_pause: 0.1 | pause: 0.12 | ellipsis_pause: 0.3 | loudness: -16 | vurgu: ahududu, samanyolu, molekül, rom, galaksi | look: the glowing center of the milky way galaxy, a colourful nebula in deep space | not_look: people, cities, cars, spacecraft, text, diagrams, cartoon, low quality | max_brightness: 140 | max_highlights: 250]
+[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | mix_stills: yes | max_stills: 2 | rate: +10% | pitch: +0Hz | para_pause: 0.1 | pause: 0.12 | ellipsis_pause: 0.3 | loudness: -16 | vurgu: ahududu, samanyolu, molekül, rom, galaksi | baslik: Galaksinin Merkezi Ahududu Kokuyor! 🍓 | etiketler: #uzay #galaksi #samanyolu #bilim | look: the glowing center of the milky way galaxy, a colourful nebula in deep space | not_look: people, cities, cars, spacecraft, text, diagrams, cartoon, low quality | max_brightness: 140 | max_highlights: 250]
 
 [SECTION 1: QUESTION | id: k-soru | video_queries: milky way galaxy center, galactic center, milky way core]
 

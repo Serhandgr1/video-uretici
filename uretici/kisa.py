@@ -310,8 +310,36 @@ def make(script):
          "-ac", "2", "-movflags", "+faststart", str(out)])
     for p in tmp.glob("*"):
         p.unlink(missing_ok=True)
+    write_upload_text(script, sections, vdir, total)
     print(f"Short: {out}  ({total:.1f} s)")
+    print(f"  title and description: {vdir / 'yukleme_metni.txt'}")
     return out
+
+
+def write_upload_text(script, sections, vdir, total):
+    """yukleme_metni.txt: title (the question, or [SETTINGS | baslik: ...]), description, hashtags."""
+    question = " ".join(sections[0]["text"].split())
+    title = str(SETTINGS.get("baslik", "")).strip() or question
+    if len(title) > 95:
+        title = title[:93].rsplit(" ", 1)[0] + "…"
+    answer = " ".join(" ".join(s["text"].split()) for s in sections[1:3])
+    tags = str(SETTINGS.get("etiketler", "")).strip() or "#uzay #evren #bilim #astronomi"
+    lines = [
+        f"BAŞLIK  : {title} #shorts",
+        "",
+        "AÇIKLAMA:",
+        question,
+        answer,
+        "",
+        "Uykudan önce dinlenecek sakin uzay yolculukları kanalımızda. 🌙",
+        "Yorumlarda buluşalım: Sizce uzayın en şaşırtıcı sırrı hangisi?",
+        "",
+        f"#shorts {tags} #derinzaman",
+        "",
+        f"Süre    : {total:.0f} sn",
+        "İlgili video: yüklerken 'İlgili video' alanında konuyla ilgili uzun videomuzu seç.",
+    ]
+    (vdir / "yukleme_metni.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main():
