@@ -1,7 +1,7 @@
 ÜLKER
 (Kısa video, kendi sesimizle. Kayıt: kisalar\ulker.m4a)
 
-[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | rate: +10% | pitch: +0Hz | soru: Ülker yıldız kümesini hiç duydunuz mu? | baslik: Ülker Yıldız Kümesini Hiç Duydunuz mu? 🌾 | vurgu: ülker, anadolu, subaru, yedi, japon | etiketler: #ülker #yıldız #uzay #astronomi #bilim | tags: ülker, ülker yıldız kümesi, pleiades, yedi kız kardeş, subaru logosu, yıldız takvimi, anadolu, tarih, gökyüzü, yıldızlar, astronomi, uzay bilgileri, ilginç bilgiler, bilmediğiniz bilgiler, bilim, derin zaman, shorts]
+[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | rate: +10% | pitch: +0Hz | soru: Ülker yıldız kümesini hiç duydunuz mu? | baslik: Ülker Yıldız Kümesini Hiç Duydunuz mu? 🌾 | gorseller: commonsimg_Pleiades_large.jpg; nasaimg_PIA09262.jpg; commonsimg_Pleiades_large.jpg; | vurgu: ülker, anadolu, subaru, yedi, japon | etiketler: #ülker #yıldız #uzay #astronomi #bilim | tags: ülker, ülker yıldız kümesi, pleiades, yedi kız kardeş, subaru logosu, yıldız takvimi, anadolu, tarih, gökyüzü, yıldızlar, astronomi, uzay bilgileri, ilginç bilgiler, bilmediğiniz bilgiler, bilim, derin zaman, shorts]
 
 [SECTION 1: QUESTION | id: u-soru | video_queries: pleiades star cluster, star cluster, starry night sky]
 
@@ -9,11 +9,11 @@
 
 [SECTION 2: SEVEN | id: u-yedi | video_queries: pleiades, blue star cluster, bright stars cluster]
 
-Birbirine sokulmuş, yedi parlak yıldızdan oluşur.
+Dip dibe, yedi parlak yıldızdan oluşur.
 
 [SECTION 3: FARMERS | id: u-ciftci | video_queries: night sky timelapse, stars over field, starry sky landscape]
 
-Anadolu'da çiftçiler, ekim ve hasat zamanını Ülker'in doğuşuna ve batışına göre belirlerdi.
+Anadolu'da çiftçiler, ekim ve hasat zamanını Ülker'in doğuşu ve batışına göre belirlerdi.
 
 [SECTION 4: TWIST | id: u-tuhaf | video_queries: star cluster, stars space, deep space stars]
 
@@ -21,8 +21,8 @@ Ama işin şaşırtıcı yanı şu.
 
 [SECTION 5: SUBARU | id: u-subaru | video_queries: pleiades star cluster, blue stars nebula, star cluster]
 
-Japonlar bu kümeye Subaru der. O otomobil markasının logosundaki yıldızlar, işte bu yıldızlar.
+Japonlar bu kümeye Subaru adını verdi. Subaru otomobil markasının logosundaki yıldızlar, işte buradan geliyor.
 
 [SECTION 6: END | id: u-son | video_queries: stars rising night sky, night sky timelapse, milky way night sky]
 
-Bu akşam doğu ufkuna bakın. Belki siz de onu görürsünüz.
+Bu akşam doğu ufkuna bakın. Belki siz de onu görebilirsiniz.

@@ -284,6 +284,11 @@ def make(script):
     by_num = {s["num"]: s for s in sections}
     shot_sections = [dict(by_num[g[0]], queries=[q for n in g for q in by_num[n].get("queries", [])], num=k + 1)
                      for k, g in enumerate(shots)]
+    # pictures you name yourself, one per shot: [SETTINGS | gorseller: file1; file2; ...] (a file name in
+    # work/footage or the video's clips, or a path); an empty place = chosen automatically
+    named = [x.strip() for x in str(SETTINGS.get("gorseller", "")).split(";")]
+    named = [next((c for c in (Path(n), HERE / "work" / "footage" / n, vdir / "klipler" / n) if n and c.exists()), None)
+             for n in named]
     chosen = section_clips(vdir, sections) if (vdir / "secim.json").exists() else {}
     clips = ({k + 1: chosen.get(g[0], []) for k, g in enumerate(shots)}
              if chosen and all(chosen.get(g[0]) for g in shots) else local_pick(shot_sections, vdir))
@@ -291,47 +296,46 @@ def make(script):
     pieces, overlays = [], []
     for k in range(len(shots)):
         length = bounds[k + 1] - bounds[k]
-        src = clips[k + 1][0]
+        src = named[k] if k < len(named) and named[k] else clips[k + 1][0]
         seg = tmp / f"seg_{k:02d}.mp4"
         segment(src, seg, length, src.suffix.lower() in IMG_EXT)
         pieces.append(seg)
-    q_words = len(sections[0]["text"].split())
-    overlays.append((question_layer(str(SETTINGS.get("soru", "")).strip() or sections[0]["text"]), 0.0,
-                     start.get(2, end[1] + 0.3) - 0.02))
+    # the big question stays only while the question itself is spoken (up to the first '?');
+    # the rest of the first section gets normal captions
+    first = sections[0]["text"].split()
+    q_words = next((i + 1 for i, w in enumerate(first) if w.endswith("?")), len(first))
+    q_end = times[q_words - 1][1] + 0.15
+    overlays.append((question_layer(str(SETTINGS.get("soru", "")).strip() or " ".join(first[:q_words])), 0.0,
+                     q_end if q_words < len(first) else start.get(2, q_end) - 0.02))
     timed = [(w, a_, b) for w, (a_, b) in zip(words[q_words:], times[q_words:])]
-    for ch in chunks_of(timed):
-        overlays.append((caption_layer([w for w, _, _ in ch], keys), ch[0][1], ch[-1][2] + 0.08))
+    chs = chunks_of(timed)
+    for i, ch in enumerate(chs):                       # a line stays until the next one starts (never two at once)
+        nxt = chs[i + 1][0][1] if i + 1 < len(chs) else total
+        overlays.append((caption_layer([w for w, _, _ in ch], keys), ch[0][1], min(ch[-1][2] + 0.25, nxt) - 0.01))
 
     # overlay timeline: one PNG per span (empty between captions)
-    # channel name and title on top all the time (like the other Shorts)
+    # channel name and title on top all the time (like the other Shorts); question and captions switched on
+    # and off with exact times (the old one-PNG-per-span list lost a few seconds now and then)
     header = header_layer(str(SETTINGS.get("kanal", "Derin Zaman")),
                           str(SETTINGS.get("baslik", "")).strip() or sections[0]["text"])
-    overlays = [(Image.alpha_composite(header, img), a_, b) for img, a_, b in overlays]
-    blank = header
-    spans, cur = [], 0.0
-    for img, a, b in sorted(overlays, key=lambda x: x[1]):
-        a = max(a, cur)
-        if a > cur + 0.01:
-            spans.append((blank, a - cur))
-        b = max(b, a + 0.05)
-        spans.append((img, b - a))
-        cur = b
-    if total > cur:
-        spans.append((blank, total - cur))
-    lst = []
-    for k, (img, d) in enumerate(spans):
-        p = tmp / f"ov_{k:03d}.png"
-        img.save(p)
-        lst.append(f"file '{p.as_posix()}'\nduration {d:.3f}")
-    lst.append(f"file '{p.as_posix()}'")
-    (tmp / "ov.txt").write_text("\n".join(lst), encoding="utf-8")
+    hdr = tmp / "header.png"
+    header.save(hdr)
+    ov_inputs, ov_graph, last = [], [], "base"
+    for k, (img, a_, b) in enumerate(sorted(overlays, key=lambda x: x[1])):
+        pth = tmp / f"ov_{k:03d}.png"
+        img.save(pth)
+        ov_inputs += ["-loop", "1", "-framerate", "30", "-t", f"{total:.3f}", "-i", str(pth)]
+        ov_graph.append(f"[{k + 4}:v]format=rgba[o{k}];[{last}][o{k}]overlay=0:0:"
+                        f"enable='between(t,{a_:.3f},{b:.3f})'[b{k}]")
+        last = f"b{k}"
     (tmp / "segs.txt").write_text("\n".join(f"file '{p.as_posix()}'" for p in pieces), encoding="utf-8")
 
     out = vdir / f"{Path(script).stem}.mp4"
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(tmp / "segs.txt"),
-         "-f", "concat", "-safe", "0", "-i", str(tmp / "ov.txt"), "-i", str(wav),
+         "-loop", "1", "-framerate", "30", "-t", f"{total:.3f}", "-i", str(hdr), "-i", str(wav),
+         "-f", "lavfi", "-t", "1", "-i", "anullsrc", *ov_inputs,
          "-filter_complex",
-         "[1:v]format=rgba[ov];[0:v][ov]overlay=0:0:eof_action=repeat,format=yuv420p[v];"
+         "[1:v]format=rgba[hd];[0:v][hd]overlay=0:0[base];" + ";".join(ov_graph) + f";[{last}]format=yuv420p[v];"
          f"[2:a]apad,afade=t=out:st={max(0.0, total - 0.4):.3f}:d=0.4[a]",
          "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}", "-r", "30", *venc(18), "-c:a", "aac", "-b:a", "192k",
          "-ac", "2", "-movflags", "+faststart", str(out)])
