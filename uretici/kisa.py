@@ -227,8 +227,8 @@ SHOT_MIN = 6.0         # a picture stays at least this long (one per sentence wa
 
 
 def own_voice(script, vdir):
-    """Your own recording, if there is one: kisalar/<name>.m4a/.mp3/.wav (or [SETTINGS | ses: file]). It is
-    cleaned (low rumble cut, gentle noise reduction, long silences shortened, loudness for Shorts)."""
+    """Your own recording, if there is one: kisalar/<name>.m4a/.mp3/.wav (or [SETTINGS | ses: file]).
+    Used as it is; only the parts listed in 'kes:' are cut out."""
     script = Path(script)
     named = str(SETTINGS.get("ses", "")).strip()
     cands = ([script.parent / named, Path(named)] if named else []) +         [script.with_suffix(x) for x in (".m4a", ".mp3", ".wav", ".aac", ".ogg", ".opus")]
@@ -236,19 +236,21 @@ def own_voice(script, vdir):
     if not rec:
         return None
     out = vdir / "ses_tek.wav"
-    trim = "silenceremove=start_periods=1:start_threshold=-45dB"
     # parts to throw away (a sentence read twice, a slip): [SETTINGS | kes: 9.3-12.7, 22.2-28.4] in seconds
     cuts = [tuple(float(x) for x in c.split("-")) for c in str(SETTINGS.get("kes", "")).replace(" ", "").split(",")
             if re.fullmatch(r"[\d.]+-[\d.]+", c)]
-    drop = ("aselect='not(" + "+".join(f"between(t,{a_},{b})" for a_, b in cuts) + ")',asetpts=N/SR/TB,") if cuts else ""
-    run(["ffmpeg", "-y", "-i", str(rec), "-af",
-         f"{drop}{trim},areverse,{trim},areverse,highpass=f=90,afftdn=nf=-25,"
-         "deesser=i=0.6:m=0.5:f=0.45,"                       # softer sharp 's' sounds
-         "equalizer=f=200:t=q:w=1.2:g=-2,equalizer=f=3000:t=q:w=1.5:g=1.5,"   # less boom, a bit more clarity
-         "alimiter=limit=0.89:attack=2:release=50,"                         # catches plosive bursts
-         "silenceremove=stop_periods=-1:stop_duration=0.45:stop_threshold=-45dB,"   # pauses longer than 0.45 s cut
-         "acompressor=threshold=-20dB:ratio=3:attack=10:release=150,"
-         "loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000", "-ac", "1", str(out)])
+    # your recording as it is: only the parts you read twice are cut out (no filters - cleaning made a good
+    # recording sound distant and amateur); the cut joins get 15 ms fades so they do not click
+    keep, t = [], 0.0
+    for a_, b in sorted(cuts):
+        keep.append((t, a_))
+        t = b
+    keep.append((t, duration(rec)))
+    parts = "".join(f"[0:a]atrim={a_:.3f}:{b:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,"
+                    f"afade=t=out:st={max(0.0, b - a_ - 0.015):.3f}:d=0.015[p{k}];" for k, (a_, b) in enumerate(keep))
+    run(["ffmpeg", "-y", "-i", str(rec), "-filter_complex",
+         parts + "".join(f"[p{k}]" for k in range(len(keep))) + f"concat=n={len(keep)}:v=0:a=1,aresample=48000[a]",
+         "-map", "[a]", "-ac", "1", str(out)])
     print(f"  voice: your recording {rec.name}")
     return out
 
@@ -368,10 +370,13 @@ def make(script):
 
     out = vdir / f"{Path(script).stem}.mp4"
     music = pick_music(Path(script).stem)
+    from .muzik import measure_lufs
+    m_lufs = measure_lufs(["-i", str(wav)], [])           # music sits MUSIC_DB under the voice as it really is
+    voice_i = float(m_lufs["input_i"]) if m_lufs else -16.0
     m_in = ["-stream_loop", "-1", "-i", str(music)] if music else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono"]
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(tmp / "segs.txt"), "-i", str(wav), *m_in,
          "-filter_complex",
-         f"[2:a]aresample=48000,aformat=channel_layouts=mono,loudnorm=I={-14 + MUSIC_DB:.0f}:LRA=7,"
+         f"[2:a]aresample=48000,aformat=channel_layouts=mono,loudnorm=I={max(-50.0, voice_i + MUSIC_DB):.0f}:LRA=7,"
          f"afade=t=in:d=0.6,atrim=0:{total:.3f}[m];"
          f"[1:a]apad,atrim=0:{total:.3f}[vo];[vo][m]amix=inputs=2:normalize=0:duration=first,"
          f"afade=t=out:st={max(0.0, total - 0.6):.3f}:d=0.6[a]",
