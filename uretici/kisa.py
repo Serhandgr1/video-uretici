@@ -204,6 +204,25 @@ def segment(src, dst, length, still):
          "-frames:v", str(frames), "-an", *venc(18), str(dst)])
 
 
+# Background music: CC0 only (public domain - no credit line needed in a Short's description)
+CC0_MUSIC = ["fsmusic_701545.mp3", "fsmusic_854842.mp3", "fsmusic_417884.mp3", "fsmusic_677438.mp3",
+             "fsmusic_686838.mp3"]
+MUSIC_DB = -22.0        # music this many dB under the voice (soft bed, the voice stays clear)
+
+
+def pick_music(name):
+    """[SETTINGS | muzik: file or 'yok'] or one of the CC0 tracks (the same script always gets the same one)."""
+    choice = str(SETTINGS.get("muzik", "")).strip()
+    if choice.lower() in ("yok", "none", "no"):
+        return None
+    mdir = HERE / "work" / "music"
+    for c in ([Path(choice), mdir / choice] if choice else []):
+        if c.exists():
+            return c
+    pool = [mdir / f for f in CC0_MUSIC if (mdir / f).exists()]
+    return pool[sum(map(ord, name)) % len(pool)] if pool else None
+
+
 SHOT_MIN = 6.0         # a picture stays at least this long (one per sentence was far too fast)
 
 
@@ -334,12 +353,17 @@ def make(script):
     (tmp / "segs.txt").write_text("\n".join(f"file '{p.as_posix()}'" for p in pieces), encoding="utf-8")
 
     out = vdir / f"{Path(script).stem}.mp4"
+    music = pick_music(Path(script).stem)
+    m_in = ["-stream_loop", "-1", "-i", str(music)] if music else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono"]
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(tmp / "segs.txt"),
          "-loop", "1", "-framerate", "30", "-t", f"{total:.3f}", "-i", str(hdr), "-i", str(wav),
-         "-f", "lavfi", "-t", "1", "-i", "anullsrc", *ov_inputs,
+         *m_in, *ov_inputs,
          "-filter_complex",
          "[1:v]format=rgba[hd];[0:v][hd]overlay=0:0[base];" + ";".join(ov_graph) + f";[{last}]format=yuv420p[v];"
-         f"[2:a]apad,afade=t=out:st={max(0.0, total - 0.4):.3f}:d=0.4[a]",
+         f"[3:a]aresample=48000,aformat=channel_layouts=mono,loudnorm=I={-14 + MUSIC_DB:.0f}:LRA=7,"
+         f"afade=t=in:d=0.6,atrim=0:{total:.3f}[m];"
+         f"[2:a]apad,atrim=0:{total:.3f}[vo];[vo][m]amix=inputs=2:normalize=0:duration=first,"
+         f"afade=t=out:st={max(0.0, total - 0.6):.3f}:d=0.6[a]",
          "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}", "-r", "30", *venc(18), "-c:a", "aac", "-b:a", "192k",
          "-ac", "2", "-movflags", "+faststart", str(out)])
     for p in tmp.glob("*"):
