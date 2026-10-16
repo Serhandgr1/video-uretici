@@ -20,7 +20,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from .metin import SETTINGS, parse_script
 from .ortak import HERE, IMG_EXT, duration, fetch_part, keep_awake, norm, run, venc
-from .shorts import SANS_B, SANS_BLACK, align, font, key_of, section_words, shadow_text, wrap
+from .shorts import FG_H, FG_Y, SANS_B, SANS_BLACK, align, font, header_layer, key_of, section_words, shadow_text, wrap
 
 W, H = 1080, 1920
 VIDEOS = HERE / "videolar"
@@ -187,19 +187,21 @@ def chunks_of(words, longest=24):
 
 
 def segment(src, dst, length, still):
-    """A full-screen vertical piece of a clip (centre crop), or a photo with a slow zoom."""
+    """The channel's band style (like shorts_yap.bat): the picture in a band in the middle, the same picture
+    blurred and darker behind it, filling the vertical frame. A photo moves with a slow zoom."""
     frames = int(round(length * 30))
+    band = (f"split[x][y];[x]scale=-2:{H},crop={W}:{H},gblur=sigma=28,eq=brightness=-0.18:saturation=0.8[bg];"
+            f"[y]scale=-2:{FG_H},crop={W}:{FG_H}[fg];[bg][fg]overlay=0:{FG_Y},setsar=1,format=yuv420p")
     if still:
-        run(["ffmpeg", "-y", "-loop", "1", "-i", str(src), "-vf",
-             f"scale={W * 2}:{H * 2}:force_original_aspect_ratio=increase,crop={W * 2}:{H * 2},"
-             f"zoompan=z='1+0.08*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s={W}x{H}:fps=30,"
-             "setsar=1,format=yuv420p", "-frames:v", str(frames), "-an", *venc(18), str(dst)])
+        run(["ffmpeg", "-y", "-loop", "1", "-i", str(src), "-filter_complex",
+             f"[0:v]scale=3840:2160:force_original_aspect_ratio=increase,crop=3840:2160,"
+             f"zoompan=z='1+0.08*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1920x1080:fps=30,"
+             + band, "-frames:v", str(frames), "-an", *venc(18), str(dst)])
         return
     d = duration(src)
     ss = max(0.0, min(d * 0.25, d - length - 0.2))
-    run(["ffmpeg", "-y", "-ss", f"{ss:.2f}", "-i", str(src), "-vf",
-         f"scale=-2:{H},crop={W}:{H},fps=30,setsar=1,format=yuv420p", "-frames:v", str(frames), "-an",
-         *venc(18), str(dst)])
+    run(["ffmpeg", "-y", "-ss", f"{ss:.2f}", "-i", str(src), "-filter_complex", "[0:v]fps=30," + band,
+         "-frames:v", str(frames), "-an", *venc(18), str(dst)])
 
 
 SHOT_MIN = 6.0         # a picture stays at least this long (one per sentence was far too fast)
@@ -280,7 +282,11 @@ def make(script):
         overlays.append((caption_layer([w for w, _, _ in ch], keys), ch[0][1], ch[-1][2] + 0.08))
 
     # overlay timeline: one PNG per span (empty between captions)
-    blank = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    # channel name and title on top all the time (like the other Shorts)
+    header = header_layer(str(SETTINGS.get("kanal", "Derin Zaman")),
+                          str(SETTINGS.get("baslik", "")).strip() or sections[0]["text"])
+    overlays = [(Image.alpha_composite(header, img), a_, b) for img, a_, b in overlays]
+    blank = header
     spans, cur = [], 0.0
     for img, a, b in sorted(overlays, key=lambda x: x[1]):
         a = max(a, cur)
