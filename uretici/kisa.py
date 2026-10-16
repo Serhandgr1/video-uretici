@@ -342,6 +342,11 @@ def write_upload_text(script, sections, vdir, total):
         "",
         f"#shorts {tags} #derinzaman",
         "",
+        "ETİKETLER (Studio > Daha fazla göster > Etiketler; virgüllerle olduğu gibi yapıştır):",
+        str(SETTINGS.get("tags", "")).strip() or ", ".join(
+            [x.strip() for x in str(SETTINGS.get("vurgu", "")).split(",") if x.strip()]
+            + ["uzay", "uzay bilgileri", "ilginç bilgiler", "bilim", "astronomi", "evren", "shorts", "derin zaman"]),
+        "",
         f"Süre    : {total:.0f} sn",
         "İlgili video: yüklerken 'İlgili video' alanında konuyla ilgili uzun videomuzu seç.",
     ]
