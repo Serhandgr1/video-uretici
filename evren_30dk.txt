@@ -3,8 +3,8 @@ EVREN: BAŞLANGICINDAN BUGÜNE SAKİN BİR YOLCULUK
 
 [PAKET baslik: Evren Nasıl Başladı? Büyük Patlamadan Bugüne | Uyurken Dinle: Rahatlatıcı Uzay Belgeseli 🌙]
 [PAKET kapak: %95 / Görünmez]
-[PAKET giris: Siz şu an hiç kıpırdamadan oturuyor olabilirsiniz, ama Dünya'yla birlikte saniyede yüzlerce kilometre hızla uzayda yol alıyorsunuz. Bu gece içinde yolculuk ettiğimiz evreni tanıyoruz: Büyük Patlama, ilk ışık, galaksiler, genişleyen uzay ve evrenin görünmeyen büyük kısmı. 🌙]
-[PAKET short: Siz şu an hiç kıpırdamadan oturuyor olabilirsiniz @40 = Şu An Saniyede Yüzlerce Kilometre Hızla Gidiyorsunuz 🌍]
+[PAKET giris: Siz şu an hiç kıpırdamadan oturuyor olabilirsiniz, ama saniyede otuz kilometre hızla uzayda yol alıyorsunuz. Bu gece içinde yolculuk ettiğimiz evreni tanıyoruz: Büyük Patlama, ilk ışık, galaksiler, genişleyen uzay ve evrenin görünmeyen büyük kısmı. 🌙]
+[PAKET short: Siz şu an hiç kıpırdamadan oturuyor olabilirsiniz @36 = Şu An Saniyede Yüzlerce Kilometre Hızla Gidiyorsunuz 🌍]
 [PAKET short: Eski televizyonları hatırlıyor musunuz @38 = Televizyondaki Karıncalanmada Büyük Patlama Var 📺]
 [PAKET short: Bugün evrende gördüğümüz her şey @38 = Evrenin Yüzde Doksan Beşi Görünmez 🌌]
 [PAKET short: Komşu galaksimiz Andromeda @38 = Samanyolu Bir Gün Başka Bir Galaksiyle Birleşecek ✨]
@@ -14,13 +14,13 @@ EVREN: BAŞLANGICINDAN BUGÜNE SAKİN BİR YOLCULUK
 
 [SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | look: a spiral galaxy in deep space, a glowing nebula, a field of countless distant galaxies, the milky way over a dark landscape, cinematic | not_look: people, cities, cars, spacecraft, text, diagrams, cartoon, bright neon colors, low quality | max_stills: 4 | max_brightness: 110 | max_highlights: 240]
 
-[SECTION 1: WELCOME TO THE UNIVERSE | chapter: Evrene Hoş Geldiniz | id: evren-hosgeldiniz | video_queries: earth from space, earth rotating space, milky way timelapse, galaxy space, spiral galaxy, stars space | look: the earth slowly turning in space with stars behind it | ambient_audio: soft cosmic drone]
+[SECTION 1: WELCOME TO THE UNIVERSE | chapter: Evrene Hoş Geldiniz | id: evren-hosgeldiniz | video_queries: spiral galaxy, colorful nebula, earth rotating space, milky way timelapse, galaxy space, stars space | look: the earth slowly turning in space with stars behind it | ambient_audio: soft cosmic drone]
 
-Siz şu an hiç kıpırdamadan oturuyor olabilirsiniz. Ama aslında, Dünya'yla birlikte saniyede yaklaşık otuz kilometre hızla Güneş'in etrafında dönüyorsunuz. Güneş de bütün gezegenleriyle birlikte, saniyede iki yüz kilometreden fazla bir hızla galaksimizin merkezi etrafında yol alıyor. Bu gece, içinde hiç durmadan yolculuk ettiğimiz o büyük evreni tanıyacağız.
+Siz şu an hiç kıpırdamadan oturuyor olabilirsiniz. Ama aslında saniyede otuz kilometre hızla uzayda yol alıyorsunuz. Üstelik evrenin yüzde doksan beşi, hiç kimsenin göremediği bir şeyden oluşuyor.
 
-Bu sessiz geceye hoş geldiniz. Bu gece burada olduğunuz için teşekkür ederim.
+Bu gece, evrenin ilk anına gideceğiz. İlk ışığın, eski televizyonlardaki karıncalanmada hâlâ nasıl saklandığını göreceğiz. Galaksimizin bir gün başka bir galaksiyle nasıl buluşacağını ve evrenin görünmeyen büyük kısmının sırrını dinleyeceğiz. Sonunda da, uzaydan çekilen en hüzünlü fotoğrafa bakacağız.
 
-Bu tür sakin yolculukları seviyorsanız kanala abone olabilir, bu geceyi nereden dinlediğinizi de yorumlarda yazabilirsiniz. Sabah hepsini okuyacağım.
+Bu sessiz geceye hoş geldiniz. Arkanıza yaslanın, yolculuk başlıyor.
 
 Bu hız bize hiç hissettirilmez. Çünkü etrafımızdaki her şey, hava, denizler, evler ve dağlar, bizimle birlikte aynı hızla yol alır. Tıpkı sakin bir trende giden yolcunun, pencereden bakmadıkça hareket ettiğini fark etmemesi gibi. Biz de bu büyük yolculuğun yolcularıyız ve yolculuk, biz uyurken bile devam ediyor.
 
@@ -35,6 +35,8 @@ Ama bu bile, sadece kendi mahallemiz. Güneş, Samanyolu adını verdiğimiz bü
 Samanyolu da tek değildir. Bilim insanları, görebildiğimiz evrende en az iki yüz milyar galaksi olduğunu tahmin ediyor. Bazı hesaplar bu sayının bunun birkaç katı olabileceğini söylüyor. Her birinde milyarlarca yıldız, belki de her yıldızın etrafında dönen gezegenler.
 
 Bu sayılar bize çok büyük, hatta biraz ürkütücü gelebilir. Ama bu gece onları ezberlemeniz gerekmiyor. Sayılar, sadece yol kenarındaki işaret taşları gibi. Önemli olan, bu büyük ve sakin evrenin içinde biraz zaman geçirmek.
+
+Bu tür sakin yolculukları seviyorsanız kanala abone olabilir, bu geceyi nereden dinlediğinizi de yorumlarda yazabilirsiniz. Sabah hepsini okuyacağım.
 
 Gökyüzüne baktığımızda gördüğümüz her ışık, geçmişten gelir. Ay'ı bir saniye önceki hâliyle, Güneş'i sekiz dakika önceki hâliyle görürüz. Uzaktaki yıldızları yıllar, yüzyıllar, hatta binlerce yıl önceki hâlleriyle. Yani gökyüzü, aslında bir zaman makinesidir. Ne kadar uzağa bakarsak, o kadar eskiye bakarız. Bu gece bu zaman makinesini kullanarak, evrenin hikâyesini başından okumaya çalışacağız.
 
