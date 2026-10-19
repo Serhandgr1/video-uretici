@@ -554,6 +554,42 @@ Objects.find = _locked(Objects.find, LOCKS["obj"])
 Style.embed = _locked(Style.embed, LOCKS["clip"])
 
 
+def cut_end_card(p):
+    """ESA/Hubble videos end with a ~3 s black card ('esa www.spacetelescope.org'); others fade to black.
+    The last 6 s are sampled 4x a second: when the picture drops to a dark level and stays there until the
+    end, that tail is cut off the file (stream copy, no re-encoding). The text check samples too few frames
+    to see a 3 s card, and a clip shown a bit longer reaches it."""
+    key = f"E|{p}"
+    if key in PROBES or p.suffix.lower() in IMG_EXT:
+        return
+    PROBES[key] = 0.0
+    d = duration(p)
+    if d < 8:
+        return
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-sseof", "-6", "-i", str(p), "-vf",
+                        "fps=4,scale=320:-2,format=yuv420p,signalstats,metadata=print:key=lavfi.signalstats.YAVG",
+                        "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="ignore")
+    y = [float(x) for x in re.findall(r"YAVG=([\d.]+)", r.stderr)]
+    if len(y) < 12:
+        return
+    cut = None
+    for i in range(4, len(y) - 3):                          # the dark tail must last at least 1 s
+        before = sorted(y[:i])[len(y[:i]) // 2]
+        if max(y[i:]) < min(25.0, before * 0.6):
+            cut = i
+            break
+    if cut is None:
+        return
+    keep = d - (len(y) - cut) / 4 - 0.3
+    tmp = p.with_name(p.stem + "_trim" + p.suffix)
+    run(["ffmpeg", "-y", "-v", "error", "-i", str(p), "-t", f"{keep:.2f}", "-map", "0", "-c", "copy", str(tmp)])
+    tmp.replace(p)
+    for k in [k for k in PROBES if str(p) in k.split("|") and not k.startswith("E|")]:
+        del PROBES[k]                                        # measured on the longer file
+    PROBES[key] = round(d - keep, 2)
+    print(f"      end card / fade-out cut off ({d - keep:.1f} s): {p.name}")
+
+
 def clip_length(p, q):
     """Usable seconds of a downloaded file (inf for stills), or 0 if it fails a quality check."""
     w, h = probe_dims(p)
@@ -563,6 +599,8 @@ def clip_length(p, q):
             return 0
     elif not (q.still_ok(w, h) and q.still_sharp(p.stat().st_size, w, h) if still else q.video_ok(w, h)):
         return 0
+    if not still:
+        cut_end_card(p)
     d = math.inf if still else duration(p)
     if d < 4:
         return 0
