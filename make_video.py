@@ -282,8 +282,8 @@ def main():
                    help="look at this many times the footage a section needs and keep the best (1 = first found)")
     g.add_argument("--mix-stills", action="store_true",
                    help="use photos (e.g. NASA) together with videos instead of only when videos run out")
-    g.add_argument("--prefer-width", type=int, default=2560,
-                   help="videos of at least this width are used first (2560 = 2K); 1080p only fills what is missing")
+    g.add_argument("--prefer-width", type=int, default=1920,
+                   help="videos of at least this width are used first (1920 = Full HD, what the video is made in)")
     g.add_argument("--min-img-width", type=int, default=3840, help="stills: minimum width of the 16:9 crop (3840 = 4K)")
     g.add_argument("--img-aspect", type=float, default=1.6,
                    help="stills: narrowest accepted width/height (1.6 = at most ~10%% cut away; 1.5 allows 3:2)")

@@ -516,8 +516,8 @@ class Quality:
 
 
 def sharpest(files):
-    """Largest copy up to 4K: a 4K picture scaled down to 1080p is much sharper than a 1080p file."""
-    small = [f for f in files if (f.get("width") or 0) <= 3840]
+    """Largest copy up to Full HD: the video is made in 1080p, a 4K file is 3-4x the download for little gain."""
+    small = [f for f in files if (f.get("width") or 0) <= 1920]
     return max(small or files, key=lambda f: f.get("width") or 0)
 
 
