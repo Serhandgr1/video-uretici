@@ -629,7 +629,7 @@ def _shift(graph, t0):
 # ---------- 5. texts for uploading ----------
 HASHTAGS = {"sleep_space": "#uzay #evren #bilim", "nature": "#doğa #belgesel #doğaharikaları",
             "prehistory": "#dünyatarihi #tarihöncesi #bilim", "history": "#tarih #belgesel",
-            "ancient": "#tarih #antikçağ #belgesel", "": "#bilim #belgesel"}
+            "ancient": "#tarih #antikçağ #belgesel", "egypt": "#antikmısır #tarih #firavun", "": "#bilim #belgesel"}
 
 
 def upload_text(c, total, own_title=None):

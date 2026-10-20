@@ -120,6 +120,35 @@ PROFILES["ancient"] = {
                  "an electric light", "a cartoon or 3d render", "a horror scene",
                  "a painting in a golden picture frame hanging on a museum wall", "christmas decorations and ornaments"],
 }
+PROFILES["egypt"] = {
+    # Ancient Egypt: no photographs exist of that time, so royalty-free AI pictures and animations are welcome
+    # (a pharaoh, a queen, a lit temple); still nothing modern, no tourists, no science fiction
+    "query": "ancient egypt, egyptian temple, pyramids egypt, nile river egypt, pharaoh, egyptian columns, "
+             "egyptian desert sunset, ancient egypt night",
+    "source": "pixabay,commons_images", "max_stills": 2, "min_highlights": 35,
+    "max_brightness": 120, "max_highlights": 235, "dim": True, "drone": "none", "painting_brightness": 170,
+    "ambient": ["soft wind", "desert wind", "river water"],
+    "allow": ["museum", "portrait", "visit"],
+    "avoid": ["bridge", "skyscraper", "modern", "traffic", "car", "cars", "ferry", "cruise", "tourist", "tourists",
+              "selfie", "highway", "office", "neon", "metro", "tram", "bus", "cityscape", "downtown", "business",
+              "skyline", "nightlife", "city lights", "airplane", "plane", "ufo", "alien", "aliens", "spaceship",
+              "sci fi", "scifi", "futuristic", "cyberpunk", "robot", "game", "anime", "chinese", "japanese",
+              "pagoda", "buddha", "buddhist", "thailand", "india", "hindu", "christmas", "halloween", "zombie"],
+    "music_queries": ["ancient egypt ambient", "oud ambient", "harp ambient", "desert ambient music"],
+    "music_style": "hicaz",
+    "objects": "modern", "people": "allow",
+    "clip_good": ["an ancient Egyptian temple with tall columns", "the pyramids of Egypt at sunset",
+                  "the Nile river in ancient Egypt with palm trees", "an ancient Egyptian pharaoh",
+                  "an ancient Egyptian queen", "an ancient Egyptian palace by the river",
+                  "a temple corridor lit by oil lamps", "ancient Egyptian wall paintings and hieroglyphs",
+                  "the desert at night under the stars"],
+    "clip_bad": ["a large modern cruise ship, ferry or motor boat", "a modern city", "cars or traffic",
+                 "tourists taking photos", "a modern building", "an electric light", "a horror scene",
+                 "a science fiction scene with UFOs or spaceships", "an Asian temple or pagoda",
+                 "a European palace or castle", "a modern hotel swimming pool",
+                 "a painting in a golden picture frame hanging on a museum wall", "christmas decorations and ornaments",
+                 "text or a logo on the screen"],
+}
 PROFILES["prehistory"] = {
     # deep time: early Earth, primeval forests, volcanoes, fossils, dinosaurs - no people, nothing modern
     "query": "foggy forest, fern forest, volcano night, lava flow, earth from space, ocean waves night, "
@@ -171,6 +200,7 @@ CATEGORY_WORDS = {
                   r"deep time|süper kıta|supercontinent",
     "history": r"tarih|imparator|krall|sultan|osmanl|bizans|ortaçağ|selçuk|savaş|fetih|hanedan|"
                r"şövalye|kral\b|kraliçe|yüzyıl|empire|king|queen|medieval|dynasty|castle|knight|century|ottoman|history",
+    "egypt": r"mısır|firavun|piramit|nil|tapınak|hiyeroglif|egypt|pharaoh|pyramid|nile|hieroglyph",
     "ancient": r"antik|ilkçağ|roma\b|romal|yunan|helen|mısır|firavun|piramit|sezar|atina|sparta|truva|mezopotamya|"
                r"sümer|babil|ancient|antiquity|roman|greek|egypt|pharaoh|pyramid|caesar|athens|troy|babylon",
     "nature": r"orman|okyanus|deniz|dağ|nehir|göl\b|yağmur|ağaç|kuş|kıta|forest|ocean|sea\b|mountain|river|"

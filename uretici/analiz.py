@@ -361,7 +361,7 @@ CONCEPT_NEUTRAL = ["a starry night sky", "the milky way", "a nebula in space", "
 CONCEPT_MIN = 0.6
 # which groups count in which kind of video (history videos may show buildings and people)
 CONCEPT_CATS = {"a building": ("sleep_space", "nature", "prehistory"), "city lights": ("sleep_space", "nature", "prehistory"),
-                "a person": None, "a collage": "all", "science fiction": ("nature", "prehistory", "history", "ancient")}
+                "a person": None, "a collage": "all", "science fiction": ("nature", "prehistory", "history", "ancient", "egypt")}
 
 
 def forbidden_concept(image_path, category):

@@ -35,8 +35,10 @@ TAGS = {
                    "rahatlatıcı, sakinleştirici anlatım, uykusuzluk, bilim anlatımı, derin zaman",
     "nature": "uyku için, derin uyku, uyurken dinle, doğa belgeseli, doğa sesleri, rahatlatıcı, sakinleştirici anlatım, "
               "uykusuzluk, bilim anlatımı, derin zaman",
+    "egypt": "uyku için, derin uyku, uyurken dinle, tarih belgeseli, antik mısır, firavun, mısır tarihi, "
+             "piramitler, rahatlatıcı, sakinleştirici anlatım, uykusuzluk, tarih anlatımı, derin zaman",
 }
-LISTS = {"sleep_space": "Uzay Serisi", "nature": "Doğa Serisi"}
+LISTS = {"sleep_space": "Uzay Serisi", "nature": "Doğa Serisi", "egypt": "Tarih Serisi"}
 
 
 def paket_fields(script):
@@ -177,7 +179,7 @@ def tr_title(s):
 def default_title(first_line, category):
     topic = tr_title(first_line.split(":")[0].strip()) if first_line else "Derin Zaman"
     rest = tr_title(first_line.split(":", 1)[1].strip()) if ":" in first_line else ""
-    kind = "Uzay" if category == "sleep_space" else "Doğa" if category == "nature" else "Belgesel"
+    kind = {"sleep_space": "Uzay", "nature": "Doğa", "egypt": "Tarih"}.get(category, "Belgesel")
     return f"{topic}: {rest} | Derin Uyku İçin Rahatlatıcı {kind} Anlatımı 🌙" if rest else \
         f"{topic} | Derin Uyku İçin Rahatlatıcı {kind} Anlatımı 🌙"
 
@@ -201,14 +203,15 @@ def write_upload_guide(vdir, stem, fields, sections, settings, first_line, log):
         if "Kaynaklar:" in txt:
             credits = ["Kaynaklar:"] + [l for l in txt.split("Kaynaklar:", 1)[1].splitlines() if l.startswith("•")]
     topic = tr_lower(first_line.split(":")[0].strip()).replace(" ", "")
-    tags_line = f"#uyku #derinuyku #{'uzay' if category == 'sleep_space' else 'doğa'} #{topic} #rahatlatıcı"
+    tags_line = f"#uyku #derinuyku #{ {'sleep_space': 'uzay', 'egypt': 'tarih'}.get(category, 'doğa') } #{topic} #rahatlatıcı"
     question = fields.get("yorum") or "Bir sonraki yolculuk nereye olsun? 🌙"
     desc = [hook, "", "🕰️ Bölümler", *chapters, "",
             "🎧 Kulaklıkla, düşük seste dinlemenizi öneririz.",
             "🔔 Yeni uyku yolculukları için abone olabilirsiniz.",
             f"💬 Yorumlarda buluşalım: Bu geceyi nereden dinliyorsunuz? {question}", "",
             "Videoda kullanılan bilgiler genel ve basitleştirilmiş bir anlatımdır.",
-            "Seslendirme yapay zekâ sesiyle yapılmıştır.", "", tags_line, "", *credits]
+            "Seslendirme yapay zekâ sesiyle yapılmıştır."
+        + (" Bazı görseller yapay zekâ ile üretilmiş canlandırmalardır." if category == "egypt" else ""), "", tags_line, "", *credits]
     desc_txt = "\n".join(desc).strip()
     if len(desc_txt) > 5000:
         log(f"UYARI: açıklama {len(desc_txt)} karakter (YouTube sınırı 5000)")
