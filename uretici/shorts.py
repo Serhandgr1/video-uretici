@@ -283,6 +283,30 @@ def speech_onset(voice, lo, hi, level_db=-45):
     return max(0.0, lo) + loud[0] * 0.01 if len(loud) else None
 
 
+def pause_after(voice, t, span, level_db=-45, min_quiet=0.15):
+    """(start, end) of the first pause of at least min_quiet seconds after t in the narration: the end of a
+    sentence (Whisper often puts a word's end a little early, so the word itself must not count as the
+    next sentence). end = where the voice starts again, or the end of the span. None: no pause."""
+    import numpy as np
+    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(0.0, t):.3f}", "-t", f"{span:.3f}", "-i", str(voice),
+                        "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], capture_output=True)
+    x = np.frombuffer(r.stdout, np.int16).astype(np.float32) / 32768
+    n = len(x) // 160
+    if n < 2:
+        return None
+    quiet = 20 * np.log10(np.sqrt((x[:n * 160].reshape(n, 160) ** 2).mean(axis=1)) + 1e-9) <= level_db
+    need, run_ = int(min_quiet / 0.01), 0
+    for i, q in enumerate(quiet):
+        run_ = run_ + 1 if q else 0
+        if run_ == need:
+            a = i - need + 1
+            b = a
+            while b < n and quiet[b]:
+                b += 1
+            return max(0.0, t) + a * 0.01, max(0.0, t) + b * 0.01
+    return None
+
+
 def pieces_of(c, tail):
     """Pieces of the video to keep: speech, with long pauses shortened; then 'tail' seconds for the end card.
     The Short starts at the quietest moment between the word before and its first word (a fixed lead-in
@@ -308,6 +332,13 @@ def pieces_of(c, tail):
             pieces.append([w[1] - KEEP_GAP / 2, w[2]])
         else:
             pieces[-1][1] = max(pieces[-1][1], w[2])
+    # where the voice must stop: in the quiet before the next sentence of the narration (the end card's
+    # 'tail' seconds would otherwise play the start of that sentence and fade it out mid-word)
+    last = words[-1][2]
+    c["speech_end"] = last + 0.3
+    if c.get("voice"):
+        gap = pause_after(c["voice"], last - 0.1, 3.0 + tail)
+        c["speech_end"] = quietest(c["voice"], gap[0], gap[1]) if gap else last + 0.4
     pieces[-1][1] += tail
     return pieces
 
@@ -537,7 +568,9 @@ def render(c, video, out, channel, n, tmp, title=None, speed=1.12, clips=None):
         if not own:
             g.append(f"[0:v]trim={a:.3f}:{b:.3f},setpts=PTS-STARTPTS[v{i}]")
         g.append(f"[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,"
-                 f"afade=t=in:d={0.1 if i == 0 else 0.04},afade=t=out:st={max(0.0, b - a - 0.04):.3f}:d=0.04[a{i}]")
+                 f"afade=t=in:d={0.1 if i == 0 else 0.04},afade=t=out:st={max(0.0, b - a - 0.04):.3f}:d=0.04"
+                 + (f",afade=t=out:st={max(0.0, c['speech_end'] - a - 0.12):.3f}:d=0.12" if i == len(pieces) - 1 else "")
+                 + f"[a{i}]")
         cat += f"[v{i}][a{i}]"
         acat += f"[a{i}]"
     if own:
