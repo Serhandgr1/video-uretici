@@ -196,6 +196,32 @@ def mmss(sec):
     return f"{sec // 3600}:{sec % 3600 // 60:02d}:{sec % 60:02d}" if sec >= 3600 else f"{sec // 60}:{sec % 60:02d}"
 
 
+def compact_credits(lines):
+    """'• title - author, CC BY 2.0 (commons.wikimedia.org/wiki/File:...)' lines -> one line per author and
+    licence ('• David Berkowitz: Luxor Temple at Night (18 görsel), CC BY 2.0, Wikimedia Commons'). Thirty
+    Commons photos took 6000 of the 5000 characters YouTube allows (Firavun, 21 Oct); title, author, source
+    and licence are all still named. Lines in another form are kept as they are."""
+    groups, other = {}, []
+    for line in lines:
+        s = line[1:].strip()
+        k = s.rfind(" (commons.wikimedia.org")
+        rest = s[:k] if k > 0 and s.endswith(")") else ""
+        if ", " not in rest or " - " not in rest.rsplit(", ", 1)[0]:
+            other.append(line)
+            continue
+        ta, lic = rest.rsplit(", ", 1)
+        title, author = ta.rsplit(" - ", 1)
+        title = re.sub(r"\s*\(\d+\)\s*$|\s*\(\d+\)(?=\s*-)", "", title).strip()   # Flickr numbers
+        groups.setdefault((author.strip(), lic.strip()), []).append(title)
+    out = []
+    for (author, lic), titles in groups.items():
+        names = list(dict.fromkeys(titles))
+        shown = "; ".join(names[:3]) + ("; ..." if len(names) > 3 else "")
+        count = f" ({len(titles)} görsel)" if len(titles) > 1 else ""
+        out.append(f"• {author}: {shown}{count}, {lic}, Wikimedia Commons")
+    return out + other
+
+
 def write_upload_guide(vdir, stem, fields, sections, settings, first_line, log):
     from uretici.ortak import duration
     category = settings.get("category", "")
@@ -208,7 +234,8 @@ def write_upload_guide(vdir, stem, fields, sections, settings, first_line, log):
         txt = gen.read_text(encoding="utf-8")
         chapters = re.findall(r"^\d+:\d\d(?::\d\d)? .+$", txt, re.M)
         if "Kaynaklar:" in txt:
-            credits = ["Kaynaklar:"] + [l for l in txt.split("Kaynaklar:", 1)[1].splitlines() if l.startswith("•")]
+            credits = ["Kaynaklar:"] + compact_credits(
+                [l for l in txt.split("Kaynaklar:", 1)[1].splitlines() if l.startswith("•")])
     topic = tr_lower(first_line.split(":")[0].strip()).replace(" ", "")
     tags_line = f"#uyku #derinuyku #{ {'sleep_space': 'uzay', 'egypt': 'tarih'}.get(category, 'doğa') } #{topic} #rahatlatıcı"
     question = fields.get("yorum") or "Bir sonraki yolculuk nereye olsun? 🌙"
