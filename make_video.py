@@ -906,7 +906,7 @@ def main():
             if groups:
                 plan = plan_matched(groups, durs, a.max_clip, a.xfade, firsts, lens, opening)
                 print(f"[{s['num']}] pictures matched to {len(groups)} paragraph(s): "
-                      + "  ".join(f"{t0 / 60:.0f}:{t0 % 60:02.0f} {len(cl)}" for t0, _, cl in groups))
+                      + "  ".join(f"{int(t0 // 60)}:{int(t0 % 60):02d} {len(cl)}" for t0, _, cl in groups))
             else:
                 plan = plan_section(length, clips, durs, a.max_clip, a.xfade, firsts, lens, opening=opening)
             t_shot = t_section

@@ -216,10 +216,15 @@ def from_sentence(sents, start, target, longest):
     """A Short that starts at the sentence you name (its first words are enough), for a moment the hook
     score would not pick ('Güneş hiçbir zaman sönmez' has no numbers in it). -> candidate, or None"""
     key = norm(re.sub(r"[^\w\s]", "", start)).split()
-    for i, s in enumerate(sents):
-        words = norm(re.sub(r"[^\w\s]", "", s["text"])).split()
-        if words[:len(key)] != key:
-            continue
+
+    def has(words, inside):
+        if words[:len(key)] == key:
+            return True                         # a very short sentence is joined to the next one ('Sonra makyaj
+        return inside and any(words[j:j + len(key)] == key for j in range(1, len(words)))   # gelirdi. Gözlerin ...')
+    hits = [i for i, s in enumerate(sents) if has(norm(re.sub(r"[^\w\s]", "", s["text"])).split(), False)] or \
+           [i for i, s in enumerate(sents) if has(norm(re.sub(r"[^\w\s]", "", s["text"])).split(), True)]
+    for i in hits[:1]:
+        s = sents[i]
         parts, talk = [s], s["end"] - s["start"]
         for nx in sents[i + 1:]:
             d = nx["end"] - nx["start"]
