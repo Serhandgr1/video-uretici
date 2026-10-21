@@ -63,7 +63,7 @@ from uretici.analiz import (MODERN_OBJECTS, OBJECTS, Objects, Quality, STYLE, St
 from uretici.kaynaklar import (meta_from_cache, previously_used, record_video, save_to_library)
 from uretici.toplama import (gather_clips, local_clips)
 from uretici.muzik import (build_ambient_track, build_music_bed, combine_beds, drone_source, loudnorm_2pass, mix_layers, pick_ambient)
-from uretici.montaj import (MARK_SECS, PER_CLIP, ban_clips, best_offset, build_section, cleanup, extend_video, final_check, plan_section)
+from uretici.montaj import (MARK_SECS, PER_CLIP, ban_clips, best_offset, build_section, cleanup, extend_video, final_check, match_paragraphs, plan_matched, plan_section)
 
 REVIEW = None           # onayli_video.py puts its approval page here; None = fully automatic
 
@@ -899,8 +899,16 @@ def main():
             lens = {c: PER_CLIP[clip_id(c)] for c in clips if (PER_CLIP.get(clip_id(c)) or 0) > 0.5}
             firsts = {c: best_offset(c, durs[c], lens.get(c, a.max_clip), section_style(s), work)
                       for c in clips} if a.best_part else {}
-            plan = plan_section(length, clips, durs, a.max_clip, a.xfade, firsts, lens,
-                                opening=60.0 if t_section == 0 else 0.0)   # first minute: short shots
+            opening = 60.0 if t_section == 0 else 0.0                      # first minute: short shots
+            # [gorsel: ...] notes in the script: each paragraph shows the chosen clips that match it
+            groups = match_paragraphs(clips, s.get("cues"), PARA_START.get(s["num"], {}), length, durs, lens,
+                                      a.max_clip, work)
+            if groups:
+                plan = plan_matched(groups, durs, a.max_clip, a.xfade, firsts, lens, opening)
+                print(f"[{s['num']}] pictures matched to {len(groups)} paragraph(s): "
+                      + "  ".join(f"{t0 / 60:.0f}:{t0 % 60:02.0f} {len(cl)}" for t0, _, cl in groups))
+            else:
+                plan = plan_section(length, clips, durs, a.max_clip, a.xfade, firsts, lens, opening=opening)
             t_shot = t_section
             for c, _, dd in plan:
                 timeline.append((t_shot, t_shot + dd, c, s["num"]))

@@ -368,6 +368,9 @@ def parse_header(h):
     return title, video, ambient, look, not_look, sid, chapter
 
 
+CUE = "\x01"      # marks a [gorsel: ...] picture note inside a section while the script is read
+
+
 def parse_script(path):
     raw = [clean_md(l) for l in Path(path).read_text(encoding="utf-8-sig").splitlines()]
 
@@ -389,6 +392,10 @@ def parse_script(path):
                 key, sep, val = part.partition(":")
                 if sep:
                     SETTINGS[norm(key).strip().replace("-", "_").replace(" ", "_")] = val.strip()
+            continue
+        if h is not None and re.match(r"^\s*g[öo]rsel\s*:", h, re.I):
+            if cur is not None:                     # [gorsel: the Nile at sunrise] - never spoken; the montaj
+                cur["lines"].append(CUE + h.split(":", 1)[1].strip())   # puts the matching clips here
             continue
         if h is not None and re.match(r"^\s*PAKET\b", h, re.I):
             continue                                # [PAKET ...] lines are for paket_yap.bat (title, cover, Shorts)
@@ -428,14 +435,24 @@ def parse_script(path):
         else:
             out.append(dict(sec, text=text))
     for s in out:                                   # '§28 / 100§ Venüs ...': shown on screen, never spoken
-        paras, marks = [], []
-        for i, p in enumerate(x for x in s["text"].split("\n\n") if x.strip()):
+        paras, marks, cues, pending = [], [], {}, None
+        for p in (x for x in s["text"].split("\n\n") if x.strip()):
+            lines = p.split("\n")
+            notes = [l[len(CUE):].strip() for l in lines if l.startswith(CUE)]
+            if notes:                               # (text without notes stays byte for byte the same:
+                p = "\n".join(l for l in lines if not l.startswith(CUE)).strip()   # the resume keys use it)
+            pending = notes[-1] if notes else pending
+            if not p:
+                continue                            # a picture note on a line of its own
+            i = len(paras)
+            if pending:
+                cues[i], pending = pending, None
             m = re.match(r"\s*§\s*([^§]{1,20}?)\s*§\s*", p)
             if m:
                 marks.append((i, m.group(1)))
                 p = p[m.end():]
             paras.append(p)
-        s["text"], s["marks"] = "\n\n".join(paras), marks
+        s["text"], s["marks"], s["cues"] = "\n\n".join(paras), marks, cues
     seen = set()
     for n, s in enumerate(out, 1):
         s["num"] = n

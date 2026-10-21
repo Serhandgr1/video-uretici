@@ -103,8 +103,15 @@ def run_step(name, cmd, log, logfile):
     return False
 
 
+GORSEL_LINE = re.compile(r"^\ufeff?\s*\[\s*g[öo]rsel\s*:", re.I)
+
+
 def file_hash(path):
-    return hashlib.md5(Path(path).read_bytes()).hexdigest()[:12]
+    """Hash of the script without its [gorsel: ...] lines: picture notes added later only change the montaj,
+    they must not start the voice and the clip search again."""
+    raw = Path(path).read_bytes()
+    kept = [l for l in raw.splitlines(keepends=True) if not GORSEL_LINE.match(l.decode("utf-8", "ignore"))]
+    return hashlib.md5(b"".join(kept)).hexdigest()[:12]
 
 
 def best_cover_clip(vdir):

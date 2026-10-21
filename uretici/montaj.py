@@ -15,7 +15,7 @@ import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 from .ortak import (STILL_SECS, APPROVED, BLOCKED, CLIP_START, FPS, IMG_EXT, LOCKS, META, PROBES, SHARED_N, TRUSTED, WORKERS, chosen_clip_ids, clip_id, frames, run, short_hash, venc, write_list)
-from .analiz import (STYLE, brightness, clip_frames, forbidden_concept, forbidden_objects, ocr_engine)
+from .analiz import (STYLE, brightness, clip_frames, forbidden_concept, forbidden_objects, ocr_engine, picture_vec)
 from .muzik import (measure_lufs)
 
 
@@ -212,6 +212,81 @@ def plan_section(length, clips, durs, max_clip, xfade, firsts=None, lens=None, o
         plan.append((c, CLIP_START.get(c, 0.0) + ss, d))
         offs[c] = ss + d
         t += d
+    return plan
+
+
+MIN_PARA = 8.0         # a paragraph shorter than this shares the pictures of the one before it
+
+
+def match_paragraphs(clips, cues, starts, length, durs, lens, max_clip, work):
+    """Which chosen clips go under which paragraph. cues: {paragraph index: English picture note} from the
+    script's [gorsel: ...] lines, starts: {paragraph index: seconds from the section start}. CLIP compares
+    every clip with every note; a clip goes to the paragraph it matches best (compared with the other
+    paragraphs, so a clip that matches everything a little does not take them all), until that paragraph's
+    time is full. -> [(start, end, [clips, best first])] in time order, or None (no notes / no model)."""
+    if not cues or not starts or not STYLE or not clips:
+        return None
+    import numpy as np
+    idx = sorted(starts)
+    first, cur, spans = cues[min(cues)], None, []
+    for k, i in enumerate(idx):
+        t0 = 0.0 if k == 0 else min(starts[i], length)
+        t1 = length if k + 1 == len(idx) else min(starts[idx[k + 1]], length)
+        cur = cues.get(i, cur) or first             # a paragraph without a note continues the one before
+        if spans and (t1 - t0 < MIN_PARA or spans[-1][1] - spans[-1][0] < MIN_PARA):
+            spans[-1][1] = t1                       # too short for its own pictures: joined with the one before
+            continue
+        spans.append([t0, t1, cur])
+    if len(spans) < 2:
+        return None
+    vecs = {c: picture_vec(c, work) for c in clips}
+    ok = [c for c in clips if vecs[c] is not None]
+    if not ok:
+        return None
+    sim = np.stack([vecs[c] for c in ok]) @ STYLE[0].texts([n for _, _, n in spans]).T
+    sim = sim - sim.mean(axis=1, keepdims=True)
+
+    def secs(c):
+        return min(STILL_SECS[0], max_clip) if c.suffix.lower() in IMG_EXT else min(lens.get(c, max_clip), durs[c])
+    need = [t1 - t0 for t0, t1, _ in spans]
+    have, groups, placed = [0.0] * len(spans), [[] for _ in spans], set()
+
+    def put(ci, pi):
+        placed.add(ci)
+        have[pi] += secs(ok[ci])
+        groups[pi].append((sim[ci, pi], ok[ci]))
+    for ci, pi in sorted(np.ndindex(sim.shape), key=lambda x: -sim[x]):
+        if ci not in placed and not groups[pi]:     # first every paragraph gets its own best clip
+            put(ci, pi)
+    for ci in sorted(set(range(len(ok))) - placed, key=lambda c: -sim[c].max()):
+        # then the rest, each to the best-matching paragraph that still has time to fill (none: the best one)
+        open_ = [pi for pi in range(len(spans)) if have[pi] < need[pi]]
+        put(ci, max(open_ or range(len(spans)), key=lambda pi: sim[ci, pi]))
+    for c in clips:                                 # no fingerprint (rare): to the emptiest paragraph
+        if vecs[c] is None:
+            pi = min(range(len(spans)), key=lambda k: have[k] - need[k])
+            have[pi] += secs(c)
+            groups[pi].append((-9.0, c))
+    for pi, g in enumerate(groups):                 # a paragraph nothing matched: its best clip is shown again
+        if not g:
+            ci = int(np.argmax(sim[:, pi]))
+            g.append((sim[ci, pi], ok[ci]))
+    return [(t0, t1, [c for _, c in sorted(g, key=lambda x: -x[0])]) for (t0, t1, _), g in zip(spans, groups)]
+
+
+def plan_matched(groups, durs, max_clip, xfade, firsts, lens, opening=0.0):
+    """plan_section for each paragraph with its own clips, one after another. When a paragraph has more
+    clips than time, each one is shown shorter (not under 4 s), so every chosen clip is still seen."""
+    plan = []
+    for t0, t1, cl in groups:
+        span, own = t1 - t0, dict(lens)
+        base = {c: min(STILL_SECS[0], max_clip) if c.suffix.lower() in IMG_EXT else min(lens.get(c, max_clip), durs[c])
+                for c in cl}
+        total = sum(base.values())
+        if total > span:
+            for c in cl:
+                own[c] = max(4.0, base[c] * span / total)
+        plan += plan_section(span, cl, durs, max_clip, xfade, firsts, own, opening=max(0.0, opening - t0))
     return plan
 
 
