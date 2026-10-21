@@ -209,6 +209,10 @@ def plan_section(length, clips, durs, max_clip, xfade, firsts=None, lens=None, o
             short = min_seg - (rem - d)
             d = rem if (rem <= avail + 0.5 or d - short < min_seg) else d - short   # (0.5 s: frame rounding)
         d = min(rem, math.floor(d * FPS + 1e-6) / FPS)
+        if d <= 0:                              # less than one frame left: give it to the shot before
+            if plan:
+                plan[-1] = (plan[-1][0], plan[-1][1], plan[-1][2] + rem)
+            break
         plan.append((c, CLIP_START.get(c, 0.0) + ss, d))
         offs[c] = ss + d
         t += d
@@ -277,9 +281,15 @@ def match_paragraphs(clips, cues, starts, length, durs, lens, max_clip, work):
 def plan_matched(groups, durs, max_clip, xfade, firsts, lens, opening=0.0):
     """plan_section for each paragraph with its own clips, one after another. When a paragraph has more
     clips than time, each one is shown shorter (not under 4 s), so every chosen clip is still seen."""
-    plan = []
+    plan, done = [], 0.0
     for t0, t1, cl in groups:
-        span, own = t1 - t0, dict(lens)
+        # whole video frames: a paragraph boundary between two frames left a piece shorter than one frame,
+        # which plan_section rounded down to 0 s forever (MemoryError, Firavun 21 Oct)
+        end = round(t1 * FPS) / FPS
+        span, own = end - done, dict(lens)
+        done = end
+        if span <= 0:
+            continue
         base = {c: min(STILL_SECS[0], max_clip) if c.suffix.lower() in IMG_EXT else min(lens.get(c, max_clip), durs[c])
                 for c in cl}
         total = sum(base.values())
