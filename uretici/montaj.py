@@ -271,10 +271,18 @@ def match_paragraphs(clips, cues, starts, length, durs, lens, max_clip, work):
             pi = min(range(len(spans)), key=lambda k: have[k] - need[k])
             have[pi] += secs(c)
             groups[pi].append((-9.0, c))
-    for pi, g in enumerate(groups):                 # a paragraph nothing matched: its best clip is shown again
-        if not g:
-            ci = int(np.argmax(sim[:, pi]))
-            g.append((sim[ci, pi], ok[ci]))
+    def room(c):                                    # the longest a clip can stay on screen without starting over
+        return STILL_SECS[0] * STRETCH_STILL if c.suffix.lower() in IMG_EXT else min(durs[c], 3 * max_clip)
+    for pi, g in enumerate(groups):
+        # a paragraph whose clips cannot fill its time would show the same clip again and again: it also gets
+        # the next best-matching clips (not those of the paragraphs next to it, so nothing comes twice in a row)
+        near = {c for k in (pi - 1, pi + 1) if 0 <= k < len(groups) for _, c in groups[k]}
+        for ci in np.argsort(-sim[:, pi]):
+            if sum(room(c) for _, c in g) >= need[pi]:
+                break
+            c = ok[ci]
+            if all(c is not x for _, x in g) and c not in near:
+                g.append((sim[ci, pi] - 1.0, c))    # after the paragraph's own clips
     return [(t0, t1, [c for _, c in sorted(g, key=lambda x: -x[0])]) for (t0, t1, _), g in zip(spans, groups)]
 
 
