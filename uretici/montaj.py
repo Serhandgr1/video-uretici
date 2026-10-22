@@ -142,7 +142,7 @@ def best_offset(c, d, win, style, work):
     return PROBES[key]
 
 
-STRETCH_STILL = 1.5     # a photo may stay up to 1.5x its normal time when a section is short of footage
+STRETCH_STILL = 2.0     # a photo may stay up to 2x its normal time (slow zoom) when a section is short of footage
 
 
 def stretch(length, clips, durs, max_clip, offs, lens):
@@ -250,9 +250,10 @@ def match_paragraphs(clips, cues, starts, length, durs, lens, max_clip, work):
     sim = np.stack([vecs[c] for c in ok]) @ STYLE[0].texts([n for _, _, n in spans]).T
     sim = sim - sim.mean(axis=1, keepdims=True)
 
-    def secs(c):
-        return min(STILL_SECS[0], max_clip) if c.suffix.lower() in IMG_EXT else min(lens.get(c, max_clip), durs[c])
-    need = [t1 - t0 for t0, t1, _ in spans]
+    def room(c):                                    # the longest a clip can stay on screen without starting over
+        return STILL_SECS[0] * STRETCH_STILL if c.suffix.lower() in IMG_EXT else min(durs[c], 3 * max_clip)
+    secs = room       # a paragraph counts as full by what its clips CAN show: otherwise clips are borrowed from
+    need = [t1 - t0 for t0, t1, _ in spans]     # other paragraphs and the same few come back again and again
     have, groups, placed = [0.0] * len(spans), [[] for _ in spans], set()
 
     def put(ci, pi):
@@ -271,18 +272,19 @@ def match_paragraphs(clips, cues, starts, length, durs, lens, max_clip, work):
             pi = min(range(len(spans)), key=lambda k: have[k] - need[k])
             have[pi] += secs(c)
             groups[pi].append((-9.0, c))
-    def room(c):                                    # the longest a clip can stay on screen without starting over
-        return STILL_SECS[0] * STRETCH_STILL if c.suffix.lower() in IMG_EXT else min(durs[c], 3 * max_clip)
+    uses = {c: sum(1 for g in groups for _, x in g if x is c) for c in clips}
     for pi, g in enumerate(groups):
-        # a paragraph whose clips cannot fill its time would show the same clip again and again: it also gets
-        # the next best-matching clips (not those of the paragraphs next to it, so nothing comes twice in a row)
+        # a paragraph whose clips still cannot fill its time would show the same clip again and again: it also
+        # gets clips of other paragraphs - the least used first, then the best matching (never those of the
+        # paragraphs next to it, so nothing comes twice in a row)
         near = {c for k in (pi - 1, pi + 1) if 0 <= k < len(groups) for _, c in groups[k]}
-        for ci in np.argsort(-sim[:, pi]):
+        for ci in sorted(range(len(ok)), key=lambda k: (uses[ok[k]], -sim[k, pi])):
             if sum(room(c) for _, c in g) >= need[pi]:
                 break
             c = ok[ci]
             if all(c is not x for _, x in g) and c not in near:
                 g.append((sim[ci, pi] - 1.0, c))    # after the paragraph's own clips
+                uses[c] += 1
     return [(t0, t1, [c for _, c in sorted(g, key=lambda x: -x[0])]) for (t0, t1, _), g in zip(spans, groups)]
 
 
