@@ -25,7 +25,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from .metin import SETTINGS, parse_script
-from .ortak import GPU, HERE, duration, keep_awake, norm, run, venc
+from .ortak import GPU, HERE, IMG_EXT, duration, keep_awake, norm, run, venc
 from .ses import sentences, whisper
 
 W, H = 1080, 1920
@@ -595,7 +595,10 @@ def render(c, video, out, channel, n, tmp, title=None, speed=1.12, clips=None):
             t += d
         sc = ""
         for i, (f, ss, d) in enumerate(shots):
-            extra += ["-ss", f"{ss:.3f}", "-t", f"{d + 0.3:.3f}", "-i", str(f)]
+            if Path(f).suffix.lower() in IMG_EXT:   # a photo (e.g. NASA's Pale Blue Dot): held for the shot
+                extra += ["-loop", "1", "-t", f"{d + 0.3:.3f}", "-i", str(f)]
+            else:
+                extra += ["-ss", f"{ss:.3f}", "-t", f"{d + 0.3:.3f}", "-i", str(f)]
             g.append(f"[{2 + i}:v]trim=duration={d:.3f},setpts=PTS-STARTPTS,"
                      f"scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30,setsar=1,"
                      f"format=yuv420p[s{i}]")
@@ -751,7 +754,9 @@ def main(argv=None):
         c["voice"] = vdir / "ses" / "ses_tam.wav"   # the narration alone: where to cut without catching a word
         out = sdir / f"short_{n:02d}.mp4"
         own = (a.titles.split("|") + [""] * 20)[n - 1].strip() if a.titles else ""
-        clips = [] if a.same_picture else striking_clips(c, vdir)
+        # with [gorsel: ...] notes the long video already shows, under each paragraph, the clips that match it:
+        # the Short keeps that picture (the section's most colourful clips had nothing to do with the words)
+        clips = [] if a.same_picture or c["parts"][0]["sec"].get("cues") else striking_clips(c, vdir)
         same = sum(1 for x in picked[:n - 1] if x["parts"][0]["sec"] is c["parts"][0]["sec"])
         if clips and same:                      # another Short of this section came before: start elsewhere
             k = (same * 3) % len(clips)
