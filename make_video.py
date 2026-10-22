@@ -624,13 +624,15 @@ def main():
             if gone:
                 print(f"[{n}] {len(gone)} of your clips taken out by the checks (see blocklist.txt); "
                       f"the others are shown a bit longer - goruntu_bul.bat ... --sections {n} to pick others")
-            twice = [c for c in files if clip_id(c) in earlier]
-            if twice and len(files) - len(twice) >= 6:  # the same clip in several sections looks repetitive
-                files = [c for c in files if c not in twice]
-                print(f"[{n}] {len(twice)} clip(s) already used in an earlier section left out")
             def secs_of(c):
                 return (min(STILL_SECS[0], a.max_clip) if c.suffix.lower() in IMG_EXT
                         else min(PER_CLIP.get(clip_id(c)) or a.max_clip, a.max_clip))
+            twice = [c for c in files if clip_id(c) in earlier]
+            # a clip of an earlier section is left out only when the section is full without it: one clip seen
+            # once in two sections is far better than a section of 6 clips each shown three times (Firavun, 22 Oct)
+            if twice and sum(secs_of(c) for c in files if c not in twice) >= d["length"]:
+                files = [c for c in files if c not in twice]
+                print(f"[{n}] {len(twice)} clip(s) already used in an earlier section left out")
             have = sum(secs_of(c) for c in files)
             added = []
             if files and have < d["length"] * 0.8:
