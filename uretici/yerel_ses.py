@@ -31,12 +31,12 @@ def model():
 
 def speak(text, ref, out, exaggeration=0.4, cfg_weight=0.5, temperature=0.7):
     """One piece of text (a sentence or a short paragraph) -> out.wav in the voice of ref."""
-    import torchaudio
+    import soundfile as sf
     m = model()
     wav = m.generate(text, language_id="tr", audio_prompt_path=str(ref), exaggeration=exaggeration,
                      cfg_weight=cfg_weight, temperature=temperature)
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    torchaudio.save(str(out), wav, m.sr)
+    sf.write(str(out), wav.squeeze(0).detach().cpu().numpy(), m.sr)     # (torchaudio.save needs torchcodec)
     return out
 
 
