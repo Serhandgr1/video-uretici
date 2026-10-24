@@ -33,7 +33,8 @@ from urllib.parse import parse_qs, unquote, urlparse
 import make_video as mv
 
 MAX_CANDIDATES = 12          # cards per section when the page opens
-AI_PER_PARA = 2              # AI pictures drawn for every paragraph with a picture note
+AI_PER_PARA = 1              # AI pictures drawn for a paragraph whose stock clips do not match its note
+AI_GOOD_STOCK = 0.29         # CLIP closeness to the note from which a stock clip counts as matching
 MY_CLIPS = {}                # section number -> clips you uploaded
 PARA_PICKS = {}              # section id -> {clip id: paragraph index} chosen on this page
 
@@ -173,20 +174,27 @@ class Page:
         if not ai_gorsel.available():
             return
         work = Path(self.ctx["work"])
-        items, where = [], []
+        items, where, skipped = [], [], 0
         for i, sl in enumerate(self.paras):
-            s = self.secs[i]["s"]
+            s, d = self.secs[i]["s"], self.secs[i]
             for x in sl:
                 note = (s.get("cues") or {}).get(x["p"])
                 if not note:
                     continue
+                # only where stock has nothing that looks like the note (scores = CLIP closeness to the note)
+                best = max([d["scores"].get(c, 0.0) for c in x["cards"]] or [0.0])
+                if len([c for c in x["cards"] if d["scores"].get(c, 0.0) >= AI_GOOD_STOCK]) >= 2:
+                    skipped += 1
+                    continue
+                x["ai_why"] = "stokta uygun görüntü yok" if not x["cards"] else f"stok zayıf (en iyi uyum {best:.2f})"
                 for v in range(per_para):
                     out = work / "footage" / f"ai_{mv.short_hash(ai_gorsel.STYLE, note, v)}.png"
                     items.append((note, out, 1000 + 97 * x["p"] + v))
                     where.append((i, x, out, note))
+        print(f"AI pictures: {len(items)} paragraph(s) need one, {skipped} have good stock")
         if not items:
             return
-        print(f"AI pictures: {len(items)} ({per_para} per paragraph) - the graphics card is busy until they are done")
+        print("  the graphics card is busy until they are done")
         try:
             with ai_gorsel.Comfy():
                 ai_gorsel.make_all(items)

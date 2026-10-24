@@ -33,8 +33,8 @@ CLIP_L = "clip_l.safetensors"
 VAE = "ae.safetensors"
 UPSCALER = "RealESRGAN_x4plus.pth"   # BSD-3: free for commercial use; adds detail instead of blurring
 OUT_W, OUT_H = 3840, 2160            # stored size: what the montaj uses for photos (slow zoom stays sharp)
-W, H = 1344, 768            # ~16:9, what FLUX draws well; scaled to 1920x1080 in the video
-STEPS = 4                   # schnell is made for 1-4 steps
+W, H = 1024, 576             # drawn at this size (3x faster than 1344x768, same look), then upscaled to 4K
+STEPS = 3                   # schnell: 3 steps looked the same as 4 in the test, 25% faster
 # the same look for every picture of a video, so they read as one film
 STYLE = ("cinematic film still, photorealistic, ancient Egypt around 1300 BC, warm oil-lamp and golden hour light, "
          "soft shadows, rich detail, shallow depth of field, muted earthy colours, no text, no letters, no watermark")
