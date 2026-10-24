@@ -222,25 +222,28 @@ def plan_section(length, clips, durs, max_clip, xfade, firsts=None, lens=None, o
 MIN_PARA = 8.0         # a paragraph shorter than this shares the pictures of the one before it
 
 
-def match_paragraphs(clips, cues, starts, length, durs, lens, max_clip, work):
+def match_paragraphs(clips, cues, starts, length, durs, lens, max_clip, work, forced=None):
     """Which chosen clips go under which paragraph. cues: {paragraph index: English picture note} from the
     script's [gorsel: ...] lines, starts: {paragraph index: seconds from the section start}. CLIP compares
     every clip with every note; a clip goes to the paragraph it matches best (compared with the other
     paragraphs, so a clip that matches everything a little does not take them all), until that paragraph's
-    time is full. -> [(start, end, [clips, best first])] in time order, or None (no notes / no model)."""
+    time is full. forced: {clip: paragraph index} - clips you chose on the approval page under a paragraph
+    go there, before anything is matched. -> [(start, end, [clips, best first])] in time order, or None."""
     if not cues or not starts or not STYLE or not clips:
         return None
     import numpy as np
     idx = sorted(starts)
-    first, cur, spans = cues[min(cues)], None, []
+    first, cur, spans, span_of = cues[min(cues)], None, [], {}
     for k, i in enumerate(idx):
         t0 = 0.0 if k == 0 else min(starts[i], length)
         t1 = length if k + 1 == len(idx) else min(starts[idx[k + 1]], length)
         cur = cues.get(i, cur) or first             # a paragraph without a note continues the one before
         if spans and (t1 - t0 < MIN_PARA or spans[-1][1] - spans[-1][0] < MIN_PARA):
             spans[-1][1] = t1                       # too short for its own pictures: joined with the one before
+            span_of[i] = len(spans) - 1
             continue
         spans.append([t0, t1, cur])
+        span_of[i] = len(spans) - 1
     if len(spans) < 2:
         return None
     vecs = {c: picture_vec(c, work) for c in clips}
@@ -260,8 +263,13 @@ def match_paragraphs(clips, cues, starts, length, durs, lens, max_clip, work):
         placed.add(ci)
         have[pi] += secs(ok[ci])
         groups[pi].append((sim[ci, pi], ok[ci]))
+    for ci, c in enumerate(ok):                     # your choice per paragraph comes first, kept in front
+        p = (forced or {}).get(c)
+        if p is not None and p in span_of:
+            put(ci, span_of[p])
+            groups[span_of[p]][-1] = (sim[ci, span_of[p]] + 10.0, c)
     for ci, pi in sorted(np.ndindex(sim.shape), key=lambda x: -sim[x]):
-        if ci not in placed and not groups[pi]:     # first every paragraph gets its own best clip
+        if ci not in placed and not groups[pi]:     # then every paragraph gets its own best clip
             put(ci, pi)
     for ci in sorted(set(range(len(ok))) - placed, key=lambda c: -sim[c].max()):
         # then the rest, each to the best-matching paragraph that still has time to fill (none: the best one)

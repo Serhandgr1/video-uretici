@@ -435,7 +435,7 @@ def parse_script(path):
         else:
             out.append(dict(sec, text=text))
     for s in out:                                   # '§28 / 100§ Venüs ...': shown on screen, never spoken
-        paras, marks, cues, pending = [], [], {}, None
+        paras, marks, cues, terms, pending = [], [], {}, {}, None
         for p in (x for x in s["text"].split("\n\n") if x.strip()):
             lines = p.split("\n")
             notes = [l[len(CUE):].strip() for l in lines if l.startswith(CUE)]
@@ -446,13 +446,20 @@ def parse_script(path):
                 continue                            # a picture note on a line of its own
             i = len(paras)
             if pending:
-                cues[i], pending = pending, None
+                # '[gorsel: a kohl-lined eye | ara: kohl eye makeup, egyptian cosmetic jar]': the part after
+                # 'ara:' is what the clip search looks for under this paragraph (short stock-site words)
+                note, _, ara = pending.partition("|")
+                ara = re.sub(r"^\s*ara\s*:", "", ara, flags=re.I)
+                cues[i] = note.strip()
+                if ara.strip():
+                    terms[i] = [t.strip() for t in ara.split(",") if t.strip()]
+                pending = None
             m = re.match(r"\s*§\s*([^§]{1,20}?)\s*§\s*", p)
             if m:
                 marks.append((i, m.group(1)))
                 p = p[m.end():]
             paras.append(p)
-        s["text"], s["marks"], s["cues"] = "\n\n".join(paras), marks, cues
+        s["text"], s["marks"], s["cues"], s["cue_terms"] = "\n\n".join(paras), marks, cues, terms
     seen = set()
     for n, s in enumerate(out, 1):
         s["num"] = n

@@ -66,6 +66,7 @@ from uretici.muzik import (build_ambient_track, build_music_bed, combine_beds, d
 from uretici.montaj import (MARK_SECS, PER_CLIP, ban_clips, best_offset, build_section, cleanup, extend_video, final_check, match_paragraphs, plan_matched, plan_section)
 
 REVIEW = None           # onayli_video.py puts its approval page here; None = fully automatic
+PARA_CHOICE = {}        # section id -> {clip id: paragraph index} chosen under a paragraph on the approval page
 
 
 LEGACY = {}             # old saved files keyed by section number: number -> content key of that section
@@ -595,6 +596,7 @@ def main():
         saved = json.loads(f.read_text(encoding="utf-8"))
         # (a card that showed '0 sn' on the approval page sent 0: that means 'not measured', not 'do not show')
         PER_CLIP.update({k: float(v) for k, v in saved.get("_lens", {}).items() if float(v or 0) > 0.5})
+        PARA_CHOICE.update(saved.get("_para", {}))
         if saved.get("_music") is False and a.music != "none":
             a.music = "none"                        # you switched the music off on the approval page
             print("music: off (as chosen on the approval page)")
@@ -903,8 +905,11 @@ def main():
                       for c in clips} if a.best_part else {}
             opening = 60.0 if t_section == 0 else 0.0                      # first minute: short shots
             # [gorsel: ...] notes in the script: each paragraph shows the chosen clips that match it
+            # clips you chose under a paragraph on the approval page (secim.json "_para") go to that paragraph
+            pmap = (PARA_CHOICE.get(s["id"]) or {})
+            forced = {c: pmap[clip_id(c)] for c in clips if clip_id(c) in pmap}
             groups = match_paragraphs(clips, s.get("cues"), PARA_START.get(s["num"], {}), length, durs, lens,
-                                      a.max_clip, work)
+                                      a.max_clip, work, forced)
             if groups:
                 plan = plan_matched(groups, durs, a.max_clip, a.xfade, firsts, lens, opening)
                 print(f"[{s['num']}] pictures matched to {len(groups)} paragraph(s): "

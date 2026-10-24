@@ -34,6 +34,12 @@ import make_video as mv
 
 MAX_CANDIDATES = 12          # cards per section when the page opens
 MY_CLIPS = {}                # section number -> clips you uploaded
+PARA_PICKS = {}              # section id -> {clip id: paragraph index} chosen on this page
+
+
+def base_id(c):
+    """The same id for a preview copy and its full-size file (any site): 'esa_x_preview' = 'esa_x_1920_cut'."""
+    return re.sub(r"_(preview|\d{3,4})(_cut)?$", "", Path(c).stem)
 
 
 def preview(clip, work):
@@ -101,9 +107,51 @@ class Page:
                         cards.insert(0, c)
                     if c not in d["clips"]:
                         d["clips"].append(c)
+        self.saved_para = saved.get("_para", {})      # clips chosen under a paragraph last time
+        self.saved_file = saved_file
+        self.paras = [[] for _ in secs]               # per section: [{"p", "text", "terms", "cards"}]
         self.done = threading.Event()
         self.choice = None
         self.lock = threading.Lock()
+
+    def search_paras(self, i, per_para=24.0):
+        """Section i has '[gorsel: ... | ara: ...]' notes: every such paragraph gets its own search with its own
+        words, so the page can show what will be on screen while that paragraph is spoken (the kohl paragraph
+        gets kohl, not the section's pyramids). Clips found for one paragraph are not offered again below."""
+        d, ctx = self.secs[i], self.ctx
+        s = d["s"]
+        terms = s.get("cue_terms") or {}
+        if not terms:
+            return
+        paras = [p for p in s["text"].split("\n\n") if p.strip()]
+        q = ctx["q"]
+        bad = mv.section_style(s)[1]
+        q.min_w = ctx["a"].min_width
+        shown = {c for cards in self.cards for c in cards} | {c for sl in self.paras for x in sl for c in x["cards"]}
+        mine = self.saved_para.get(s["id"], {})
+        for p, words in sorted(terms.items()):
+            note = (s.get("cues") or {}).get(p, "")
+            q.style = ([note] if note else mv.section_style(s)[0], bad)
+            print(f"[{s['num']}] paragraph {p + 1}: {', '.join(words)}")
+            mv.POOL_LOG.clear()
+            with self.lock:
+                mv.gather_clips(words, per_para, ctx["work"], ctx["sources"], ctx["keys"], q, ctx["max_clip"],
+                                shown, ctx["durs"], None, q.style, 2.0)
+            found = []
+            for score, c in sorted(mv.POOL_LOG, key=lambda x: -x[0]):
+                if c not in shown and c not in found:
+                    found.append(c)
+                    d["scores"][c] = score
+            for cid, pp in mine.items():              # your choice of an earlier run comes back here
+                if pp == p and not any(mv.clip_id(c) == cid for c in found):
+                    f = self.saved_file(cid)
+                    if f and not mv.blocked(f):
+                        found.insert(0, f)
+                        d["scores"].setdefault(f, 1.0)
+            shown.update(found)
+            text = " ".join(paras[p].split()[:28]) if p < len(paras) else ""
+            self.paras[i].append({"p": p, "text": text, "terms": ", ".join(words), "cards": found[:8]})
+            print(f"[{s['num']}] paragraph {p + 1}: {len(found[:8])} clip(s)")
 
     def file_id(self, path):
         fid = hashlib.md5(str(path).encode()).hexdigest()[:12]
@@ -134,7 +182,12 @@ class Page:
                         "terms": ", ".join(d["queries"]),
                         "cards": [self.card(c, d, c in d["clips"]) for c in self.cards[i]],
                         "old": [self.card(c, d, c in d["clips"]) for c in self.old[i]],
-                        "order": [self.file_id(c) for c in d["clips"]]})
+                        "order": [self.file_id(c) for c in d["clips"]],
+                        "paras": [{"p": x["p"], "text": x["text"], "terms": x["terms"],
+                                   "cards": [dict(self.card(c, d, mv.clip_id(c) in
+                                                            {k for k, v in self.saved_para.get(d["s"]["id"], {}).items()
+                                                             if v == x["p"]}), p=x["p"]) for c in x["cards"]]}
+                                  for x in self.paras[i]]})
         return out
 
     def retake(self, i):
@@ -228,6 +281,8 @@ section h2{margin:0 0 4px;font-size:17px}
 .cardx.on{border-color:var(--ok)}
 .cardx.old{border-style:dashed}
 .oldhead{margin:14px 0 6px;color:var(--muted);font-size:14px}
+.para{border-top:1px solid var(--line);padding:10px 0 12px}
+.ptext{font-size:15px;margin-bottom:2px}
 .cardx video,.cardx img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
 .meta{padding:6px 8px;font-size:12px;color:var(--muted)}
 .meta .w{color:var(--warn)}
@@ -332,10 +387,26 @@ S.forEach(sec=>{
    <button id="up${sec.i}">Kendi videomu / fotoğrafımı ekle</button>
    <input type="file" id="f${sec.i}" accept="video/*,image/*" style="display:none">
    <span class="hint" id="h${sec.i}">Arama terimleri: ${esc(sec.terms)}</span></div>
+   <div id="pp${sec.i}"></div>
+   <div class="oldhead" id="gh${sec.i}"></div>
    <div class="grid" id="g${sec.i}"></div>
    <div class="oldhead" id="oh${sec.i}"></div><div class="grid" id="o${sec.i}"></div>`;
   m.appendChild(box);
-  const g=box.querySelector('.grid');
+  const g=document.getElementById('g'+sec.i);
+  if(sec.paras && sec.paras.length){      // one row per paragraph: what is on screen while it is spoken
+    const pp=document.getElementById('pp'+sec.i);
+    sec.paras.forEach(x=>{
+      const b=document.createElement('div'); b.className='para';
+      b.innerHTML=`<div class="ptext"><b>Paragraf ${x.p+1}:</b> ${esc(x.text)} …</div>
+        <div class="hint">aranan: ${esc(x.terms)} — bu paragraf okunurken ekranda olmasını istediğini seç</div>
+        <div class="grid pgrid"></div>`;
+      pp.appendChild(b);
+      const pg=b.querySelector('.pgrid');
+      if(!x.cards.length) pg.innerHTML='<span class="hint">Bu paragraf için uygun klip bulunamadı.</span>';
+      x.cards.forEach(c=>{sec.cards.push(c);addCard(sec,c,pg,false)});
+    });
+    document.getElementById('gh'+sec.i).textContent='Bölümün genel adayları (paragrafa bağlı değil, montaj en uygun yere koyar):';
+  }
   sec.cards.forEach(c=>addCard(sec,c,g,false));
   if(sec.old.length){
     document.getElementById('oh'+sec.i).textContent='Daha önce kullandıklarımız (bu bölümle ilgili) — istersen tıklayıp ekle:';
@@ -381,7 +452,8 @@ document.getElementById('go').onclick=async()=>{
   if(short.length && !confirm('Şu bölümlerde görüntü yetmiyor, bazı klipler tekrar edecek: '+short.map(s=>s.num).join(', ')+'. Yine de devam?'))return;
   const body={music:document.getElementById('music').checked,
     sections:Object.fromEntries(S.map(s=>[s.i,s.order.filter(id=>s.cards.some(c=>c.id===id&&c.chosen))])),
-    lens:Object.fromEntries(S.flatMap(s=>s.cards.filter(c=>c.chosen&&!c.still).map(c=>[c.id,c.secs])))};
+    lens:Object.fromEntries(S.flatMap(s=>s.cards.filter(c=>c.chosen&&!c.still).map(c=>[c.id,c.secs]))),
+    para:Object.fromEntries(S.map(s=>[s.i,Object.fromEntries(s.cards.filter(c=>c.chosen&&c.p!==undefined).map(c=>[c.id,c.p]))]))};
   await fetch('/done',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
   m.style.display='none'; document.querySelector('header').style.display='none';
   document.getElementById('done').style.display='block';
@@ -488,6 +560,8 @@ def review(secs, ctx):
     seed = int(hashlib.md5("".join(s["text"] for s in ctx["sections"]).encode()).hexdigest()[:8], 16)
     music, _, note = mv.build_music_bed(total, a, work, ctx["fs_key"], seed) if a.music != "none" else (None, [], "")
     page = Page(secs, ctx)
+    for i in range(len(secs)):                        # paragraph searches ([gorsel: ... | ara: ...] notes)
+        page.search_paras(i)
     music_id = page.file_id(music) if music else ""
     page.data()                                       # makes all previews before the page opens
     server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(page, music_id))
@@ -508,7 +582,11 @@ def review(secs, ctx):
                 mv.PER_CLIP[mv.clip_id(page.files[x])] = float(seconds)
         picked = [page.files[x] for x in ids if x in page.files]
         removed = [c for c in d["clips"] if c not in picked]       # compared before the 4K swap
+        para_pick = {base_id(page.files[x]): p for x, p in choice.get("para", {}).get(str(i), {}).items()
+                     if x in page.files}
         picked = full_versions(picked, page.cards[i], ctx, d["s"]["num"])
+        if d["s"].get("cue_terms"):                   # paragraph choice, by the id of the file the video uses
+            PARA_PICKS[d["s"]["id"]] = {mv.clip_id(c): para_pick[base_id(c)] for c in picked if base_id(c) in para_pick}
         if picked:
             for c in removed:                         # you did not want it: not offered again in this run
                 mv.BLOCKED.append(c.stem.lower())
@@ -522,6 +600,8 @@ def review(secs, ctx):
         mv.remember_choice(saved, secs)
         saved["_lens"] = {**saved.get("_lens", {}), **mv.PER_CLIP}
         saved["_music"] = bool(choice.get("music", True))          # 'music on/off' on the page (montaj uses it)
+        saved["_para"] = {**saved.get("_para", {}), **PARA_PICKS}
+        mv.PARA_CHOICE.update(PARA_PICKS)
         page.choice_file.write_text(json.dumps(saved), encoding="utf-8")
     print("Thanks - building the video from your choice ...\n")
 
