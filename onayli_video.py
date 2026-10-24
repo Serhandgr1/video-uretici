@@ -112,6 +112,7 @@ class Page:
         self.saved_para = saved.get("_para", {})      # clips chosen under a paragraph last time
         self.saved_file = saved_file
         self.paras = [[] for _ in secs]               # per section: [{"p", "text", "terms", "cards"}]
+        self.comfy = None                             # ComfyUI, open only after a 'Yapay zeka ile üret' click
         self.done = threading.Event()
         self.choice = None
         self.lock = threading.Lock()
@@ -161,6 +162,68 @@ class Page:
             self.paras[i].append({"p": p, "text": text, "terms": ", ".join(words), "cards": found[:8]})
             print(f"[{s['num']}] paragraph {p + 1}: {len(found[:8])} clip(s)")
         q.style = keep_style
+
+    def para_slot(self, i, p):
+        return next(x for x in self.paras[i] if x["p"] == p)
+
+    def para_more(self, i, p, terms):
+        """'Bu paragraf için bul': a new search for one paragraph (its own words, or the ones you typed)."""
+        d, ctx = self.secs[i], self.ctx
+        x = self.para_slot(i, p)
+        words = [t.strip() for t in terms.split(",") if t.strip()] or [t.strip() for t in x["terms"].split(",")]
+        note = (d["s"].get("cues") or {}).get(p, "")
+        with self.lock:
+            q = ctx["q"]
+            keep = q.style
+            q.style = None
+            q.min_w = ctx["a"].min_width
+            shown = {c for cards in self.cards for c in cards} | {c for sl in self.paras for y in sl for c in y["cards"]}
+            print(f"[{d['s']['num']}] paragraph {p + 1}: searching {', '.join(words)}")
+            mv.POOL_LOG.clear()
+            mv.gather_clips(words, 30.0, ctx["work"], ctx["sources"], ctx["keys"], q, ctx["max_clip"], shown,
+                            ctx["durs"], None, None, 2.5)
+            q.style = keep
+            new = [c for c in dict.fromkeys(c for _, c in mv.POOL_LOG) if c not in shown]
+            if note and mv.STYLE and new:
+                t = mv.STYLE[0].texts([note])[0]
+                rank = {c: float(v @ t) if (v := mv.picture_vec(c, ctx["work"])) is not None else -1.0 for c in new}
+                new.sort(key=lambda c: -rank[c])
+                for c in new:
+                    d["scores"][c] = round(rank[c], 2)
+            x["cards"] += new
+        print(f"[{d['s']['num']}] paragraph {p + 1}: {len(new)} new clip(s)")
+        return {"cards": [dict(self.card(c, d, False), p=p) for c in new]}
+
+    def para_ai(self, i, p, prompt):
+        """'Yapay zeka ile üret': one picture drawn on this computer from the description you typed."""
+        d, ctx = self.secs[i], self.ctx
+        x = self.para_slot(i, p)
+        prompt = prompt.strip() or (d["s"].get("cues") or {}).get(p, "")
+        if not prompt:
+            return {"error": "Bir tarif yaz (İngilizce daha iyi anlaşılır)."}
+        try:
+            from uretici import ai_gorsel
+        except Exception as e:
+            return {"error": f"Yapay zeka görsel aracı yüklenemedi: {e}"}
+        if not ai_gorsel.available():
+            return {"error": "Yapay zeka görsel aracı kurulu değil."}
+        work = Path(ctx["work"])
+        n = sum(1 for c in x["cards"] if c.name.startswith("ai_"))
+        out = work / "footage" / f"ai_{mv.short_hash(ai_gorsel.STYLE, prompt, n)}.png"
+        with self.lock:                               # one picture at a time: the graphics card is never shared
+            try:
+                if self.comfy is None:                # opened on the first click, closed when you approve
+                    self.comfy = ai_gorsel.Comfy().__enter__()
+                ai_gorsel.make_all([(prompt, out, 2000 + 97 * p + n)])
+            except Exception as e:
+                return {"error": f"Görsel üretilemedi: {e}"}
+        ctx["durs"][out] = math.inf
+        mv.META[out] = {"source": "AI (FLUX.1 schnell, this computer)", "title": prompt, "credit": ""}
+        mv.TRUSTED.add(out)
+        d["scores"][out] = 1.0
+        x["cards"].insert(0, out)
+        print(f"[{d['s']['num']}] paragraph {p + 1}: AI picture made: {prompt[:60]}")
+        return {"card": dict(self.card(out, d, True), p=p)}
 
     def ai_pictures(self, per_para=AI_PER_PARA):
         """Pictures drawn on this computer (FLUX.1 schnell) for every paragraph that has a picture note: put in
@@ -241,6 +304,7 @@ class Page:
                         "old": [self.card(c, d, c in d["clips"]) for c in self.old[i]],
                         "order": [self.file_id(c) for c in d["clips"]],
                         "paras": [{"p": x["p"], "text": x["text"], "terms": x["terms"],
+                                   "note": (d["s"].get("cues") or {}).get(x["p"], ""), "why": x.get("ai_why", ""),
                                    "cards": [dict(self.card(c, d, mv.clip_id(c) in
                                                             {k for k, v in self.saved_para.get(d["s"]["id"], {}).items()
                                                              if v == x["p"]}), p=x["p"]) for c in x["cards"]]}
@@ -340,6 +404,7 @@ section h2{margin:0 0 4px;font-size:17px}
 .oldhead{margin:14px 0 6px;color:var(--muted);font-size:14px}
 .para{border-top:1px solid var(--line);padding:10px 0 12px}
 .ptext{font-size:15px;margin-bottom:2px}
+.prow{margin:6px 0}.prow input.pq{min-width:240px}.prow input.pai{min-width:360px;flex:1}
 .cardx video,.cardx img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
 .meta{padding:6px 8px;font-size:12px;color:var(--muted)}
 .meta .w{color:var(--warn)}
@@ -455,12 +520,37 @@ S.forEach(sec=>{
     sec.paras.forEach(x=>{
       const b=document.createElement('div'); b.className='para';
       b.innerHTML=`<div class="ptext"><b>Paragraf ${x.p+1}:</b> ${esc(x.text)} …</div>
-        <div class="hint">aranan: ${esc(x.terms)} — bu paragraf okunurken ekranda olmasını istediğini seç</div>
+        <div class="hint">aranan: ${esc(x.terms)} — bu paragraf okunurken ekranda olmasını istediğini seç
+        ${x.why?` · yapay zeka görseli üretildi (${esc(x.why)})`:''}</div>
+        <div class="row prow">
+          <input type="text" class="pq" placeholder="Bu paragraf için arama (İngilizce) — boş: aynı terimler">
+          <button class="pmore">Bu paragraf için bul</button>
+          <input type="text" class="pai" value="${esc(x.note||'')}" title="Yapay zeka tarifi (İngilizce)">
+          <button class="pgen">Yapay zeka ile üret</button>
+          <span class="hint pst"></span></div>
         <div class="grid pgrid"></div>`;
       pp.appendChild(b);
-      const pg=b.querySelector('.pgrid');
-      if(!x.cards.length) pg.innerHTML='<span class="hint">Bu paragraf için uygun klip bulunamadı.</span>';
+      const pg=b.querySelector('.pgrid'), st=b.querySelector('.pst');
+      if(!x.cards.length) pg.innerHTML='<span class="hint pnone">Bu paragraf için uygun klip bulunamadı.</span>';
       x.cards.forEach(c=>{sec.cards.push(c);addCard(sec,c,pg,false)});
+      b.querySelector('.pmore').onclick=async e=>{
+        const bt=e.target; bt.disabled=true; bt.textContent='Aranıyor…'; st.textContent='';
+        const q=encodeURIComponent(b.querySelector('.pq').value);
+        const j=await (await fetch(`/pmore?i=${sec.i}&p=${x.p}&q=${q}`,{method:'POST'})).json();
+        const none=pg.querySelector('.pnone'); if(none && j.cards.length) none.remove();
+        j.cards.forEach(c=>{sec.cards.push(c);addCard(sec,c,pg,true)});
+        st.textContent = j.cards.length ? `${j.cards.length} yeni klip (en başta)` : 'Yeni klip bulunamadı — başka kelime dene';
+        bt.disabled=false; bt.textContent='Bu paragraf için bul';
+      };
+      b.querySelector('.pgen').onclick=async e=>{
+        const bt=e.target; bt.disabled=true; bt.textContent='Üretiliyor… (~1,5 dk)'; st.textContent='';
+        const q=encodeURIComponent(b.querySelector('.pai').value);
+        const j=await (await fetch(`/pai?i=${sec.i}&p=${x.p}&q=${q}`,{method:'POST'})).json();
+        if(j.error){ st.textContent='⚠ '+j.error; }
+        else { const none=pg.querySelector('.pnone'); if(none) none.remove();
+               sec.cards.push(j.card); addCard(sec,j.card,pg,true); count(sec); st.textContent='Görsel eklendi ve seçildi.'; }
+        bt.disabled=false; bt.textContent='Yapay zeka ile üret';
+      };
     });
     document.getElementById('gh'+sec.i).textContent='Bölümün genel adayları (paragrafa bağlı değil, montaj en uygun yere koyar):';
   }
@@ -573,6 +663,10 @@ def make_handler(page, music_id):
             n = int(self.headers.get("Content-Length", 0))
             if url.path == "/retake":
                 return self.send_json(page.retake(i))
+            if url.path == "/pmore":
+                return self.send_json(page.para_more(i, int(args.get("p", ["0"])[0]), unquote(args.get("q", [""])[0])))
+            if url.path == "/pai":
+                return self.send_json(page.para_ai(i, int(args.get("p", ["0"])[0]), unquote(args.get("q", [""])[0])))
             if url.path == "/more":
                 return self.send_json(page.more(i, unquote(args.get("q", [""])[0]),
                                                 float(args.get("miss", ["0"])[0] or 0)))
@@ -630,6 +724,8 @@ def review(secs, ctx):
         webbrowser.open(url)
     page.done.wait()
     server.shutdown()
+    if page.comfy is not None:
+        page.comfy.__exit__(None, None, None)
     choice = page.choice or {}
     if not choice.get("music", True):
         a.music = "none"
