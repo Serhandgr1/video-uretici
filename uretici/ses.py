@@ -325,15 +325,18 @@ def synth_section(num, text, work, a, lex):
         units = speech_units(text, a)
         plan = []
         for (orig, _, _, pause, _), (para, _, _) in zip(paras, units):
-            sents = join_short([x for x in sentences(ELLIPSIS.sub(",", apply_lexicon(para, lex))) if x.strip()])
+            sents = [x for x in sentences(ELLIPSIS.sub(",", apply_lexicon(para, lex))) if x.strip()]
+            if not YEREL_V1():
+                sents = join_short(sents)
             files = [vdir / f"yr_{short_hash(YEREL_REF_KEY(), x)}.wav" for x in sents]
             plan.append((orig, pause, sents, files))
         yerel_batch([(x, f) for _, _, sents, files in plan for x, f in zip(sents, files)], vdir)
         for orig, pause, sents, files in plan:
-            w = vdir / f"yp2_{short_hash(*[f.name for f in files])}.wav"
+            v1 = YEREL_V1()
+            w = vdir / f"{'yp' if v1 else 'yp2'}_{short_hash(*[f.name for f in files])}.wav"
             if not w.exists():
                 breath = silence(0.35, vdir)
-                tight = [tight_trim(f) for f in files]
+                tight = files if v1 else [tight_trim(f) for f in files]
                 lst = w.with_suffix(".txt")
                 write_list([x for f in tight for x in (f, breath)][:-1], lst)
                 trim = "silenceremove=start_periods=1:start_threshold=-50dB"
@@ -480,6 +483,13 @@ def yerel_ref():
 def YEREL_REF_KEY():
     r = yerel_ref()
     return f"{r.name}|{r.stat().st_size}"
+
+
+def YEREL_V1():
+    """[SETTINGS | yerel_v1: evet]: the first way of reading (sentence by sentence, plain trim) - only so the
+    section-3 test can reuse the voice made on 24 Oct; new videos use the better way."""
+    from .metin import SETTINGS
+    return str(SETTINGS.get("yerel_v1", "")).lower() in ("evet", "yes", "1", "true")
 
 
 def join_short(sents, min_words=5):
