@@ -32,7 +32,7 @@ T5 = "t5-v1_1-xxl-encoder-Q5_K_M.gguf"
 CLIP_L = "clip_l.safetensors"
 VAE = "ae.safetensors"
 UPSCALER = "RealESRGAN_x4plus.pth"   # BSD-3: free for commercial use; adds detail instead of blurring
-OUT_W, OUT_H = 2560, 1440            # stored size: sharp in the 1920x1080 video even with the slow zoom
+OUT_W, OUT_H = 3840, 2160            # stored size: what the montaj uses for photos (slow zoom stays sharp)
 W, H = 1344, 768            # ~16:9, what FLUX draws well; scaled to 1920x1080 in the video
 STEPS = 4                   # schnell is made for 1-4 steps
 # the same look for every picture of a video, so they read as one film

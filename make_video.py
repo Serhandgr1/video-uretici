@@ -183,8 +183,8 @@ def apply_settings(a, sections):
     if a.tts == "auto":
         a.tts = "azure" if os.environ.get("AZURE_SPEECH_KEY") and os.environ.get("AZURE_SPEECH_REGION") else "edge"
     a.edge_lead_in = a.lead_in                      # used again if Azure stops working (ses.switch_to_edge)
-    if a.tts == "azure":
-        a.lead_in = ""                              # Azure is told the language directly (SSML)
+    if a.tts in ("azure", "yerel"):
+        a.lead_in = ""                              # Azure is told the language (SSML), the local model too
     if not a.work:
         a.work = str(Path(a.script).resolve().parent / "work")
     print(f"Category: {a.category} ({how})   voice engine: {a.tts}   voice: {a.voice}")
@@ -236,7 +236,7 @@ def main():
                     help="preset for search terms, brightness, sources (default: [SETTINGS] line or detected from the text)")
     ap.add_argument("--out", help="output video (default: <script name>.mp4)")
     g = ap.add_argument_group("voice")
-    g.add_argument("--tts", default="auto", choices=["auto", "edge", "azure"],
+    g.add_argument("--tts", default="auto", choices=["auto", "edge", "azure", "yerel"],
                    help="voice engine: azure (free F0 tier, commercial use OK) when AZURE_SPEECH_KEY is set, else edge")
     g.add_argument("--voice-lang", default="tr-TR", help="language the voice must speak (Azure SSML)")
     g.add_argument("--voice", default="it-IT-GiuseppeMultilingualNeural",
@@ -1021,7 +1021,7 @@ def main():
                                 "credit": ""})
         elif c not in META and (clip_id(c) in saved or clip_id(c) in cache):
             META[c] = saved.get(clip_id(c)) or cache[clip_id(c)]
-    engine = "Azure Speech" if a.tts == "azure" else "Microsoft Edge TTS"
+    engine = {"azure": "Azure Speech", "yerel": "Chatterbox (your own voice, this computer)"}.get(a.tts, "Microsoft Edge TTS")
     lines = [f"Voice: {engine} ({a.voice})", "", "Footage and sounds:"]
     for c in sorted(res["used"] | res["used_amb"], key=str):
         m = META.get(c, {"source": "earlier run (see work/api_cache)", "title": c.name, "credit": ""})

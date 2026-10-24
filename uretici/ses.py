@@ -14,7 +14,7 @@ import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
-from .ortak import (ELLIPSIS, PROBES, UA, duration, norm, run, save_probes, short_hash, snap_up, write_list)
+from .ortak import (ELLIPSIS, HERE, PROBES, UA, duration, norm, run, save_probes, short_hash, snap_up, write_list)
 
 
 def load_lexicon(path):
@@ -79,7 +79,7 @@ def speech_units(text, a):
     paras = [" ".join(p.split()) for p in text.split("\n\n") if p.strip()]
     load_split(a)
     # Azure is told the language (<lang>), it does not drift: it always reads whole paragraphs
-    split = set() if getattr(a, "tts", "") == "azure" else SPLIT
+    split = set() if getattr(a, "tts", "") in ("azure", "yerel") else SPLIT
     units = []
     for i, para in enumerate(paras):
         pieces = sentences(para) if para_key(ELLIPSIS.sub(",", para)) in split else [para]
@@ -245,6 +245,10 @@ def azure_tts(body, out, a):
 
 def speak_once(text, vdir, a):
     """Audio file for a short text with the current voice settings (used by the pronunciation check)."""
+    if a.tts == "yerel":
+        f = vdir / f"yr_{short_hash(YEREL_REF_KEY(), text)}.wav"
+        yerel_batch([(text, f)], vdir)
+        return f
     if a.tts == "azure":
         f = vdir / f"az_{short_hash(a.voice, a.voice_lang, a.rate, a.pitch, a.ellipsis_pause, text)}.wav"
         try:
@@ -315,7 +319,29 @@ def synth_section(num, text, work, a, lex):
     vdir.mkdir(exist_ok=True)
     paras = speech_paragraphs(text, a, lex)
     seq, checks = [], []
-    if a.tts == "azure":
+    if a.tts == "yerel":
+        # your voice (Chatterbox, on this computer): every sentence alone (the model reads ~30 s at most),
+        # the sentences of a paragraph joined with short breaths, one paragraph file per piece as with Azure
+        units = speech_units(text, a)
+        plan = []
+        for (orig, _, _, pause, _), (para, _, _) in zip(paras, units):
+            sents = [x for x in sentences(ELLIPSIS.sub(",", apply_lexicon(para, lex))) if x.strip()]
+            files = [vdir / f"yr_{short_hash(YEREL_REF_KEY(), x)}.wav" for x in sents]
+            plan.append((orig, pause, sents, files))
+        yerel_batch([(x, f) for _, _, sents, files in plan for x, f in zip(sents, files)], vdir)
+        for orig, pause, sents, files in plan:
+            w = vdir / f"yp_{short_hash(*[f.name for f in files])}.wav"
+            if not w.exists():
+                breath = silence(0.35, vdir)
+                lst = w.with_suffix(".txt")
+                write_list([x for f in files for x in (f, breath)][:-1], lst)
+                trim = "silenceremove=start_periods=1:start_threshold=-50dB"
+                run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-af",
+                     f"{trim},areverse,{trim},areverse", "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", str(w)])
+                w.with_suffix(".json").write_text(json.dumps([f.name for f in files]), encoding="utf-8")
+            seq += [w, silence(pause, vdir)]
+            checks.append((orig, w))
+    elif a.tts == "azure":
         try:
             # the same pieces as speech_paragraphs (a paragraph read sentence by sentence is several pieces),
             # so every audio file is checked against its own text
@@ -353,6 +379,11 @@ def synth_section(num, text, work, a, lex):
     write_list(seq, lst)
     raw = vdir / f"s{num:02d}_raw.wav"
     run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c:a", "pcm_s16le", str(raw)])
+    if a.tts == "yerel":                            # studio polish for the cloned voice (version C)
+        polished = vdir / f"s{num:02d}_studio.wav"
+        run(["ffmpeg", "-y", "-i", str(raw), "-af", STUDIO_CHAIN, "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le",
+             str(polished)])
+        raw = polished
     length = snap_up(duration(raw))
     out = vdir / f"s{num:02d}.wav"
     run(["ffmpeg", "-y", "-i", str(raw), "-af", "apad", "-t", f"{length:.4f}",
@@ -432,8 +463,46 @@ def syllables(word):
     return parts + [word[prev:]]
 
 
+YEREL_PY = HERE / "ai_gorsel" / "ComfyUI_windows_portable" / "python_embeded" / "python.exe"
+# light broadcast chain: rumble cut, gentle denoise and de-ess, compression, warmth and presence
+STUDIO_CHAIN = ("highpass=f=75,afftdn=nf=-35,deesser=i=0.25,"
+                "acompressor=threshold=-21dB:ratio=2.5:attack=6:release=120:makeup=1.5,"
+                "equalizer=f=170:t=q:w=1:g=1.5,equalizer=f=3200:t=q:w=1.2:g=2,equalizer=f=8500:t=h:w=2500:g=1.5")
+
+
+def yerel_ref():
+    """Your voice sample: ses_ornegi.wav in the project folder, else the Ülker recording."""
+    own = HERE / "ses_ornegi.wav"
+    return own if own.exists() else HERE / "videolar" / "ulker" / "ulker-iyileştirilmiş-v2.wav"
+
+
+def YEREL_REF_KEY():
+    r = yerel_ref()
+    return f"{r.name}|{r.stat().st_size}"
+
+
+def yerel_batch(items, vdir):
+    """[(sentence, out.wav)] read in your voice by ONE run of the voice model (loaded once, then closed, so the
+    graphics card is free again). Files that exist are kept."""
+    todo = [(t, f) for t, f in items if not f.exists()]
+    if not todo:
+        return
+    jf = vdir / f"yerel_is_{short_hash(*[str(f) for _, f in todo])}.json"
+    jf.write_text(json.dumps({"ref": str(yerel_ref()), "jobs": [{"text": t, "out": str(f)} for t, f in todo]},
+                             ensure_ascii=False), encoding="utf-8")
+    print(f"  your voice: {len(todo)} sentence(s) ...")
+    subprocess.run([str(YEREL_PY), str(HERE / "uretici" / "yerel_ses_batch.py"), str(jf)], check=False)
+    missing = [f for _, f in todo if not f.exists()]
+    if missing:
+        raise RuntimeError(f"voice model made only {len(todo) - len(missing)} of {len(todo)} sentences")
+
+
 def para_files(wav):
     """All cached files behind one paragraph's audio (so it can be recorded again)."""
+    if wav.stem.startswith("yp_"):                            # your voice: the paragraph and its sentences
+        j = wav.with_suffix(".json")
+        names = json.loads(j.read_text(encoding="utf-8")) if j.exists() else []
+        return [f for f in [wav, j] + [wav.with_name(n) for n in names] if f.exists()]
     if wav.stem.endswith("_trim"):                           # Azure
         return [f for f in (wav, wav.with_name(wav.stem[:-5] + ".wav")) if f.exists()]
     base = wav.stem.rsplit("_", 1)[0]                          # edge-tts: t_<hash>_<cuts>.wav

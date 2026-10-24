@@ -33,6 +33,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 import make_video as mv
 
 MAX_CANDIDATES = 12          # cards per section when the page opens
+AI_PER_PARA = 2              # AI pictures drawn for every paragraph with a picture note
 MY_CLIPS = {}                # section number -> clips you uploaded
 PARA_PICKS = {}              # section id -> {clip id: paragraph index} chosen on this page
 
@@ -129,19 +130,25 @@ class Page:
         q.min_w = ctx["a"].min_width
         shown = {c for cards in self.cards for c in cards} | {c for sl in self.paras for x in sl for c in x["cards"]}
         mine = self.saved_para.get(s["id"], {})
+        keep_style = q.style
         for p, words in sorted(terms.items()):
             note = (s.get("cues") or {}).get(p, "")
-            q.style = ([note] if note else mv.section_style(s)[0], bad)
+            # no 'wanted look' check here: one narrow note against the whole 'must not look like' list turned down
+            # almost everything (a kohl-lined eye 'is not' a temple). The safety checks (modern objects, text,
+            # brightness) still run; the clips are ranked by how close they are to the note, and you choose.
+            q.style = None
             print(f"[{s['num']}] paragraph {p + 1}: {', '.join(words)}")
             mv.POOL_LOG.clear()
             with self.lock:
                 mv.gather_clips(words, per_para, ctx["work"], ctx["sources"], ctx["keys"], q, ctx["max_clip"],
-                                shown, ctx["durs"], None, q.style, 2.0)
-            found = []
-            for score, c in sorted(mv.POOL_LOG, key=lambda x: -x[0]):
-                if c not in shown and c not in found:
-                    found.append(c)
-                    d["scores"][c] = score
+                                shown, ctx["durs"], None, None, 2.5)
+            found = [c for c in dict.fromkeys(c for _, c in mv.POOL_LOG) if c not in shown]
+            if note and mv.STYLE and found:
+                t = mv.STYLE[0].texts([note])[0]
+                rank = {c: float(v @ t) if (v := mv.picture_vec(c, ctx["work"])) is not None else -1.0 for c in found}
+                found.sort(key=lambda c: -rank[c])
+                for c in found:
+                    d["scores"][c] = round(rank[c], 2)
             for cid, pp in mine.items():              # your choice of an earlier run comes back here
                 if pp == p and not any(mv.clip_id(c) == cid for c in found):
                     f = self.saved_file(cid)
@@ -152,6 +159,48 @@ class Page:
             text = " ".join(paras[p].split()[:28]) if p < len(paras) else ""
             self.paras[i].append({"p": p, "text": text, "terms": ", ".join(words), "cards": found[:8]})
             print(f"[{s['num']}] paragraph {p + 1}: {len(found[:8])} clip(s)")
+        q.style = keep_style
+
+    def ai_pictures(self, per_para=AI_PER_PARA):
+        """Pictures drawn on this computer (FLUX.1 schnell) for every paragraph that has a picture note: put in
+        front of that paragraph's stock clips, so a sentence stock cannot show (a kohl-lined eye, an alabaster
+        perfume jar) still gets a matching picture. Only when ComfyUI is installed; a failure leaves the page as
+        it is. Runs after every search, alone on the graphics card (ComfyUI opens, draws, closes)."""
+        try:
+            from uretici import ai_gorsel
+        except Exception:
+            return
+        if not ai_gorsel.available():
+            return
+        work = Path(self.ctx["work"])
+        items, where = [], []
+        for i, sl in enumerate(self.paras):
+            s = self.secs[i]["s"]
+            for x in sl:
+                note = (s.get("cues") or {}).get(x["p"])
+                if not note:
+                    continue
+                for v in range(per_para):
+                    out = work / "footage" / f"ai_{mv.short_hash(ai_gorsel.STYLE, note, v)}.png"
+                    items.append((note, out, 1000 + 97 * x["p"] + v))
+                    where.append((i, x, out, note))
+        if not items:
+            return
+        print(f"AI pictures: {len(items)} ({per_para} per paragraph) - the graphics card is busy until they are done")
+        try:
+            with ai_gorsel.Comfy():
+                ai_gorsel.make_all(items)
+        except Exception as e:
+            print(f"AI pictures stopped: {e} - the page opens with the stock clips")
+        for i, x, out, note in reversed(where):       # (reversed + insert(0): picture 1 ends up first)
+            if out.exists():
+                d = self.secs[i]
+                self.ctx["durs"][out] = math.inf
+                mv.META[out] = {"source": "AI (FLUX.1 schnell, this computer)", "title": note, "credit": ""}
+                mv.TRUSTED.add(out)
+                d["scores"][out] = 1.0
+                if out not in x["cards"]:
+                    x["cards"].insert(0, out)
 
     def file_id(self, path):
         fid = hashlib.md5(str(path).encode()).hexdigest()[:12]
@@ -562,6 +611,7 @@ def review(secs, ctx):
     page = Page(secs, ctx)
     for i in range(len(secs)):                        # paragraph searches ([gorsel: ... | ara: ...] notes)
         page.search_paras(i)
+    page.ai_pictures()                                # then AI pictures for the same paragraphs (graphics card)
     music_id = page.file_id(music) if music else ""
     page.data()                                       # makes all previews before the page opens
     server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(page, music_id))

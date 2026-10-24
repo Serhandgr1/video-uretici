@@ -1,0 +1,39 @@
+FİRAVUNUN BİR GÜNÜ: 3. BÖLÜM DENEMESİ
+(Deneme: senin sesin + yapay zeka görselleri. Asıl video firavun_30dk.txt.)
+
+[SETTINGS | category: egypt | source: pixabay,commons_images | look: an ancient Egyptian temple with tall columns, the Nile river in ancient Egypt with palm trees at sunset, an ancient Egyptian pharaoh, the pyramids of Egypt at dusk, cinematic | not_look: tourists, modern city, cars, ufo, spaceship, asian temple, text, low quality | tts: yerel]
+
+[SECTION 3: THE CROWN AND THE KOHL | chapter: Taç ve Göz Kalemi | id: firavun-tac | video_queries: pharaoh, egyptian pharaoh mask, egyptian queen, ancient egypt gold, pharaoh statue, egyptian jewelry | look: a portrait of an ancient Egyptian pharaoh with a golden crown in soft light | ambient_audio: soft wind]
+
+[gorsel: an ancient Egyptian pharaoh in white linen clothes | ara: pharaoh linen, ancient egypt linen, egyptian king statue]
+Sabah töreni sürerken, sarayda firavun hazırlanırdı. Önce ince, beyaz keten giysiler giyilirdi. Mısır keteni o kadar ince dokunurdu ki, bazı kumaşlardan neredeyse ışık geçerdi. Sıcak iklimde bu giysiler hem serin tutar hem de güneşi yansıtırdı.
+
+[gorsel: a close-up of an ancient Egyptian eye with black kohl makeup | ara: kohl eye makeup, egyptian eye makeup, cleopatra eyes]
+Sonra makyaj gelirdi. Gözlerin etrafına çekilen o kalın siyah çizgi, Mısır'ın en tanıdık görüntülerinden biridir. Bu çizgi sadece güzellik için değildi. Siyah boya, parlak çöl güneşinin gözü kamaştırmasını azaltırdı. Bazı araştırmacılar, boyanın içindeki maddelerin gözleri hastalıklardan korumaya da yardım ettiğini düşünüyor.
+
+[gorsel: an ancient Egyptian woman with black eyeliner | ara: kohl jar egypt, egyptian cosmetic, egyptian queen makeup]
+Göz kalemini sadece firavunlar ve kraliçeler kullanmazdı. Zengin, fakir, kadın, erkek, hatta çocuklar bile gözlerine bu siyah çizgiyi çekerdi. Boya, ezilmiş minerallerin yağla karıştırılmasıyla yapılır ve küçük taş kaplarda saklanırdı.
+
+[gorsel: ancient Egyptian gold jewelry and a jeweled collar | ara: egyptian jewelry, egyptian gold collar, tutankhamun jewelry]
+Ardından takılar takılırdı. Altın bilezikler, renkli taşlardan yapılmış geniş gerdanlıklar ve yüzükler. Mısırlılar için altın, tanrıların teniydi. Hiç kararmadığı ve paslanmadığı için, sonsuzluğun rengi sayılırdı.
+
+[gorsel: ancient Egyptian sandals and feet on a stone floor | ara: egyptian sandals, ancient sandals, papyrus sandals]
+Firavunun ayakkabıları bile özeldi. Sıradan insanların çoğu yalınayak yürürdü. Soylular ise papirüsten ya da deriden yapılmış sandaletler giyerdi. Bazı firavunların sandaletlerinin tabanına, Mısır'ın düşmanlarının resimleri çizilirdi. Böylece firavun her adımında, düşmanlarını sembolik olarak ayaklarının altında ezmiş olurdu.
+
+[gorsel: a pharaoh wearing the red and white double crown | ara: pharaoh crown, double crown egypt, pschent]
+En son taç gelirdi. Firavunun pek çok tacı vardı. En ünlüsü, iki tacın iç içe geçmesinden oluşan çifte taçtı. Beyaz olan taç güneydeki toprakları, kırmızı olan taç ise kuzeydeki toprakları temsil ederdi. Bu ikisi birlikte takıldığında, firavunun bütün Mısır'ın tek hükümdarı olduğu anlaşılırdı.
+
+[gorsel: a pharaoh holding the crook and flail | ara: crook and flail, tutankhamun, pharaoh statue]
+Firavunun elinde de iki şey olurdu. Bir çoban değneği ve bir harman sopası. Çoban değneği, halkını bir sürü gibi koruyup yöneteceğini anlatırdı. Harman sopası ise toprağın bereketini ve ekmeği simgelerdi.
+
+[gorsel: a statue of a pharaoh with a long false beard | ara: pharaoh beard, sphinx face, pharaoh statue face]
+Bir de takma sakal vardı. Firavunların çoğu yüzlerini tıraş ederdi. Ama resmi törenlerde, çenelerine ince ve uzun bir takma sakal bağlarlardı. Bu sakal tanrılara özgü sayılırdı. Mısır'ı yöneten birkaç kadın firavun bile, törenlerde bu sakalla resmedilmişti.
+
+[gorsel: ancient Egyptian perfume bottles and flowers | ara: egyptian perfume, perfume bottle ancient, blue lotus]
+Mısırlılar güzel kokuyu da çok severdi. Zambak, mür ve tarçın gibi malzemelerden yağlar ve kremler yapılırdı. Bazı duvar resimlerinde, ziyafetteki konukların başlarının üzerinde koni biçiminde küçük şeyler görülür. Uzun süre bunların yavaşça eriyen kokulu yağlar olduğu düşünüldü. Ne olduklarını araştırmacılar bugün hâlâ tartışıyor.
+
+[gorsel: a royal name carved in hieroglyphs inside an oval cartouche | ara: cartouche, hieroglyphs cartouche, egyptian hieroglyphs]
+Firavunun adı da süslerden biri sayılırdı. Mısır yazısında kralların adları, oval bir halkanın içine yazılırdı. Bu halka, ismi kötülüklerden koruyan bir ip gibi düşünülürdü. Mısırlılara göre bir insanın adı unutulmadıkça, o insan da tamamen yok olmazdı. Bu yüzden firavunlar adlarını tapınaklara, dikili taşlara ve heykellere defalarca yazdırdı.
+
+[gorsel: a golden pharaoh standing like a god in a palace | ara: golden pharaoh, tutankhamun mask, pharaoh gold]
+Hazırlık bittiğinde, aynanın karşısında artık sıradan bir insan değil, Mısırlıların gözünde yeryüzünde yürüyen bir tanrı dururdu.
