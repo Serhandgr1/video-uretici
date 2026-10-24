@@ -550,9 +550,16 @@ def check_voice(sections, work, a, lex, fix):
             lang, prob, heard = listen(wav, a.whisper_model)
             bad = compare(orig, heard)
             takes, how = 1, ""
-            if bad and fix:
+            # your own voice (local model, ~3x slower than real time): one more take, and only when more than one
+            # word was heard differently - a single word is usually the listener, not the voice
+            local = a.tts == "yerel"
+            if bad and fix and (not local or len(bad) >= 2):
+                keep_n = a.voice_retakes
+                if local:
+                    a.voice_retakes = min(1, a.voice_retakes)
                 takes, lang, prob, heard, bad = retake(orig, wav, lang, prob, heard, bad)
-            if (bad and fix and a.tts != "azure" and any(len(e.split()) >= 2 for e, _ in bad)
+                a.voice_retakes = keep_n
+            if (bad and fix and a.tts not in ("azure", "yerel") and any(len(e.split()) >= 2 for e, _ in bad)
                     and para_key(orig) not in SPLIT):
                 # whole phrases still wrong (the voice drifted into another language): sentence by sentence
                 SPLIT.add(para_key(orig))
