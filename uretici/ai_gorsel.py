@@ -6,7 +6,7 @@ card is free for games the rest of the time (ai_durdur.bat closes it at once; pi
 
 Hardware first (the PC crashed once, BSOD 0x0A, while FLUX was still in video memory and the upscaler ran):
 ComfyUI keeps RESERVE_GB of video memory free, all pictures are drawn first, then FLUX is taken out of video
-memory and only then the upscaler runs - the two are never in video memory together.
+memory, and the upscaler runs on the processor (on the graphics card it froze the PC twice).
 
   from uretici import ai_gorsel
   with ai_gorsel.Comfy():
@@ -116,7 +116,7 @@ def upscale_nodes(image, prefix):
 
 
 def upscale(src, out):
-    """An existing picture through the same upscaler (for pictures made before it was added)."""
+    """(GPU upscaler - NOT used any more: it froze the PC on ROCm/Windows. See buyut_cpu.py.)"""
     import shutil
     name = "dz_in_" + Path(src).name
     shutil.copy2(src, ROOT / "ComfyUI" / "input" / name)
@@ -159,13 +159,14 @@ def make_all(items, log=print):
             _run(workflow(prompt, seed, "dz_" + out.stem), raw)
             log(f"  picture {k}/{len(todo)}: {out.name} ({time.time() - t:.0f} s, free video memory {vram_free_gb()} GB)")
     free_video_memory()
-    for prompt, out, seed in todo:
-        raw = out.with_name(out.stem + "_raw.png")
-        upscale(raw, out)
-        raw.unlink(missing_ok=True)
     if todo:
-        log(f"  {len(todo)} picture(s) upscaled (free video memory {vram_free_gb()} GB)")
-        free_video_memory()
+        # the upscaler runs on the PROCESSOR: on the graphics card (ROCm, Windows) it froze the PC twice (24 Oct)
+        log(f"  upscaling {len(todo)} picture(s) on the processor (~1 min each) ...")
+        args = [str(x) for _, out, _ in todo for x in (out.with_name(out.stem + "_raw.png"), out)]
+        subprocess.run([str(PY), str(HERE / "uretici" / "buyut_cpu.py"), *args], check=False)
+        for _, out, _ in todo:
+            if out.exists():
+                out.with_name(out.stem + "_raw.png").unlink(missing_ok=True)
     return [Path(o) for _, o, _ in items]
 
 
