@@ -4,6 +4,10 @@ paragraphs that stock footage cannot show (an ancient Egyptian kohl-lined eye, a
 ComfyUI is NOT left running: start() opens it only while pictures are made, stop() closes it, so the graphics
 card is free for games the rest of the time (ai_durdur.bat closes it at once; pictures made so far are kept).
 
+Hardware first (the PC crashed once, BSOD 0x0A, while FLUX was still in video memory and the upscaler ran):
+ComfyUI keeps RESERVE_GB of video memory free, all pictures are drawn first, then FLUX is taken out of video
+memory and only then the upscaler runs - the two are never in video memory together.
+
   from uretici import ai_gorsel
   with ai_gorsel.Comfy():
       ai_gorsel.make("a close-up of an ancient Egyptian eye with black kohl makeup", out_path, seed=1)
@@ -27,12 +31,15 @@ UNET = "flux1-schnell-Q5_K_S.gguf"
 T5 = "t5-v1_1-xxl-encoder-Q5_K_M.gguf"
 CLIP_L = "clip_l.safetensors"
 VAE = "ae.safetensors"
+UPSCALER = "RealESRGAN_x4plus.pth"   # BSD-3: free for commercial use; adds detail instead of blurring
+OUT_W, OUT_H = 2560, 1440            # stored size: sharp in the 1920x1080 video even with the slow zoom
 W, H = 1344, 768            # ~16:9, what FLUX draws well; scaled to 1920x1080 in the video
 STEPS = 4                   # schnell is made for 1-4 steps
 # the same look for every picture of a video, so they read as one film
 STYLE = ("cinematic film still, photorealistic, ancient Egypt around 1300 BC, warm oil-lamp and golden hour light, "
          "soft shadows, rich detail, shallow depth of field, muted earthy colours, no text, no letters, no watermark")
 BELOW_NORMAL = 0x00004000
+RESERVE_GB = 3              # video memory ComfyUI must leave free (the driver and Windows need room too)
 
 
 def ready():
@@ -59,7 +66,8 @@ class Comfy:
             return self
         log = open(HERE / "work" / "comfy.log", "w", encoding="utf-8", errors="ignore")
         self.proc = subprocess.Popen([str(PY), "-s", str(ROOT / "ComfyUI" / "main.py"), "--port", str(PORT),
-                                      "--listen", "127.0.0.1", "--disable-auto-launch"],
+                                      "--listen", "127.0.0.1", "--disable-auto-launch",
+                                      "--reserve-vram", str(RESERVE_GB)],
                                      cwd=str(ROOT), stdout=log, stderr=subprocess.STDOUT,
                                      creationflags=BELOW_NORMAL if os.name == "nt" else 0)
         for _ in range(120):
@@ -96,18 +104,79 @@ def workflow(prompt, seed, prefix):
     }
 
 
+def upscale_nodes(image, prefix):
+    """Real-ESRGAN x4 (1344x768 -> 5376x3072), then down to 2560x1440: more real detail than a plain resize."""
+    return {
+        "10": {"class_type": "UpscaleModelLoader", "inputs": {"model_name": UPSCALER}},
+        "11": {"class_type": "ImageUpscaleWithModel", "inputs": {"upscale_model": ["10", 0], "image": image}},
+        "12": {"class_type": "ImageScale", "inputs": {"image": ["11", 0], "upscale_method": "lanczos",
+                                                     "width": OUT_W, "height": OUT_H, "crop": "center"}},
+        "9": {"class_type": "SaveImage", "inputs": {"images": ["12", 0], "filename_prefix": prefix}},
+    }
+
+
+def upscale(src, out):
+    """An existing picture through the same upscaler (for pictures made before it was added)."""
+    import shutil
+    name = "dz_in_" + Path(src).name
+    shutil.copy2(src, ROOT / "ComfyUI" / "input" / name)
+    wf = {"20": {"class_type": "LoadImage", "inputs": {"image": name}}, **upscale_nodes(["20", 0], "dz_up_" + Path(out).stem)}
+    return _run(wf, out)
+
+
 def _post(path, obj):
     req = urllib.request.Request(URL + path, data=json.dumps(obj).encode(), headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.loads(r.read())
 
 
-def make(prompt, out, seed=1, timeout=600):
-    """One picture for prompt -> out (PNG). Kept if it exists already (a stopped run continues where it was)."""
+def vram_free_gb():
+    try:
+        with urllib.request.urlopen(URL + "/system_stats", timeout=5) as r:
+            d = json.loads(r.read())
+        return round(d["devices"][0]["vram_free"] / 1e9, 1)
+    except Exception:
+        return None
+
+
+def free_video_memory():
+    """Takes every model (FLUX, text encoders) out of video memory."""
+    try:
+        _post("/free", {"unload_models": True, "free_memory": True})
+    except Exception:
+        pass
+    time.sleep(3)
+
+
+def make_all(items, log=print):
+    """items: [(prompt, out_png, seed)]. Draws every missing picture first (FLUX in video memory), then takes FLUX
+    out and upscales them (upscaler alone in video memory). A stopped run continues where it was."""
+    todo = [(p, Path(o), s) for p, o, s in items if not (Path(o).exists() and Path(o).stat().st_size > 0)]
+    for k, (prompt, out, seed) in enumerate(todo, 1):
+        raw = out.with_name(out.stem + "_raw.png")
+        if not raw.exists():
+            t = time.time()
+            _run(workflow(prompt, seed, "dz_" + out.stem), raw)
+            log(f"  picture {k}/{len(todo)}: {out.name} ({time.time() - t:.0f} s, free video memory {vram_free_gb()} GB)")
+    free_video_memory()
+    for prompt, out, seed in todo:
+        raw = out.with_name(out.stem + "_raw.png")
+        upscale(raw, out)
+        raw.unlink(missing_ok=True)
+    if todo:
+        log(f"  {len(todo)} picture(s) upscaled (free video memory {vram_free_gb()} GB)")
+        free_video_memory()
+    return [Path(o) for _, o, _ in items]
+
+
+def make(prompt, out, seed=1):
+    """One picture (drawn, FLUX taken out of video memory, upscaled)."""
+    return make_all([(prompt, out, seed)])[0]
+
+
+def _run(wf, out, timeout=600):
     out = Path(out)
-    if out.exists() and out.stat().st_size > 0:
-        return out
-    pid = _post("/prompt", {"prompt": workflow(prompt, seed, "dz_" + out.stem)})["prompt_id"]
+    pid = _post("/prompt", {"prompt": wf})["prompt_id"]
     t0 = time.time()
     while time.time() - t0 < timeout:
         with urllib.request.urlopen(f"{URL}/history/{pid}", timeout=30) as r:
@@ -128,7 +197,7 @@ def make(prompt, out, seed=1, timeout=600):
                     tmp.replace(out)
                     return out
         time.sleep(1.5)
-    raise RuntimeError(f"picture not ready after {timeout} s: {prompt[:60]}")
+    raise RuntimeError(f"picture not ready after {timeout} s: {out.name}")
 
 
 if __name__ == "__main__":                          # python -m uretici.ai_gorsel "prompt" out.png [seed]
