@@ -297,10 +297,14 @@ class Page:
     def data(self):
         out = []
         for i, d in enumerate(self.secs):
+            # a picture shown under a paragraph is not shown again among the section's general cards (it was,
+            # after a reopened page: the counter added it twice - '50 klip, 418 sn' for 33 clips)
+            in_para = {c for x in self.paras[i] for c in x["cards"]}
+            general = [c for c in self.cards[i] if c not in in_para]
             out.append({"i": i, "num": d["s"]["num"], "title": d["s"]["title"], "length": round(d["length"], 1),
                         "text": " ".join(d["s"]["text"].split()[:40]), "voice": self.file_id(d["wav"]),
                         "terms": ", ".join(d["queries"]),
-                        "cards": [self.card(c, d, c in d["clips"]) for c in self.cards[i]],
+                        "cards": [self.card(c, d, c in d["clips"]) for c in general],
                         "old": [self.card(c, d, c in d["clips"]) for c in self.old[i]],
                         "order": [self.file_id(c) for c in d["clips"]],
                         "paras": [{"p": x["p"], "text": x["text"], "terms": x["terms"],
