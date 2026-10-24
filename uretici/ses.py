@@ -325,16 +325,17 @@ def synth_section(num, text, work, a, lex):
         units = speech_units(text, a)
         plan = []
         for (orig, _, _, pause, _), (para, _, _) in zip(paras, units):
-            sents = [x for x in sentences(ELLIPSIS.sub(",", apply_lexicon(para, lex))) if x.strip()]
+            sents = join_short([x for x in sentences(ELLIPSIS.sub(",", apply_lexicon(para, lex))) if x.strip()])
             files = [vdir / f"yr_{short_hash(YEREL_REF_KEY(), x)}.wav" for x in sents]
             plan.append((orig, pause, sents, files))
         yerel_batch([(x, f) for _, _, sents, files in plan for x, f in zip(sents, files)], vdir)
         for orig, pause, sents, files in plan:
-            w = vdir / f"yp_{short_hash(*[f.name for f in files])}.wav"
+            w = vdir / f"yp2_{short_hash(*[f.name for f in files])}.wav"
             if not w.exists():
                 breath = silence(0.35, vdir)
+                tight = [tight_trim(f) for f in files]
                 lst = w.with_suffix(".txt")
-                write_list([x for f in files for x in (f, breath)][:-1], lst)
+                write_list([x for f in tight for x in (f, breath)][:-1], lst)
                 trim = "silenceremove=start_periods=1:start_threshold=-50dB"
                 run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-af",
                      f"{trim},areverse,{trim},areverse", "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", str(w)])
@@ -481,6 +482,46 @@ def YEREL_REF_KEY():
     return f"{r.name}|{r.stat().st_size}"
 
 
+def join_short(sents, min_words=5):
+    """A very short sentence ('Sonra makyaj gelirdi.') is read together with the next one: alone, the local
+    voice stretches its first word ('Sonraaa')."""
+    out = []
+    for x in sents:
+        if out and len(out[-1].split()) < min_words:
+            out[-1] = f"{out[-1]} {x}"
+        else:
+            out.append(x)
+    if len(out) > 1 and len(out[-1].split()) < min_words:
+        out[-2:] = [f"{out[-2]} {out[-1]}"]
+    return out
+
+
+def tight_trim(f, below=34.0, tail=0.08, head=0.03):
+    """Cut a local-voice sentence at the first / last moment of speech: the model leaves a breath or a rustle
+    (~0.3 s, about 30 dB under the voice) after the last word, which the plain silence trim kept.
+    Speech = 20 ms pieces within 'below' dB of the loudest piece. A short fade keeps the cut soft."""
+    out = f.with_name(f.stem + "_t.wav")
+    if out.exists():
+        return out
+    import numpy as np
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-ac", "1", "-ar", "44100", "-f", "s16le", "-"],
+                       capture_output=True)
+    x = np.frombuffer(r.stdout, np.int16).astype(np.float32)
+    n = 882                                                   # 20 ms
+    k = len(x) // n
+    if k < 5:
+        shutil.copy2(f, out)
+        return out
+    db = 20 * np.log10(np.sqrt((x[:k * n].reshape(k, n) ** 2).mean(axis=1)) + 1e-6)
+    on = np.nonzero(db > db.max() - below)[0]
+    t0 = max(0.0, on[0] * 0.02 - head)
+    t1 = min(len(x) / 44100, (on[-1] + 1) * 0.02 + tail)
+    run(["ffmpeg", "-y", "-i", str(f), "-af", f"atrim={t0:.3f}:{t1:.3f},asetpts=PTS-STARTPTS,"
+         f"afade=t=in:d=0.02,afade=t=out:st={max(0.0, t1 - t0 - 0.06):.3f}:d=0.06",
+         "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", str(out)])
+    return out
+
+
 def yerel_batch(items, vdir):
     """[(sentence, out.wav)] read in your voice by ONE run of the voice model (loaded once, then closed, so the
     graphics card is free again). Files that exist are kept."""
@@ -499,10 +540,11 @@ def yerel_batch(items, vdir):
 
 def para_files(wav):
     """All cached files behind one paragraph's audio (so it can be recorded again)."""
-    if wav.stem.startswith("yp_"):                            # your voice: the paragraph and its sentences
+    if wav.stem.startswith(("yp_", "yp2_")):                  # your voice: the paragraph and its sentences
         j = wav.with_suffix(".json")
         names = json.loads(j.read_text(encoding="utf-8")) if j.exists() else []
-        return [f for f in [wav, j] + [wav.with_name(n) for n in names] if f.exists()]
+        return [f for f in [wav, j] + [wav.with_name(n) for n in names]
+                + [wav.with_name(Path(n).stem + "_t.wav") for n in names] if f.exists()]
     if wav.stem.endswith("_trim"):                           # Azure
         return [f for f in (wav, wav.with_name(wav.stem[:-5] + ".wav")) if f.exists()]
     base = wav.stem.rsplit("_", 1)[0]                          # edge-tts: t_<hash>_<cuts>.wav
