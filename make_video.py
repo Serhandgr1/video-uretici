@@ -619,13 +619,17 @@ def main():
                       f"(goruntu_bul.bat ... --sections {n} to check it)")
             files = [c for c in (find_clip(x) for x in ids) if c]
             missing = len(ids) - len(files)         # files deleted meanwhile (not the ones taken out below)
-            bad = pre_check(files)
+            # a clip you chose under a paragraph you looked at for exactly that sentence: the automatic checks
+            # do not take it out (the object finder called the kohl tube a 'parking meter', Firavun 25 Oct)
+            mine = {c for c in files if clip_id(c) in (PARA_CHOICE.get(d["s"]["id"]) or {})}
+            TRUSTED.update(mine)
+            bad = pre_check([c for c in files if c not in mine])
             if bad:
                 ban_clips(bad, a.blocklist)
                 for c, why in bad.items():
                     print(f"[{n}] pre-check took out {clip_id(c)}: {why}")
-            gone = [c for c in files if blocked(c)]
-            files = [c for c in files if not blocked(c)]
+            gone = [c for c in files if c not in mine and blocked(c)]
+            files = [c for c in files if c in mine or not blocked(c)]
             if gone:
                 print(f"[{n}] {len(gone)} of your clips taken out by the checks (see blocklist.txt); "
                       f"the others are shown a bit longer - goruntu_bul.bat ... --sections {n} to pick others")
