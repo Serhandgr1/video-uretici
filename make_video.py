@@ -249,7 +249,8 @@ def main():
     g.add_argument("--para-pause", type=float, default=2.5, help="silence after every paragraph")
     g.add_argument("--pause", type=float, default=3.0, help="silence after every section")
     g.add_argument("--deeper", type=float, default=0.0, help="extra pitch shift down in %% (0 = off)")
-    g.add_argument("--loudness", type=float, default=-26.0, help="voice loudness in LUFS (more negative = quieter)")
+    g.add_argument("--loudness", type=float, default=-18.0,
+                   help="voice loudness in LUFS (more negative = quieter); -18: calm but heard at normal volume (YouTube does not raise quiet videos)")
     g.add_argument("--raw-voice", action="store_true", help="skip the warm/soft voice processing")
     g = ap.add_argument_group("sound layers")
     g.add_argument("--music", default="auto", choices=["auto", "freesound", "generated", "none"],
