@@ -333,10 +333,10 @@ def synth_section(num, text, work, a, lex):
         yerel_batch([(x, f) for _, _, sents, files in plan for x, f in zip(sents, files)], vdir)
         for orig, pause, sents, files in plan:
             v1 = YEREL_V1()
-            w = vdir / f"{'yp' if v1 else 'yp2'}_{short_hash(*[f.name for f in files])}.wav"
+            w = vdir / f"{'yl' if v1 else 'yl2'}_{short_hash(*[f.name for f in files])}.wav"
             if not w.exists():
                 breath = silence(0.35, vdir)
-                tight = files if v1 else [tight_trim(f) for f in files]
+                tight = [level_match(f) for f in (files if v1 else [tight_trim(f) for f in files])]
                 lst = w.with_suffix(".txt")
                 write_list([x for f in tight for x in (f, breath)][:-1], lst)
                 trim = "silenceremove=start_periods=1:start_threshold=-50dB"
@@ -485,6 +485,31 @@ def YEREL_REF_KEY():
     return f"{r.name}|{r.stat().st_size}"
 
 
+def level_match(f, target=-20.0):
+    """Every sentence of your voice at the same speech level: the model makes each one alone and some came out
+    4-6 dB quieter (you turned the volume up for them and the music got too loud). Level = mean of the louder
+    half of 20 ms pieces (pauses do not count)."""
+    out = f.with_name(f.stem + "_l.wav")
+    if out.exists():
+        return out
+    import numpy as np
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-ac", "1", "-ar", "44100", "-f", "s16le", "-"],
+                       capture_output=True)
+    x = np.frombuffer(r.stdout, np.int16).astype(np.float32) / 32768
+    n = 882
+    k = len(x) // n
+    if k < 3:
+        shutil.copy2(f, out)
+        return out
+    rms = np.sqrt((x[:k * n].reshape(k, n) ** 2).mean(axis=1))
+    loud = np.sort(rms)[k // 2:]
+    level = 20 * np.log10(float(np.sqrt((loud ** 2).mean())) + 1e-9)
+    gain = max(-12.0, min(12.0, target - level))
+    run(["ffmpeg", "-y", "-i", str(f), "-af", f"volume={gain:.2f}dB,alimiter=limit=0.95:level=disabled",
+         "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", str(out)])
+    return out
+
+
 def YEREL_V1():
     """[SETTINGS | yerel_v1: evet]: the first way of reading (sentence by sentence, plain trim) - only so the
     section-3 test can reuse the voice made on 24 Oct; new videos use the better way."""
@@ -550,11 +575,12 @@ def yerel_batch(items, vdir):
 
 def para_files(wav):
     """All cached files behind one paragraph's audio (so it can be recorded again)."""
-    if wav.stem.startswith(("yp_", "yp2_")):                  # your voice: the paragraph and its sentences
+    if wav.stem.startswith(("yp_", "yp2_", "yl_", "yl2_")):   # your voice: the paragraph and its sentences
         j = wav.with_suffix(".json")
         names = json.loads(j.read_text(encoding="utf-8")) if j.exists() else []
         return [f for f in [wav, j] + [wav.with_name(n) for n in names]
-                + [wav.with_name(Path(n).stem + "_t.wav") for n in names] if f.exists()]
+                + [wav.with_name(Path(n).stem + sfx) for n in names for sfx in ("_t.wav", "_l.wav", "_t_l.wav")]
+                if f.exists()]
     if wav.stem.endswith("_trim"):                           # Azure
         return [f for f in (wav, wav.with_name(wav.stem[:-5] + ".wav")) if f.exists()]
     base = wav.stem.rsplit("_", 1)[0]                          # edge-tts: t_<hash>_<cuts>.wav
@@ -711,8 +737,10 @@ def voice_chain(a):
     if getattr(a, "tts", "") == "yerel":
         # your cloned voice is warm already (and has had the studio polish): the "sleep" EQ below, made for the
         # bright Azure voice, halved its brightness (centroid 1650 -> 880 Hz) and made it sound muffled
+        # every sentence is made alone and comes out at its own level (loudness range 6.5 LU against 3.7 for
+        # Azure: you turned the volume up for the quiet ones and the music got too loud) - evened out first
         return chain + ["highpass=f=70", "deesser=i=0.2",
-                        "acompressor=threshold=-24dB:ratio=2:attack=15:release=250"]
+                        "acompressor=threshold=-26dB:ratio=3:attack=15:release=300"]
     if a.deeper > 0:
         f = 1 - a.deeper / 100
         chain += [f"asetrate={int(44100 * f)}", "aresample=44100", f"atempo={1 / f:.5f}"]
