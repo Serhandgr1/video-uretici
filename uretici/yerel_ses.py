@@ -29,7 +29,7 @@ def model():
     return _MODEL[0]
 
 
-def speak(text, ref, out, exaggeration=0.4, cfg_weight=0.5, temperature=0.7):
+def speak(text, ref, out, exaggeration=0.4, cfg_weight=0.5, temperature=0.6):
     """One piece of text (a sentence or a short paragraph) -> out.wav in the voice of ref."""
     import soundfile as sf
     m = model()
