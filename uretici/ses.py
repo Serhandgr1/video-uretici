@@ -333,10 +333,10 @@ def synth_section(num, text, work, a, lex):
         yerel_batch([(x, f) for _, _, sents, files in plan for x, f in zip(sents, files)], vdir)
         for orig, pause, sents, files in plan:
             v1 = YEREL_V1()
-            w = vdir / f"{'yl' if v1 else 'yl2'}_{short_hash(*[f.name for f in files])}.wav"
+            w = vdir / f"{'ylt' if v1 else 'ylt2'}_{short_hash(*[f.name for f in files])}.wav"
             if not w.exists():
                 breath = silence(0.35, vdir)
-                tight = [level_match(f) for f in (files if v1 else [tight_trim(f) for f in files])]
+                tight = [level_match(tight_trim(f)) for f in files]     # (trim needs no new voice: also in v1)
                 lst = w.with_suffix(".txt")
                 write_list([x for f in tight for x in (f, breath)][:-1], lst)
                 trim = "silenceremove=start_periods=1:start_threshold=-50dB"
@@ -575,7 +575,7 @@ def yerel_batch(items, vdir):
 
 def para_files(wav):
     """All cached files behind one paragraph's audio (so it can be recorded again)."""
-    if wav.stem.startswith(("yp_", "yp2_", "yl_", "yl2_")):   # your voice: the paragraph and its sentences
+    if wav.stem.startswith(("yp_", "yp2_", "yl_", "yl2_", "ylt_", "ylt2_")):   # your voice: paragraph + sentences
         j = wav.with_suffix(".json")
         names = json.loads(j.read_text(encoding="utf-8")) if j.exists() else []
         return [f for f in [wav, j] + [wav.with_name(n) for n in names]

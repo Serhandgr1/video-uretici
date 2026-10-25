@@ -186,7 +186,7 @@ def apply_settings(a, sections):
     if a.tts in ("azure", "yerel"):
         a.lead_in = ""                              # Azure is told the language (SSML), the local model too
     if a.tts == "yerel" and "music_db" not in explicit:
-        a.music_db -= 3                             # your softer voice: music 3 dB lower than under Azure
+        a.music_db -= 6                             # your voice pauses more (music alone there): 6 dB lower than Azure
     if not a.work:
         a.work = str(Path(a.script).resolve().parent / "work")
     print(f"Category: {a.category} ({how})   voice engine: {a.tts}   voice: {a.voice}")
