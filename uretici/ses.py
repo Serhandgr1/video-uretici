@@ -333,10 +333,10 @@ def synth_section(num, text, work, a, lex):
         yerel_batch([(x, f) for _, _, sents, files in plan for x, f in zip(sents, files)], vdir)
         for orig, pause, sents, files in plan:
             v1 = YEREL_V1()
-            w = vdir / f"{'ylt' if v1 else 'ylt2'}_{short_hash(*[f.name for f in files])}.wav"
+            w = vdir / f"{'ylw' if v1 else 'ylw2'}_{short_hash(*[f.name for f in files])}.wav"
             if not w.exists():
                 breath = silence(0.35, vdir)
-                tight = [level_match(tight_trim(f)) for f in files]     # (trim needs no new voice: also in v1)
+                tight = [level_match(word_trim(f, a.whisper_model)) for f in files]   # (no new voice: also in v1)
                 lst = w.with_suffix(".txt")
                 write_list([x for f in tight for x in (f, breath)][:-1], lst)
                 trim = "silenceremove=start_periods=1:start_threshold=-50dB"
@@ -531,6 +531,30 @@ def join_short(sents, min_words=5):
     return out
 
 
+def word_trim(f, model_name="small", tail=0.12, head=0.04):
+    """Cut a local-voice sentence from its first to its last WORD (Whisper word times). The model sometimes goes
+    on for 1-1.5 s after the text with a loud wordless sound ('abuk subuk sesler', 25 Oct) that a level-based
+    trim keeps because it is as loud as speech. Falls back to the level trim when no word is heard."""
+    out = f.with_name(f.stem + "_w.wav")
+    if out.exists():
+        return out
+    import numpy as np
+    r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
+                       capture_output=True)
+    a = np.frombuffer(r.stdout, np.int16).astype(np.float32) / 32768
+    segs, _ = whisper(model_name).transcribe(a, language="tr", word_timestamps=True, vad_filter=False)
+    words = [w for s in segs for w in (s.words or [])]
+    if not words:
+        shutil.copy2(tight_trim(f), out)
+        return out
+    t0 = max(0.0, words[0].start - head)
+    t1 = min(len(a) / 16000, words[-1].end + tail)
+    run(["ffmpeg", "-y", "-i", str(f), "-af", f"atrim={t0:.3f}:{t1:.3f},asetpts=PTS-STARTPTS,"
+         f"afade=t=in:d=0.02,afade=t=out:st={max(0.0, t1 - t0 - 0.08):.3f}:d=0.08",
+         "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", str(out)])
+    return out
+
+
 def tight_trim(f, below=34.0, tail=0.08, head=0.03):
     """Cut a local-voice sentence at the first / last moment of speech: the model leaves a breath or a rustle
     (~0.3 s, about 30 dB under the voice) after the last word, which the plain silence trim kept.
@@ -575,11 +599,12 @@ def yerel_batch(items, vdir):
 
 def para_files(wav):
     """All cached files behind one paragraph's audio (so it can be recorded again)."""
-    if wav.stem.startswith(("yp_", "yp2_", "yl_", "yl2_", "ylt_", "ylt2_")):   # your voice: paragraph + sentences
+    if wav.stem.startswith(("yp_", "yp2_", "yl_", "yl2_", "ylt_", "ylt2_", "ylw_", "ylw2_")):   # your voice
         j = wav.with_suffix(".json")
         names = json.loads(j.read_text(encoding="utf-8")) if j.exists() else []
         return [f for f in [wav, j] + [wav.with_name(n) for n in names]
-                + [wav.with_name(Path(n).stem + sfx) for n in names for sfx in ("_t.wav", "_l.wav", "_t_l.wav")]
+                + [wav.with_name(Path(n).stem + sfx) for n in names
+                   for sfx in ("_t.wav", "_l.wav", "_t_l.wav", "_w.wav", "_w_l.wav")]
                 if f.exists()]
     if wav.stem.endswith("_trim"):                           # Azure
         return [f for f in (wav, wav.with_name(wav.stem[:-5] + ".wav")) if f.exists()]
