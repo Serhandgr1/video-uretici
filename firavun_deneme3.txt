@@ -1,7 +1,7 @@
 FİRAVUNUN BİR GÜNÜ: 3. BÖLÜM DENEMESİ
 (Deneme: senin sesin + yapay zeka görselleri. Asıl video firavun_30dk.txt.)
 
-[SETTINGS | category: egypt | source: pixabay,commons_images | look: an ancient Egyptian temple with tall columns, the Nile river in ancient Egypt with palm trees at sunset, an ancient Egyptian pharaoh, the pyramids of Egypt at dusk, cinematic | not_look: tourists, modern city, cars, ufo, spaceship, asian temple, text, low quality | tts: yerel | yerel_v1: evet]
+[SETTINGS | category: egypt | source: pixabay,commons_images | look: an ancient Egyptian temple with tall columns, the Nile river in ancient Egypt with palm trees at sunset, an ancient Egyptian pharaoh, the pyramids of Egypt at dusk, cinematic | not_look: tourists, modern city, cars, ufo, spaceship, asian temple, text, low quality | tts: yerel]
 
 [SECTION 3: THE CROWN AND THE KOHL | chapter: Taç ve Göz Kalemi | id: firavun-tac | video_queries: pharaoh, egyptian pharaoh mask, egyptian queen, ancient egypt gold, pharaoh statue, egyptian jewelry | look: a portrait of an ancient Egyptian pharaoh with a golden crown in soft light | ambient_audio: soft wind]
 
