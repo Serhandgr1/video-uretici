@@ -696,7 +696,11 @@ def check_voice(sections, work, a, lex, fix):
     path = Path(getattr(a, "report_dir", "") or work.parent) / "telaffuz_raporu.txt"   # in the video folder
     head = [f"Voice: {a.voice}  rate {a.rate}  pitch {a.pitch}"] + retakes_log + [
             f"{len(problems)} word(s) still heard differently from the text.", ""]
-    if fix and problems:
+    if fix and problems and a.tts == "yerel":
+        # respellings ('pe-ru-ğu') were made for Azure; for your cloned voice each try reloads the model (~45 s)
+        # and they do not help (25 Oct: 29 tries, none useful) - the report lists the words instead
+        head.append("(your own voice: no respelling tries - see the words above)")
+    elif fix and problems:
         head.append("Trying other spellings (a spelling is kept only if the original fails again and the new one works twice):")
         vdir = work / "voice"
 
