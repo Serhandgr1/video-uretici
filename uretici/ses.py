@@ -708,6 +708,11 @@ def voice_chain(a):
     chain = ["aresample=44100"]
     if a.raw_voice:
         return chain
+    if getattr(a, "tts", "") == "yerel":
+        # your cloned voice is warm already (and has had the studio polish): the "sleep" EQ below, made for the
+        # bright Azure voice, halved its brightness (centroid 1650 -> 880 Hz) and made it sound muffled
+        return chain + ["highpass=f=70", "deesser=i=0.2",
+                        "acompressor=threshold=-24dB:ratio=2:attack=15:release=250"]
     if a.deeper > 0:
         f = 1 - a.deeper / 100
         chain += [f"asetrate={int(44100 * f)}", "aresample=44100", f"atempo={1 / f:.5f}"]
