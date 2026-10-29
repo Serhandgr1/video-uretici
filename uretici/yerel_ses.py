@@ -9,6 +9,7 @@ Every output carries Resemble's inaudible PerTh watermark (responsible-AI markin
 """
 import os
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
@@ -24,7 +25,15 @@ def model():
     if not _MODEL:
         import torch
         from chatterbox.mtl_tts import ChatterboxMultilingualTTS
-        dev = "cuda" if torch.cuda.is_available() else "cpu"
+        # never fall back to the processor: there one sentence takes ~14 minutes instead of ~15 seconds
+        # (Nefertiti test, 29 Oct: the graphics card was not seen for a moment right after the previous batch)
+        for _ in range(6):
+            if torch.cuda.is_available():
+                break
+            time.sleep(10)
+        else:
+            raise RuntimeError("graphics card not found - the voice model is not run on the processor")
+        dev = "cuda"
         _MODEL.append(ChatterboxMultilingualTTS.from_pretrained(device=dev))
     return _MODEL[0]
 
