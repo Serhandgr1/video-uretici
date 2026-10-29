@@ -106,11 +106,19 @@ def run_step(name, cmd, log, logfile):
 GORSEL_LINE = re.compile(r"^\ufeff?\s*\[\s*g[öo]rsel\s*:", re.I)
 
 
-def file_hash(path):
+PAKET_LINE = re.compile(r"^﻿?\s*\[\s*PAKET\b", re.I)
+
+
+def file_hash(path, skip_paket=True):
     """Hash of the script without its [gorsel: ...] lines: picture notes added later only change the montaj,
-    they must not start the voice and the clip search again."""
+    they must not start the voice and the clip search again. [PAKET ...] lines (title, cover, Shorts) are left
+    out too: fixing a Short's start sentence restarted the whole Nefertiti package (29 Oct)."""
     raw = Path(path).read_bytes()
-    kept = [l for l in raw.splitlines(keepends=True) if not GORSEL_LINE.match(l.decode("utf-8", "ignore"))]
+    kept = []
+    for l in raw.splitlines(keepends=True):
+        t = l.decode("utf-8", "ignore")
+        if not GORSEL_LINE.match(t) and not (skip_paket and PAKET_LINE.match(t)):
+            kept.append(l)
     return hashlib.md5(b"".join(kept)).hexdigest()[:12]
 
 
@@ -300,6 +308,8 @@ def main():
     state_f = vdir / "paket_durum.json"
     state = {} if a.yeniden or not state_f.exists() else json.loads(state_f.read_text(encoding="utf-8"))
     h = file_hash(script)
+    if state.get("metin") == file_hash(script, skip_paket=False):     # saved before PAKET lines were left out
+        state["metin"] = h
     if state.get("metin") != h:                     # the script changed: everything again
         state = {"metin": h}
     fields = paket_fields(script)
