@@ -1,0 +1,147 @@
+"""History covers (29 Oct): night-blue + gold (analysis agent's concept) and the competitor's painterly portrait
+with a big gold serif name. Firavun D/E and Nefertiti A/B.
+Run ciz.py first (draws the pictures with FLUX, ComfyUI alone on the graphics card), upscale the chosen ones with
+buyut_cpu.py to big_<name>.png next to these scripts, then run this one."""
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageEnhance
+
+W, H = 1920, 1080
+S = Path(__file__).resolve().parent
+V = Path(r"C:\Users\Gaming\Desktop\pykurulum_v2\videolar")
+F = "C:/Windows/Fonts/"
+SERIF = F + "georgiab.ttf"
+DIGITS = F + "timesbd.ttf"           # Georgia has old-style numbers (the 3s hang below the line)
+EMOJI = F + "seguiemj.ttf"
+
+
+def fill(src, w=W, h=H):
+    im = Image.open(src).convert("RGB")
+    k = max(w / im.width, h / im.height)
+    im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    x, y = (im.width - w) // 2, (im.height - h) // 2
+    return im.crop((x, y, x + w, y + h)).convert("RGBA")
+
+
+def gold(size, top=(255, 238, 170), mid=(232, 178, 72), bot=(140, 88, 28)):
+    g = Image.new("RGB", (1, 256))
+    for y in range(256):
+        a, b, t = (top, mid, y / 128) if y < 128 else (mid, bot, (y - 128) / 128)
+        g.putpixel((0, y), tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3)))
+    return g.resize(size)
+
+
+def words(canvas, xy, s, size, colour="gold", anchor="la", stroke=6, shadow=14, font=SERIF):
+    """Text with a dark edge and a soft drop shadow; colour 'gold' = metallic gradient."""
+    f = ImageFont.truetype(font, size)
+    mask = Image.new("L", canvas.size, 0)
+    ImageDraw.Draw(mask).text(xy, s, font=f, anchor=anchor, fill=255)
+    edge = Image.new("L", canvas.size, 0)
+    ImageDraw.Draw(edge).text(xy, s, font=f, anchor=anchor, fill=255, stroke_width=stroke, stroke_fill=255)
+    sh = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    sh.putalpha(edge.filter(ImageFilter.GaussianBlur(shadow)).point(lambda v: int(v * 0.85)))
+    canvas.alpha_composite(sh, (6, 10))
+    dark = Image.new("RGBA", canvas.size, (30, 16, 4, 255))
+    dark.putalpha(edge)
+    canvas.alpha_composite(dark)
+    bbox = mask.getbbox()
+    if colour == "gold":
+        face = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+        face.paste(gold((bbox[2] - bbox[0], bbox[3] - bbox[1])), bbox[:2])
+    else:
+        face = Image.new("RGBA", canvas.size, colour)
+    face.putalpha(mask)
+    canvas.alpha_composite(face)
+    return bbox
+
+
+def emoji(canvas, xy, ch, size=72):
+    f = ImageFont.truetype(EMOJI, 109)               # the colour emoji font only draws at 109 px
+    im = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+    ImageDraw.Draw(im).text((10, 10), ch, font=f, embedded_color=True)
+    im = im.crop(im.getbbox()).resize((size, size), Image.LANCZOS)
+    canvas.alpha_composite(im, xy)
+
+
+def bottom_shade(canvas, start=0.55, strength=235):
+    g = Image.linear_gradient("L").resize((W, H))
+    g = g.point(lambda v: 0 if v < start * 255 else int(strength * ((v - start * 255) / ((1 - start) * 255)) ** 1.2))
+    d = Image.new("RGBA", (W, H), (12, 6, 0, 255))
+    d.putalpha(g)
+    return Image.alpha_composite(canvas, d)
+
+
+def left_shade(canvas, width=0.6, strength=170, rgb=(4, 8, 24)):
+    g = Image.linear_gradient("L").rotate(90).resize((W, H))      # 255 on the left, 0 on the right
+    g = g.point(lambda v: int(strength * max(0.0, (v / 255 - (1 - width)) / width) ** 1.3))
+    d = Image.new("RGBA", (W, H), rgb + (255,))
+    d.putalpha(g)
+    return Image.alpha_composite(canvas, d)
+
+
+def subline(canvas, y, s, size=64):
+    """Small gold caption with thin lines on both sides (competitor style)."""
+    f = ImageFont.truetype(SERIF, size)
+    tw = ImageDraw.Draw(canvas).textlength(s, font=f)
+    words(canvas, (W // 2, y), s, size, anchor="mm", stroke=4, shadow=8, font=DIGITS if any(ch.isdigit() for ch in s) else SERIF)
+    d = ImageDraw.Draw(canvas)
+    for sign in (-1, 1):
+        x0 = W // 2 + sign * (tw / 2 + 30)
+        d.line((x0, y, x0 + sign * 170, y), fill=(232, 190, 100, 255), width=4)
+
+
+def save(canvas, out):
+    rgb = canvas.convert("RGB")
+    rgb.save(out, "JPEG", quality=92)
+    rgb.resize((W // 10, H // 10), Image.LANCZOS).save(out.with_name(out.stem + "_telefon_onizleme.png"))
+    print(out, round(out.stat().st_size / 1e6, 2), "MB")
+
+
+# Firavun D: night blue + gold, hook text on the left over the sky
+c = fill(S / "big_fA_11.png")
+c = left_shade(c, 0.55, 120)
+words(c, (90, 120), "3300 YIL", 230, "gold", stroke=7, font=DIGITS)
+words(c, (90, 345), "ÖNCE", 210, (255, 255, 255, 255), stroke=7)
+words(c, (98, 600), "Firavunun Bir Günü", 78, (236, 214, 160, 255), stroke=4, shadow=8)
+emoji(c, (950, 598), "\U0001F319", 84)
+save(c, V / "firavun_30dk" / "kapak_D_1920x1080.jpg")
+
+# Firavun E: painterly portrait, big gold serif name at the bottom
+c = fill(S / "big_fB_22.png")
+c = bottom_shade(c, 0.5, 240)
+words(c, (W // 2, 845), "FİRAVUN", 230, "gold", anchor="mm", stroke=8)
+subline(c, 975, "3300 YIL ÖNCE BİR GÜN")
+save(c, V / "firavun_30dk" / "kapak_E_1920x1080.jpg")
+
+# Nefertiti A: the real bust (Commons, CC BY 2.0, credited in the description) on a night-blue Amarna sky
+c = fill(S / "big_nA_11.png")
+bust = Image.open(r"C:\Users\Gaming\Desktop\pykurulum_v2\work\footage\commonsimg_9fcca33bda.jpg").convert("RGB")
+bust = ImageEnhance.Contrast(ImageEnhance.Color(bust).enhance(1.15)).enhance(1.08)
+bh = int(H * 1.08)
+bust = bust.resize((int(bust.width * bh / bust.height), bh), Image.LANCZOS)
+m = Image.new("L", bust.size, 0)
+ImageDraw.Draw(m).ellipse((int(bust.width * 0.16), int(bh * -0.05), int(bust.width * 0.84), int(bh * 1.2)), fill=255)
+m = m.filter(ImageFilter.GaussianBlur(95))
+bust = bust.convert("RGBA")
+bust.putalpha(m)
+glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+gm = Image.new("L", (W, H), 0)
+bx = int(W * 0.74 - bust.width / 2)
+ImageDraw.Draw(gm).ellipse((bx + 60, 80, bx + bust.width - 60, H + 200), fill=110)
+glow = Image.new("RGBA", (W, H), (255, 190, 90, 255))
+glow.putalpha(gm.filter(ImageFilter.GaussianBlur(120)))
+c = Image.alpha_composite(c, glow)
+c.alpha_composite(bust, (bx, H - bh + 40))
+c = left_shade(c, 0.5, 140)
+words(c, (90, 150), "KAYIP", 230, "gold", stroke=8)
+words(c, (90, 395), "KRALİÇE", 200, (255, 255, 255, 255), stroke=7)
+words(c, (98, 660), "Nefertiti'nin Sırrı", 78, (236, 214, 160, 255), stroke=4, shadow=8)
+emoji(c, (830, 660), "\U0001F319", 84)
+save(c, V / "nefertiti_35dk" / "kapak_A_1920x1080.jpg")
+
+# Nefertiti B: competitor style
+c = fill(S / "big_nB_11.png")
+c = bottom_shade(c, 0.5, 240)
+words(c, (W // 2, 845), "NEFERTİTİ", 220, "gold", anchor="mm", stroke=8)
+subline(c, 975, "KAYIP KRALİÇE")
+save(c, V / "nefertiti_35dk" / "kapak_B_1920x1080.jpg")

@@ -1,0 +1,39 @@
+"""Cover pictures: 4 concepts x 3 seeds, drawn raw (1024x576) so the best one can be chosen before upscaling."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, r"C:\Users\Gaming\Desktop\pykurulum_v2")
+from uretici import ai_gorsel as ag
+
+OUT = Path(__file__).resolve().parent
+P = {
+    "fA": "deep night-blue starry sky over the pyramids of Giza lit by warm golden torchlight, the Nile river "
+          "reflecting gold in the foreground, on the right a dark silhouette of an ancient Egyptian pharaoh seen "
+          "from the side wearing a glowing golden crown, majestic and calm, the left half of the picture is open "
+          "dark blue night sky, cinematic matte painting, no text, no letters",
+    "fB": "oil painting, warm golden painterly portrait of a young ancient Egyptian pharaoh wearing the blue and "
+          "gold striped nemes headdress and a golden collar, face turned slightly to the left, behind him a sunlit "
+          "Egyptian temple with tall columns and the Nile at golden hour, dramatic warm light, rich detail, "
+          "classical history painting, no text, no letters",
+    "nA": "deep night-blue starry sky over desert ruins of an ancient Egyptian city, a thin crescent moon, "
+          "a faint warm golden glow on the horizon, calm and quiet, no people, dark blue tones, "
+          "cinematic matte painting, no text, no letters",
+    "nB": "oil painting, painterly portrait of the beautiful ancient Egyptian queen Nefertiti wearing her tall "
+          "flat-topped blue crown with a golden band, elegant long neck, wide golden collar necklace, face in "
+          "profile looking up toward golden sun rays of the sun disc, sunlit palace with columns behind her, "
+          "warm golden light, classical history painting, no text, no letters",
+}
+
+with ag.Comfy():
+    for key, prompt in P.items():
+        for seed in (11, 22, 33):
+            out = OUT / f"raw_{key}_{seed}.png"
+            if out.exists():
+                continue
+            wf = ag.workflow(prompt, seed, f"dz_kapak_{key}_{seed}")
+            wf["4"]["inputs"]["text"] = prompt          # without the video STYLE (paintings must stay paintings)
+            wf["7"]["inputs"]["steps"] = 4
+            ag._run(wf, out)
+            print(out.name, "free video memory", ag.vram_free_gb(), "GB", flush=True)
+    ag.free_video_memory()
+print("done")
