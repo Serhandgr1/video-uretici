@@ -14,7 +14,7 @@ import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
-from .ortak import (STILL_SECS, APPROVED, BLOCKED, CLIP_START, FPS, IMG_EXT, LOCKS, META, PROBES, SHARED_N, TRUSTED, WORKERS, chosen_clip_ids, clip_id, frames, run, short_hash, venc, write_list)
+from .ortak import (STILL_SECS, APPROVED, BLOCKED, CLIP_START, FPS, IMG_EXT, LOCKS, META, PROBES, SHARED_N, TRUSTED, WORKERS, chosen_clip_ids, clip_id, probe_dims, frames, run, short_hash, venc, write_list)
 from .analiz import (STYLE, brightness, clip_frames, forbidden_concept, forbidden_objects, ocr_engine, picture_vec)
 from .muzik import (measure_lufs)
 
@@ -89,9 +89,18 @@ def render_still_seg(src, dst, length, dim, variant, work):
     W, H, Z = 1920, 1080, 0.10
     base = work / "footage" / f"prep_{src.stem}.jpg"
     if not base.exists():
-        run(["ffmpeg", "-y", "-i", str(src), "-vf",
-             "scale=3840:2160:force_original_aspect_ratio=increase:flags=lanczos,crop=3840:2160",
-             "-q:v", "2", str(base)])
+        w, h = probe_dims(src)
+        if w / max(h, 1) < 1.25:
+            # upright photo (a bust, a statue): shown whole in the middle, on a dark blurred copy of itself -
+            # cropping it to 16:9 would cut the face in half
+            run(["ffmpeg", "-y", "-i", str(src), "-filter_complex",
+                 "[0]scale=3840:2160:force_original_aspect_ratio=increase,crop=3840:2160,boxblur=60:2,"
+                 "eq=brightness=-0.22:saturation=0.8[bg];[0]scale=-2:2160:flags=lanczos[fg];"
+                 "[bg][fg]overlay=(W-w)/2:0", "-q:v", "2", str(base)])
+        else:
+            run(["ffmpeg", "-y", "-i", str(src), "-vf",
+                 "scale=3840:2160:force_original_aspect_ratio=increase:flags=lanczos,crop=3840:2160",
+                 "-q:v", "2", str(base)])
     img = cv2.imdecode(np.fromfile(str(base), np.uint8), cv2.IMREAD_COLOR)
     sw, sh = round(W * (1 + Z)), round(H * (1 + Z))     # at the closest zoom 1 picture pixel = 1 video pixel
     img = cv2.resize(img, (sw, sh), interpolation=cv2.INTER_AREA)

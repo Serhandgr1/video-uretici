@@ -62,6 +62,7 @@ def brightness(p):
 
 
 _OCR = []
+UPRIGHT_MIN_H = 1400    # an upright photo is shown whole at 1080 p height, with room for the slow zoom
 
 
 def ocr_engine():
@@ -507,8 +508,12 @@ class Quality:
         return lo <= w / max(h, 1) <= hi and min(w, h * ASPECT) >= self.min_img_w and w * h <= 250e6
 
     def painting_ok(self, w, h):
-        """Commons paintings/photos: landscape, and the 16:9 crop at least --min-painting-width wide."""
-        return w / max(h, 1) >= self.painting_aspect and min(w, h * ASPECT) >= self.min_painting_w
+        """Commons paintings/photos: landscape, and the 16:9 crop at least --min-painting-width wide.
+        Upright photos too (every free photo of the Nefertiti bust is upright): the montage shows them whole
+        on a blurred copy of themselves, so they only need to be tall enough for a 1080 p frame."""
+        if w / max(h, 1) < self.painting_aspect:
+            return h >= UPRIGHT_MIN_H
+        return min(w, h * ASPECT) >= self.min_painting_w
 
     def still_sharp(self, size, w, h):
         """A big picture saved as a tiny file is blurry or blocky: check bytes per pixel."""
