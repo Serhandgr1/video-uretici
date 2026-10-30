@@ -22,10 +22,20 @@ P = {
           "flat-topped blue crown with a golden band, elegant long neck, wide golden collar necklace, face in "
           "profile looking up toward golden sun rays of the sun disc, sunlit palace with columns behind her, "
           "warm golden light, classical history painting, no text, no letters",
+    "tA": "deep night-blue starry sky over the Valley of the Kings in Egypt, dark limestone cliffs, at the bottom "
+          "right a stone staircase cut into the rock leads down to a sealed tomb doorway glowing with warm golden "
+          "candle light from inside, calm and mysterious, the left half of the picture is open dark blue night sky, "
+          "cinematic matte painting, no people, no text, no letters",
+    "tB": "oil painting, warm golden painterly portrait of the young boy pharaoh Tutankhamun, about eighteen years "
+          "old, wearing the blue and gold striped nemes headdress with a golden cobra and a wide golden collar, "
+          "calm sad eyes, face turned slightly to the left, behind him a candle-lit tomb chamber full of golden "
+          "treasures, dramatic warm light, rich detail, classical history painting, no text, no letters",
 }
 
 with ag.Comfy():
     for key, prompt in P.items():
+        if len(sys.argv) > 1 and key not in sys.argv[1:]:
+            continue
         for seed in (11, 22, 33):
             out = OUT / f"raw_{key}_{seed}.png"
             if out.exists():

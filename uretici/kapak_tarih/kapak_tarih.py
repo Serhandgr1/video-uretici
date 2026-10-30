@@ -2,6 +2,7 @@
 with a big gold serif name. Firavun D/E and Nefertiti A/B.
 Run ciz.py first (draws the pictures with FLUX, ComfyUI alone on the graphics card), upscale the chosen ones with
 buyut_cpu.py to big_<name>.png next to these scripts, then run this one."""
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageEnhance
@@ -97,51 +98,94 @@ def save(canvas, out):
     print(out, round(out.stat().st_size / 1e6, 2), "MB")
 
 
-# Firavun D: night blue + gold, hook text on the left over the sky
-c = fill(S / "big_fA_11.png")
-c = left_shade(c, 0.55, 120)
-words(c, (90, 120), "3300 YIL", 230, "gold", stroke=7, font=DIGITS)
-words(c, (90, 345), "ÖNCE", 210, (255, 255, 255, 255), stroke=7)
-words(c, (98, 600), "Firavunun Bir Günü", 78, (236, 214, 160, 255), stroke=4, shadow=8)
-emoji(c, (950, 598), "\U0001F319", 84)
-save(c, V / "firavun_30dk" / "kapak_D_1920x1080.jpg")
+def want(name):
+    """python kapak_tarih.py tutankamon  -> only that video's covers (no name: all)."""
+    return not sys.argv[1:] or name in sys.argv[1:]
 
-# Firavun E: painterly portrait, big gold serif name at the bottom
-c = fill(S / "big_fB_22.png")
-c = bottom_shade(c, 0.5, 240)
-words(c, (W // 2, 845), "FİRAVUN", 230, "gold", anchor="mm", stroke=8)
-subline(c, 975, "3300 YIL ÖNCE BİR GÜN")
-save(c, V / "firavun_30dk" / "kapak_E_1920x1080.jpg")
 
-# Nefertiti A: the real bust (Commons, CC BY 2.0, credited in the description) on a night-blue Amarna sky
-c = fill(S / "big_nA_11.png")
-bust = Image.open(r"C:\Users\Gaming\Desktop\pykurulum_v2\work\footage\commonsimg_9fcca33bda.jpg").convert("RGB")
-bust = ImageEnhance.Contrast(ImageEnhance.Color(bust).enhance(1.15)).enhance(1.08)
-bh = int(H * 1.08)
-bust = bust.resize((int(bust.width * bh / bust.height), bh), Image.LANCZOS)
-m = Image.new("L", bust.size, 0)
-ImageDraw.Draw(m).ellipse((int(bust.width * 0.16), int(bh * -0.05), int(bust.width * 0.84), int(bh * 1.2)), fill=255)
-m = m.filter(ImageFilter.GaussianBlur(95))
-bust = bust.convert("RGBA")
-bust.putalpha(m)
-glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-gm = Image.new("L", (W, H), 0)
-bx = int(W * 0.74 - bust.width / 2)
-ImageDraw.Draw(gm).ellipse((bx + 60, 80, bx + bust.width - 60, H + 200), fill=110)
-glow = Image.new("RGBA", (W, H), (255, 190, 90, 255))
-glow.putalpha(gm.filter(ImageFilter.GaussianBlur(120)))
-c = Image.alpha_composite(c, glow)
-c.alpha_composite(bust, (bx, H - bh + 40))
-c = left_shade(c, 0.5, 140)
-words(c, (90, 150), "KAYIP", 230, "gold", stroke=8)
-words(c, (90, 395), "KRALİÇE", 200, (255, 255, 255, 255), stroke=7)
-words(c, (98, 660), "Nefertiti'nin Sırrı", 78, (236, 214, 160, 255), stroke=4, shadow=8)
-emoji(c, (830, 660), "\U0001F319", 84)
-save(c, V / "nefertiti_35dk" / "kapak_A_1920x1080.jpg")
+if want("firavun"):
+    # Firavun D: night blue + gold, hook text on the left over the sky
+    c = fill(S / "big_fA_11.png")
+    c = left_shade(c, 0.55, 120)
+    words(c, (90, 120), "3300 YIL", 230, "gold", stroke=7, font=DIGITS)
+    words(c, (90, 345), "ÖNCE", 210, (255, 255, 255, 255), stroke=7)
+    words(c, (98, 600), "Firavunun Bir Günü", 78, (236, 214, 160, 255), stroke=4, shadow=8)
+    emoji(c, (950, 598), "\U0001F319", 84)
+    save(c, V / "firavun_30dk" / "kapak_D_1920x1080.jpg")
 
-# Nefertiti B: competitor style
-c = fill(S / "big_nB_11.png")
-c = bottom_shade(c, 0.5, 240)
-words(c, (W // 2, 845), "NEFERTİTİ", 220, "gold", anchor="mm", stroke=8)
-subline(c, 975, "KAYIP KRALİÇE")
-save(c, V / "nefertiti_35dk" / "kapak_B_1920x1080.jpg")
+    # Firavun E: painterly portrait, big gold serif name at the bottom
+    c = fill(S / "big_fB_22.png")
+    c = bottom_shade(c, 0.5, 240)
+    words(c, (W // 2, 845), "FİRAVUN", 230, "gold", anchor="mm", stroke=8)
+    subline(c, 975, "3300 YIL ÖNCE BİR GÜN")
+    save(c, V / "firavun_30dk" / "kapak_E_1920x1080.jpg")
+
+
+if want("nefertiti"):
+    # Nefertiti A: the real bust (Commons, CC BY 2.0, credited in the description) on a night-blue Amarna sky
+    c = fill(S / "big_nA_11.png")
+    bust = Image.open(r"C:\Users\Gaming\Desktop\pykurulum_v2\work\footage\commonsimg_9fcca33bda.jpg").convert("RGB")
+    bust = ImageEnhance.Contrast(ImageEnhance.Color(bust).enhance(1.15)).enhance(1.08)
+    bh = int(H * 1.08)
+    bust = bust.resize((int(bust.width * bh / bust.height), bh), Image.LANCZOS)
+    m = Image.new("L", bust.size, 0)
+    ImageDraw.Draw(m).ellipse((int(bust.width * 0.16), int(bh * -0.05), int(bust.width * 0.84), int(bh * 1.2)), fill=255)
+    m = m.filter(ImageFilter.GaussianBlur(95))
+    bust = bust.convert("RGBA")
+    bust.putalpha(m)
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gm = Image.new("L", (W, H), 0)
+    bx = int(W * 0.74 - bust.width / 2)
+    ImageDraw.Draw(gm).ellipse((bx + 60, 80, bx + bust.width - 60, H + 200), fill=110)
+    glow = Image.new("RGBA", (W, H), (255, 190, 90, 255))
+    glow.putalpha(gm.filter(ImageFilter.GaussianBlur(120)))
+    c = Image.alpha_composite(c, glow)
+    c.alpha_composite(bust, (bx, H - bh + 40))
+    c = left_shade(c, 0.5, 140)
+    words(c, (90, 150), "KAYIP", 230, "gold", stroke=8)
+    words(c, (90, 395), "KRALİÇE", 200, (255, 255, 255, 255), stroke=7)
+    words(c, (98, 660), "Nefertiti'nin Sırrı", 78, (236, 214, 160, 255), stroke=4, shadow=8)
+    emoji(c, (830, 660), "\U0001F319", 84)
+    save(c, V / "nefertiti_35dk" / "kapak_A_1920x1080.jpg")
+
+    # Nefertiti B: competitor style
+    c = fill(S / "big_nB_11.png")
+    c = bottom_shade(c, 0.5, 240)
+    words(c, (W // 2, 845), "NEFERTİTİ", 220, "gold", anchor="mm", stroke=8)
+    subline(c, 975, "KAYIP KRALİÇE")
+    save(c, V / "nefertiti_35dk" / "kapak_B_1920x1080.jpg")
+
+
+if want("tutankamon"):
+    # Tutankamon A: the real gold mask (Commons, CC BY 4.0, Dawid Wdowczyk, credited in the description) on a
+    # night-blue Valley of the Kings with a candle-lit tomb door
+    c = fill(S / "big_tA_11.png")
+    mask = Image.open(r"C:\Users\Gaming\Desktop\pykurulum_v2\work\footage\commonsimg_61955cbb8c.jpg").convert("RGB")
+    mask = ImageEnhance.Contrast(ImageEnhance.Color(mask).enhance(1.1)).enhance(1.08)
+    mh = int(H * 1.05)
+    mask = mask.resize((int(mask.width * mh / mask.height), mh), Image.LANCZOS)
+    m = Image.new("L", mask.size, 0)
+    ImageDraw.Draw(m).ellipse((int(mask.width * 0.2), int(mh * -0.04), int(mask.width * 0.8), int(mh * 1.25)), fill=255)
+    m = m.filter(ImageFilter.GaussianBlur(100))
+    mask = mask.convert("RGBA")
+    mask.putalpha(m)
+    mx = int(W * 0.77 - mask.width / 2)
+    gm = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(gm).ellipse((mx + 40, 60, mx + mask.width - 40, H + 200), fill=120)
+    glow = Image.new("RGBA", (W, H), (255, 190, 90, 255))
+    glow.putalpha(gm.filter(ImageFilter.GaussianBlur(120)))
+    c = Image.alpha_composite(c, glow)
+    c.alpha_composite(mask, (mx, H - mh + 30))
+    c = left_shade(c, 0.5, 140)
+    words(c, (80, 160), "MÜHÜRLÜ", 180, "gold", stroke=8)
+    words(c, (90, 395), "ODA", 230, (255, 255, 255, 255), stroke=7)
+    b = words(c, (98, 670), "Tutankamon'un Sırrı", 78, (236, 214, 160, 255), stroke=4, shadow=8)
+    emoji(c, (b[2] + 24, 668), "\U0001F319", 84)
+    save(c, V / "tutankamon_35dk" / "kapak_A_1920x1080.jpg")
+
+    # Tutankamon B: competitor style
+    c = fill(S / "big_tB_22.png")
+    c = bottom_shade(c, 0.5, 240)
+    words(c, (W // 2, 845), "TUTANKAMON", 200, "gold", anchor="mm", stroke=8)
+    subline(c, 975, "ÇOCUK KRAL")
+    save(c, V / "tutankamon_35dk" / "kapak_B_1920x1080.jpg")
