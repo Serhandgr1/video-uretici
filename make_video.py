@@ -572,13 +572,13 @@ def main():
                     bad[c] = f"shows: {PROBES[key]}"
                     continue
             if STYLE:                               # buildings, city lights, collage, fantasy (CLIP)
-                key = f"K|{a.category}|{RULES['people']}|{CONCEPT_MIN}|{c}"
+                key = f"K2|{a.category}|{RULES['people']}|{CONCEPT_MIN}|{c}"
                 if key not in PROBES:
                     PROBES[key] = ""
                     still = c.suffix.lower() in IMG_EXT
                     span = 0 if still else min(duration(c), PER_CLIP.get(clip_id(c)) or a.max_clip)
                     for f in clip_frames(c, CLIP_START.get(c, 0.0), span, SHARED_N[0], work)[::2][:4]:
-                        why = forbidden_concept(f, a.category)
+                        why = forbidden_concept(f, a.category, c.name.startswith("ai_"))
                         if why:
                             PROBES[key] = why
                             break

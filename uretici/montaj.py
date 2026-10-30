@@ -501,7 +501,7 @@ def final_check(out, res, a, work):
         why_obj = forbidden_objects(f)
         if why_obj:
             return f"not allowed in this video: {why_obj}"
-        why_k = forbidden_concept(f, a.category)
+        why_k = forbidden_concept(f, a.category, bool(c := clip_at(t)) and c.name.startswith("ai_"))
         if why_k and not any(t0 > 0 and abs(t - t0) <= a.xfade for t0, _, _, _ in res.get("timeline", [])):
             return why_k
         style = res.get("styles", {}).get(section_at(t))

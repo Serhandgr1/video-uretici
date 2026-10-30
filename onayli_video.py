@@ -310,7 +310,7 @@ class Page:
             except Exception:
                 found = []
             letters = "".join(x[1] for x in (found or []) if float(x[2]) >= 0.5 and len(x[1].strip()) >= 2)
-            why = analiz.forbidden_concept(sm, category) if category else ""
+            why = analiz.forbidden_concept(sm, category, drawn=True) if category else ""
             if len(letters) >= 4 or why:            # (a lone 'NT' is usually hieroglyphs read as letters)
                 print(f"  {out.name}: {why or 'letters ' + repr(letters[:30])}")
                 bad.append(out)

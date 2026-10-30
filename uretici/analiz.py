@@ -356,8 +356,9 @@ CONCEPTS = {
     "another place or time": ["the great wall of china", "a christian cross in the sky", "a medieval european street",
                               "a woman with blonde curly hair", "a fairytale princess with blonde hair and a tiara",
                               "a european queen in a ball gown", "a victorian horse carriage",
-                              "a book with printed pages", "a red rock canyon in arizona", "a joshua tree",
-                              "a greek temple with a triangular roof", "an asian temple"],
+                              "a book with printed pages", "a greek temple with a triangular roof", "an asian temple"],
+    # stock clips too: American desert scenery found for 'desert valley' (Tutankamon test, 30 Oct)
+    "another country's landscape": ["a red rock canyon in arizona", "a joshua tree"],
 }
 CONCEPT_NEUTRAL = ["a starry night sky", "the milky way", "a nebula in space", "a galaxy", "the sun in space",
                    "a planet in space", "a black hole", "northern lights over mountains", "a full moon over a lake",
@@ -371,16 +372,20 @@ CONCEPT_MIN = 0.6
 # which groups count in which kind of video (history videos may show buildings and people)
 CONCEPT_CATS = {"a building": ("sleep_space", "nature", "prehistory"), "city lights": ("sleep_space", "nature", "prehistory"),
                 "a person": None, "a collage": "all", "science fiction": ("nature", "prehistory", "history", "ancient", "egypt"),
-                "another place or time": ("egypt",)}
+                "another place or time": ("egypt",), "another country's landscape": ("egypt",)}
+# groups only for pictures WE drew: a real 1922 dig photo is 'another century' too (Tutankamon test, 30 Oct)
+CONCEPT_DRAWN_ONLY = {"another place or time"}
 
 
-def forbidden_concept(image_path, category):
+def forbidden_concept(image_path, category, drawn=False):
     """CLIP: does the picture show a building, city lights, a person, a collage or science fiction (where the
-    video must not)? -> short reason, or ''. A person counts only when the video allows no people."""
+    video must not)? -> short reason, or ''. A person counts only when the video allows no people.
+    drawn: an AI picture (only those are checked for another country or century)."""
     if not STYLE:
         return ""
     groups = [g for g, cats in CONCEPT_CATS.items()
-              if cats == "all" or (cats is None and RULES["people"] == "none") or (cats and category in cats)]
+              if (cats == "all" or (cats is None and RULES["people"] == "none") or (cats and category in cats))
+              and (drawn or g not in CONCEPT_DRAWN_ONLY)]
     if category == "sleep_space":
         groups.append("science fiction")            # a fantasy world or warp tunnel is not 'space' either
     if not groups:
@@ -656,7 +661,7 @@ def clip_length(p, q):
             print(f"      skip (not allowed in this video: {PROBES[key]}): {p.name}")
             return 0
     if STYLE:                                   # buildings, city lights, collage, fantasy: things with no detector class
-        key = f"K|{q.category}|{RULES['people']}|{CONCEPT_MIN}|{len(CONCEPTS)}|{p}"   # (new groups: check again)
+        key = f"K2|{q.category}|{RULES['people']}|{CONCEPT_MIN}|{len(CONCEPTS)}|{p}"   # (new groups: check again)
         if key not in PROBES:
             PROBES[key] = ""
             frames_ = clip_frames(p, CLIP_START.get(p, 0.0), 0 if still else d, SHARED_N[0], q.work)
