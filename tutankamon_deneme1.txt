@@ -1,0 +1,31 @@
+TUTANKAMON: 1. BÖLÜM DENEMESİ
+(Deneme: senin sesin, final ayarlarıyla. Asıl video tutankamon_35dk.txt.)
+
+[SETTINGS | category: egypt | source: pixabay,commons_images | look: the golden mask of Tutankhamun, the treasures of an ancient Egyptian royal tomb in candle light, the Valley of the Kings at dusk, golden light, cinematic | not_look: tourists, modern city, cars, ufo, spaceship, asian temple, text, low quality, museum visitors | tts: yerel]
+
+[SECTION 1: A STEP IN THE SAND | chapter: Kumdaki Basamak | id: tutankamon-basamak | video_queries: valley of the kings, howard carter, tutankhamun tomb excavation, egypt desert valley, luxor west bank, kv62 | look: the Valley of the Kings in the early morning, pale cliffs and sand | ambient_audio: desert wind]
+
+[gorsel: the Valley of the Kings in Egypt at dawn, pale cliffs and a dusty path | ara: valley of the kings, valley of the kings 1922, kings valley luxor]
+Bin dokuz yüz yirmi iki yılının dört Kasım sabahı, Krallar Vadisi'nde güneş henüz kayalıkların üzerine çıkmıştı. İşçiler her zamanki gibi molozları küfelerle taşıyordu. Anlatılana göre, işçilere su taşıyan küçük bir çocuk, testisini koymak için kumu eşelerken, ayağının altında düz bir taş hissetti. Taşın üzerindeki kumu biraz daha temizlediler. Bu, kayaya oyulmuş bir basamaktı. Aşağıya, toprağın içine doğru inen bir merdivenin ilk basamağı.
+
+[gorsel: an old black and white photograph of workers digging in a desert valley in Egypt | ara: howard carter excavation, tutankhamun excavation 1922, harry burton excavation]
+Kazıyı yöneten İngiliz arkeolog Howard Carter, yıllardır bu vadide bir şey arıyordu. Herkes ona, vadide bulunacak bir şey kalmadığını söylüyordu. Bütün büyük mezarlar çoktan bulunmuş, çoğu da yüzyıllar önce soyulmuştu. Ama Carter, bir kralın mezarının hâlâ bu kumların altında olduğuna inanıyordu. Adı listelerde neredeyse hiç geçmeyen, unutulmuş genç bir kralın: Tutankamon'un.
+
+[gorsel: an archaeologist studying a map of a desert valley by an oil lamp in a tent at night | ara: howard carter, archaeologist tent egypt, old map valley of the kings]
+Carter ve ekibi, beş kış boyunca vadiyi karış karış kazmıştı. Tonlarca kum ve taş yer değiştirmiş, ama ellerine birkaç kırık çömlekten başka bir şey geçmemişti. O yaz, Lord Carnarvon artık vazgeçmek istiyordu. Carter onu bir kez daha ikna etti. Vadide kazılmamış küçük bir üçgen kalmıştı, eski taş ustalarının kulübelerinin altında. Bu, son kazı mevsimi olacaktı. Ve son mevsimin daha dördüncü günüydü.
+
+[gorsel: a stone staircase cut into the rock descending into darkness | ara: kv62 entrance, tutankhamun tomb stairs, tomb entrance valley of the kings]
+Ertesi gün işçiler basamakları tek tek açtı. Tam on altı basamak. Merdivenin sonunda sıvalı, mühürlü bir kapı duruyordu. Mühürlerde, ellerini bağlı tutan dokuz esir ve bir çakal figürü vardı. Bu, kraliyet mezarlıklarının mührüydü. Carter kapının arkasında ne olduğunu çok merak ediyordu, ama tek başına açmak istemedi.
+
+[gorsel: an old telegram on a wooden desk lit by an oil lamp | ara: telegram 1922, old telegram, howard carter telegram]
+Bu kazının parasını, İngiliz bir soylu olan Lord Carnarvon ödüyordu. Carter, merdiveni yeniden kumla örttürdü ve İngiltere'ye bir telgraf gönderdi: Sonunda vadide harika bir keşif yaptık. Mühürleri sağlam muhteşem bir mezar. Gelişinize kadar her şeyi kapattım. Tebrikler. Sonra beklemeye başladı. Lord Carnarvon'un gemiyle ve trenle Mısır'a gelmesi, tam iki buçuk hafta sürecekti.
+
+[gorsel: a narrow ancient corridor filled with rubble and stones, lit by a single candle | ara: tutankhamun tomb corridor, tomb corridor egypt, kv62 corridor]
+Lord Carnarvon kızıyla birlikte geldiğinde, kapı açıldı. Arkasında, taş ve molozla tıka basa doldurulmuş bir koridor vardı. İşçiler bu koridoru günlerce boşalttı. Koridorun sonunda ikinci bir mühürlü kapı çıktı. Yirmi altı Kasım günü, öğleden sonra, Carter bu kapının sol üst köşesinde küçük bir delik açtı. İçeriden gelen sıcak hava, elindeki mumun alevini titretti.
+
+[gorsel: a candle flame in a dark hole in an ancient wall, golden light behind it | ara: candle in tomb, tutankhamun tomb candle, ancient tomb candle light]
+Carter titreyen elleriyle mumu deliğe doğru tuttu ve içeri baktı. Önce hiçbir şey göremedi. Sonra gözleri karanlığa alıştı. Mumun ışığında, odanın içinden tuhaf hayvan biçimleri, heykeller ve altın parıltıları belirmeye başladı. Her yerde altın vardı. Arkasında bekleyen Lord Carnarvon artık dayanamadı ve sordu: Bir şey görebiliyor musunuz? Carter bir süre konuşamadı. Sonra sadece şunu söyleyebildi: Evet, harika şeyler.
+
+[gorsel: golden treasures of an ancient Egyptian tomb glimmering in candle light | ara: tutankhamun treasures, tutankhamun antechamber, tutankhamun tomb treasure]
+Üç bin üç yüz yıldır hiçbir insanın görmediği bir oda, bir mum ışığıyla yeniden uyanmıştı. Bu gece, o odanın içine gireceğiz. Altın maskenin, mühürlü kapıların ve sessiz eşyaların ardında, dokuz yaşında tahta çıkmış bir çocuğun hikâyesini dinleyeceğiz. Gecenin sonunda da, bu büyük hazinenin neden üç bin yıl boyunca kimse tarafından bulunamadığını öğreneceğiz.
+
