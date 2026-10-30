@@ -35,6 +35,9 @@ import make_video as mv
 MAX_CANDIDATES = 12          # cards per section when the page opens
 AI_PER_PARA = 1              # AI pictures drawn for a paragraph whose stock clips do not match its note
 AI_GOOD_STOCK = 0.29         # CLIP closeness to the note from which a stock clip counts as matching
+# at most this many AI pictures per section, for the paragraphs with the weakest stock (Nefertiti, 29 Oct: 75+
+# pictures took 70 min); the 'Yapay zeka ile üret' button on the page draws one for any other paragraph
+AI_MAX_PER_SECTION = 5
 MY_CLIPS = {}                # section number -> clips you uploaded
 PARA_PICKS = {}              # section id -> {clip id: paragraph index} chosen on this page
 
@@ -237,9 +240,10 @@ class Page:
         if not ai_gorsel.available():
             return
         work = Path(self.ctx["work"])
-        items, where, skipped = [], [], 0
+        items, where, skipped, capped = [], [], 0, 0
         for i, sl in enumerate(self.paras):
             s, d = self.secs[i]["s"], self.secs[i]
+            weak = []
             for x in sl:
                 note = (s.get("cues") or {}).get(x["p"])
                 if not note:
@@ -249,18 +253,33 @@ class Page:
                 if len([c for c in x["cards"] if d["scores"].get(c, 0.0) >= AI_GOOD_STOCK]) >= 2:
                     skipped += 1
                     continue
+                weak.append((best, x, note))
+            weak.sort(key=lambda t: t[0])                # weakest stock first
+            capped += max(0, len(weak) - AI_MAX_PER_SECTION)
+            for best, x, note in weak[:AI_MAX_PER_SECTION]:
                 x["ai_why"] = "stokta uygun görüntü yok" if not x["cards"] else f"stok zayıf (en iyi uyum {best:.2f})"
                 for v in range(per_para):
                     out = work / "footage" / f"ai_{mv.short_hash(ai_gorsel.STYLE, note, v)}.png"
                     items.append((note, out, 1000 + 97 * x["p"] + v))
                     where.append((i, x, out, note))
-        print(f"AI pictures: {len(items)} paragraph(s) need one, {skipped} have good stock")
+        print(f"AI pictures: {len(items)} paragraph(s) get one, {skipped} have good stock, "
+              f"{capped} left to the page button (at most {AI_MAX_PER_SECTION} per section)")
         if not items:
             return
         print("  the graphics card is busy until they are done")
         try:
             with ai_gorsel.Comfy():
                 ai_gorsel.make_all(items)
+                bad = self.ai_faults([out for _, out, _ in items])
+                if bad:                                  # one more try with another seed, then left out
+                    print(f"  {len(bad)} picture(s) drawn again (text on it, or another country/century)")
+                    for out in bad:
+                        out.unlink(missing_ok=True)
+                    again = [(n, o, s + 5000) for n, o, s in items if o in bad]
+                    ai_gorsel.make_all(again)
+                    for out in self.ai_faults([o for _, o, _ in again]):
+                        print(f"  left out: {out.name}")
+                        out.unlink(missing_ok=True)
         except Exception as e:
             print(f"AI pictures stopped: {e} - the page opens with the stock clips")
         for i, x, out, note in reversed(where):       # (reversed + insert(0): picture 1 ends up first)
@@ -272,6 +291,30 @@ class Page:
                 d["scores"][out] = 1.0
                 if out not in x["cards"]:
                     x["cards"].insert(0, out)
+
+    def ai_faults(self, files):
+        """AI pictures with made-up letters on them ('ARRV', 'Einish' on stone tablets) or of another country or
+        century (the Great Wall, a Victorian carriage, a blonde princess - Nefertiti, 29 Oct). -> [path]"""
+        from uretici import analiz
+        work, category, bad = Path(self.ctx["work"]), self.ctx["a"].category, []
+        for out in files:
+            if not out.exists():
+                continue
+            old = work / "previews" / f"{out.stem}.jpg"         # (a drawn-again picture keeps its name)
+            if old.exists() and old.stat().st_mtime < out.stat().st_mtime:
+                old.unlink()
+            sm = analiz.small_copy(out, work)
+            try:
+                with analiz.LOCKS["ocr"]:
+                    found, _ = analiz.ocr_engine()(str(sm))
+            except Exception:
+                found = []
+            letters = "".join(x[1] for x in (found or []) if float(x[2]) >= 0.5 and len(x[1].strip()) >= 2)
+            why = analiz.forbidden_concept(sm, category) if category else ""
+            if len(letters) >= 4 or why:            # (a lone 'NT' is usually hieroglyphs read as letters)
+                print(f"  {out.name}: {why or 'letters ' + repr(letters[:30])}")
+                bad.append(out)
+        return bad
 
     def file_id(self, path):
         fid = hashlib.md5(str(path).encode()).hexdigest()[:12]

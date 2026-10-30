@@ -649,19 +649,51 @@ def check_voice(sections, work, a, lex, fix):
             synth_section(s["num"], s["text"], work, a, lex)     # section audio with the best takes
             return takes, lang, prob, heard, bad
 
+        local = a.tts == "yerel"
+        heard_first = {orig: listen(wav, a.whisper_model) for orig, wav in checks}
+        again = {}                                   # your voice: every paragraph to record again, in ONE model run
+        if fix and local and a.voice_retakes > 0:
+            for orig, wav in checks:
+                lang, prob, heard = heard_first[orig]
+                bad = compare(orig, heard)
+                if len(bad) >= 2:
+                    again[orig] = (wav, para_files(wav), (len(bad), lang, prob, heard, bad))
+        if again:
+            # Nefertiti, 29 Oct: each paragraph alone reloaded the model (~1 min for 3-5 sentences), 42 min in all
+            for _, files, _ in again.values():
+                for f in files:
+                    shutil.copy(f, f.with_name(f.name + ".best"))
+                    f.unlink(missing_ok=True)
+            print(f"  your voice: {len(again)} paragraph(s) of section {s['num']} again, in one run ...")
+            _, _, new_checks = synth_section(s["num"], s["text"], work, a, lex)
+            for orig, w2 in new_checks:
+                if orig not in again:
+                    continue
+                wav, files, best = again[orig]
+                l2, p2, h2 = listen(w2, a.whisper_model)
+                b2 = compare(orig, h2)
+                if len(b2) < best[0]:
+                    again[orig] = (wav, files, (len(b2), l2, p2, h2, b2))
+                    for f in files:
+                        if f.exists():
+                            shutil.copy(f, f.with_name(f.name + ".best"))
+            for _, files, _ in again.values():       # put the best take of each paragraph in place
+                for f in files:
+                    b = f.with_name(f.name + ".best")
+                    if b.exists():
+                        b.replace(f)
+            synth_section(s["num"], s["text"], work, a, lex)     # section audio with the best takes
+
         for orig, wav in checks:
-            lang, prob, heard = listen(wav, a.whisper_model)
+            lang, prob, heard = heard_first[orig]
             bad = compare(orig, heard)
             takes, how = 1, ""
-            # your own voice (local model, ~3x slower than real time): one more take, and only when more than one
-            # word was heard differently - a single word is usually the listener, not the voice
-            local = a.tts == "yerel"
-            if bad and fix and (not local or len(bad) >= 2):
-                keep_n = a.voice_retakes
-                if local:
-                    a.voice_retakes = min(1, a.voice_retakes)
+            if orig in again:
+                takes, (_, lang, prob, heard, bad) = 2, again[orig][2]
+            # your own voice (local model, ~3x slower than real time): one more take (above, all together), and
+            # only when more than one word was heard differently - a single word is usually the listener
+            if bad and fix and not local:
                 takes, lang, prob, heard, bad = retake(orig, wav, lang, prob, heard, bad)
-                a.voice_retakes = keep_n
             if (bad and fix and a.tts not in ("azure", "yerel") and any(len(e.split()) >= 2 for e, _ in bad)
                     and para_key(orig) not in SPLIT):
                 # whole phrases still wrong (the voice drifted into another language): sentence by sentence

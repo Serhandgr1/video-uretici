@@ -352,17 +352,26 @@ CONCEPTS = {
     "a collage": ["a collage of many photos", "a grid of pictures"],
     "science fiction": ["a science fiction warp speed tunnel", "a fantasy alien world with waterfalls",
                         "a video game scene"],
+    # history videos: another country or century (AI pictures of the Nefertiti video, 29 Oct)
+    "another place or time": ["the great wall of china", "a christian cross in the sky", "a medieval european street",
+                              "a woman with blonde curly hair", "a fairytale princess with blonde hair and a tiara",
+                              "a european queen in a ball gown", "a victorian horse carriage",
+                              "a book with printed pages", "a red rock canyon in arizona", "a joshua tree",
+                              "a greek temple with a triangular roof", "an asian temple"],
 }
 CONCEPT_NEUTRAL = ["a starry night sky", "the milky way", "a nebula in space", "a galaxy", "the sun in space",
                    "a planet in space", "a black hole", "northern lights over mountains", "a full moon over a lake",
                    "a mountain at night", "a dark forest at night", "the ocean at night", "sand dunes", "a comet",
                    "star trails", "an exploding star", "clouds at sunset", "a lake at night", "trees at night",
                    "a rocky beach at night", "glowing gas clouds", "a forest in daylight", "a river", "a waterfall",
-                   "wild animals", "a flower meadow", "a coral reef", "a volcano", "ancient ruins", "a painting"]
+                   "wild animals", "a flower meadow", "a coral reef", "a volcano", "ancient ruins", "a painting",
+                   "an ancient egyptian temple with columns", "egyptian hieroglyphs carved in stone",
+                   "an ancient egyptian statue", "an egyptian queen", "the nile river", "a clay tablet"]
 CONCEPT_MIN = 0.6
 # which groups count in which kind of video (history videos may show buildings and people)
 CONCEPT_CATS = {"a building": ("sleep_space", "nature", "prehistory"), "city lights": ("sleep_space", "nature", "prehistory"),
-                "a person": None, "a collage": "all", "science fiction": ("nature", "prehistory", "history", "ancient", "egypt")}
+                "a person": None, "a collage": "all", "science fiction": ("nature", "prehistory", "history", "ancient", "egypt"),
+                "another place or time": ("egypt",)}
 
 
 def forbidden_concept(image_path, category):
@@ -647,7 +656,7 @@ def clip_length(p, q):
             print(f"      skip (not allowed in this video: {PROBES[key]}): {p.name}")
             return 0
     if STYLE:                                   # buildings, city lights, collage, fantasy: things with no detector class
-        key = f"K|{q.category}|{RULES['people']}|{CONCEPT_MIN}|{p}"
+        key = f"K|{q.category}|{RULES['people']}|{CONCEPT_MIN}|{len(CONCEPTS)}|{p}"   # (new groups: check again)
         if key not in PROBES:
             PROBES[key] = ""
             frames_ = clip_frames(p, CLIP_START.get(p, 0.0), 0 if still else d, SHARED_N[0], q.work)
