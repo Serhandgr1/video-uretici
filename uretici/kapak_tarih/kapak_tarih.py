@@ -189,3 +189,73 @@ if want("tutankamon"):
     words(c, (W // 2, 845), "TUTANKAMON", 200, "gold", anchor="mm", stroke=8)
     subline(c, 975, "ÇOCUK KRAL")
     save(c, V / "tutankamon_35dk" / "kapak_B_1920x1080.jpg")
+
+
+# --- 31 Oct: competitor outlier study - the covers that beat their channel 10-660x say WHAT KIND of video it is,
+# big and white at the top left ("UYKU BELGESELİ"); the subject goes small at the bottom as name + epithet
+HEAVY = F + "impact.ttf"
+
+
+def genre(canvas, x=70, y=40, size=170):
+    words(canvas, (x, y), "UYKU", size, (255, 255, 255, 255), stroke=9, shadow=16, font=HEAVY)
+    words(canvas, (x, y + int(size * 1.02)), "BELGESELİ", size, (255, 214, 64, 255), stroke=9, shadow=16, font=HEAVY)
+
+
+def cutout(canvas, src, cx, height, ell=(0.2, -0.04, 0.8, 1.25), blur=100, glow=120):
+    """A photo (bust, mask) faded into the background at its edges, with a warm glow behind it."""
+    im = Image.open(src).convert("RGB")
+    im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.1)).enhance(1.08)
+    im = im.resize((int(im.width * height / im.height), height), Image.LANCZOS)
+    m = Image.new("L", im.size, 0)
+    ImageDraw.Draw(m).ellipse((int(im.width * ell[0]), int(height * ell[1]), int(im.width * ell[2]), int(height * ell[3])), fill=255)
+    im = im.convert("RGBA")
+    im.putalpha(m.filter(ImageFilter.GaussianBlur(blur)))
+    x = int(cx - im.width / 2)
+    gm = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(gm).ellipse((x + 40, 60, x + im.width - 40, H + 200), fill=glow)
+    g = Image.new("RGBA", (W, H), (255, 190, 90, 255))
+    g.putalpha(gm.filter(ImageFilter.GaussianBlur(120)))
+    canvas = Image.alpha_composite(canvas, g)
+    canvas.alpha_composite(im, (x, H - height + 30))
+    return canvas
+
+
+def name_line(canvas, name, epithet, x=None):
+    """Gold serif name with a small caption under it; centred, or left-aligned at x."""
+    if x is None:
+        words(canvas, (W // 2, 860), name, 150, "gold", anchor="mm", stroke=7)
+        subline(canvas, 975, epithet, 58)
+    else:
+        words(canvas, (x, 780), name, 130, "gold", stroke=7)
+        words(canvas, (x + 6, 935), epithet, 62, (236, 214, 160, 255), stroke=4, shadow=8,
+              font=DIGITS if any(ch.isdigit() for ch in epithet) else SERIF)
+
+
+SRC = r"C:\Users\Gaming\Desktop\pykurulum_v2\work\footage"
+if want("uyku"):
+    for vid, (one, two) in {
+        "tutankamon_35dk": (("big_tA_11.png", SRC + r"\commonsimg_61955cbb8c.jpg", "TUTANKAMON", "MÜHÜRLÜ ODANIN SIRRI"),
+                            ("big_tB_22.png", None, "TUTANKAMON", "ÇOCUK KRAL")),
+        "nefertiti_35dk": (("big_nA_11.png", SRC + r"\commonsimg_9fcca33bda.jpg", "NEFERTİTİ", "KAYIP KRALİÇE"),
+                           ("big_nB_11.png", None, "NEFERTİTİ", "AMARNA'NIN KRALİÇESİ")),
+        "firavun_30dk": (("big_fA_11.png", None, "FİRAVUNUN", "3300 YIL ÖNCE BİR GÜN"),
+                         ("big_fB_22.png", None, "FİRAVUN", "NİL KIYISINDA BİR GÜN")),
+    }.items():
+        # U1: night blue, the real object on the right, genre top left, name bottom left
+        bg, photo, name, ep = one
+        c = fill(S / bg)
+        if photo:
+            c = cutout(c, photo, int(W * 0.77), int(H * 1.05))
+        c = left_shade(c, 0.55, 150)
+        c = bottom_shade(c, 0.62, 200)
+        genre(c)
+        name_line(c, name, ep, x=80)
+        save(c, V / vid / "kapak_U1_1920x1080.jpg")
+        # U2: painterly portrait, genre top left, name centred at the bottom (competitor bio style)
+        bg, _, name, ep = two
+        c = fill(S / bg)
+        c = left_shade(c, 0.45, 110)
+        c = bottom_shade(c, 0.55, 235)
+        genre(c, size=150)
+        name_line(c, name, ep)
+        save(c, V / vid / "kapak_U2_1920x1080.jpg")
