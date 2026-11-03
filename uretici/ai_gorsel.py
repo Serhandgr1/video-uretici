@@ -148,9 +148,11 @@ def free_video_memory():
     time.sleep(3)
 
 
-def make_all(items, log=print):
+def make_all(items, log=print, upscale=True):
     """items: [(prompt, out_png, seed)]. Draws every missing picture first (FLUX in video memory), then takes FLUX
-    out and upscales them (upscaler alone in video memory). A stopped run continues where it was."""
+    out and upscales them (upscaler alone in video memory). A stopped run continues where it was.
+    upscale=False (approval page): out is only a quick stretched copy of the drawing and <name>_raw.png stays
+    next to it - finish() upscales the ones you choose (37 pictures took 28 min on the processor, 30 Oct)."""
     todo = [(p, Path(o), s) for p, o, s in items if not (Path(o).exists() and Path(o).stat().st_size > 0)]
     for k, (prompt, out, seed) in enumerate(todo, 1):
         raw = out.with_name(out.stem + "_raw.png")
@@ -159,6 +161,11 @@ def make_all(items, log=print):
             _run(workflow(prompt, seed, "dz_" + out.stem), raw)
             log(f"  picture {k}/{len(todo)}: {out.name} ({time.time() - t:.0f} s, free video memory {vram_free_gb()} GB)")
     free_video_memory()
+    if todo and not upscale:
+        from PIL import Image
+        for _, out, _ in todo:
+            Image.open(out.with_name(out.stem + "_raw.png")).convert("RGB").resize((1920, 1080), Image.LANCZOS).save(out)
+        return [Path(o) for _, o, _ in items]
     if todo:
         # the upscaler runs on the PROCESSOR: on the graphics card (ROCm, Windows) it froze the PC twice (24 Oct)
         log(f"  upscaling {len(todo)} picture(s) on the processor (~1 min each) ...")
@@ -168,6 +175,21 @@ def make_all(items, log=print):
             if out.exists():
                 out.with_name(out.stem + "_raw.png").unlink(missing_ok=True)
     return [Path(o) for _, o, _ in items]
+
+
+def finish(paths, log=print):
+    """Upscale the pictures made with make_all(upscale=False) that you chose (those with a _raw.png left)."""
+    todo = [Path(p) for p in paths if Path(p).with_name(Path(p).stem + "_raw.png").exists()]
+    if not todo:
+        return
+    log(f"  upscaling the {len(todo)} AI picture(s) you chose, on the processor (~1 min each) ...")
+    big = {out: out.with_name(out.stem + "_big.png") for out in todo}  # (buyut_cpu skips an existing target)
+    args = [str(x) for out in todo for x in (out.with_name(out.stem + "_raw.png"), big[out])]
+    subprocess.run([str(PY), str(HERE / "uretici" / "buyut_cpu.py"), *args], check=False)
+    for out in todo:
+        if big[out].exists():                       # a failed upscale keeps the quick copy: the video still works
+            big[out].replace(out)
+            out.with_name(out.stem + "_raw.png").unlink(missing_ok=True)
 
 
 def make(prompt, out, seed=1):

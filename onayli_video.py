@@ -217,7 +217,7 @@ class Page:
             try:
                 if self.comfy is None:                # opened on the first click, closed when you approve
                     self.comfy = ai_gorsel.Comfy().__enter__()
-                ai_gorsel.make_all([(prompt, out, 2000 + 97 * p + n)])
+                ai_gorsel.make_all([(prompt, out, 2000 + 97 * p + n)], upscale=False)
             except Exception as e:
                 return {"error": f"Görsel üretilemedi: {e}"}
         ctx["durs"][out] = math.inf
@@ -269,17 +269,19 @@ class Page:
         print("  the graphics card is busy until they are done")
         try:
             with ai_gorsel.Comfy():
-                ai_gorsel.make_all(items)
+                ai_gorsel.make_all(items, upscale=False)      # upscaled after the page, only the chosen ones
                 bad = self.ai_faults([out for _, out, _ in items])
                 if bad:                                  # one more try with another seed, then left out
                     print(f"  {len(bad)} picture(s) drawn again (text on it, or another country/century)")
                     for out in bad:
                         out.unlink(missing_ok=True)
+                        out.with_name(out.stem + "_raw.png").unlink(missing_ok=True)
                     again = [(n, o, s + 5000) for n, o, s in items if o in bad]
-                    ai_gorsel.make_all(again)
+                    ai_gorsel.make_all(again, upscale=False)
                     for out in self.ai_faults([o for _, o, _ in again]):
                         print(f"  left out: {out.name}")
                         out.unlink(missing_ok=True)
+                        out.with_name(out.stem + "_raw.png").unlink(missing_ok=True)
         except Exception as e:
             print(f"AI pictures stopped: {e} - the page opens with the stock clips")
         for i, x, out, note in reversed(where):       # (reversed + insert(0): picture 1 ends up first)
@@ -776,6 +778,12 @@ def review(secs, ctx):
     choice = page.choice or {}
     if not choice.get("music", True):
         a.music = "none"
+    try:                                              # AI pictures: only the ones you chose are upscaled
+        from uretici import ai_gorsel
+        ai_gorsel.finish([page.files[x] for ids in choice.get("sections", {}).values() for x in ids
+                          if x in page.files and page.files[x].name.startswith("ai_")])
+    except Exception as e:
+        print(f"AI pictures: not upscaled ({e}) - the drawn copies are used")
     for i, d in enumerate(secs):
         ids = choice.get("sections", {}).get(str(i)) or []
         for x, seconds in choice.get("lens", {}).items():        # seconds you chose per clip
