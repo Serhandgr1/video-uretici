@@ -215,6 +215,9 @@ class Page:
         out = work / "footage" / f"ai_{mv.short_hash(ai_gorsel.STYLE, prompt, n)}.png"
         with self.lock:                               # one picture at a time: the graphics card is never shared
             try:
+                if self.comfy is not None and not ai_gorsel.ready():   # it stopped (crashed): open it again
+                    self.comfy.__exit__(None, None, None)
+                    self.comfy = None
                 if self.comfy is None:                # opened on the first click, closed when you approve
                     self.comfy = ai_gorsel.Comfy().__enter__()
                 ai_gorsel.make_all([(prompt, out, 2000 + 97 * p + n)], upscale=False)

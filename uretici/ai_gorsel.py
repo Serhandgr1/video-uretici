@@ -67,7 +67,10 @@ class Comfy:
         log = open(HERE / "work" / "comfy.log", "w", encoding="utf-8", errors="ignore")
         self.proc = subprocess.Popen([str(PY), "-s", str(ROOT / "ComfyUI" / "main.py"), "--port", str(PORT),
                                       "--listen", "127.0.0.1", "--disable-auto-launch",
-                                      "--reserve-vram", str(RESERVE_GB)],
+                                      "--reserve-vram", str(RESERVE_GB),
+                                      # pinned RAM for the 8 GB model crashed ComfyUI (access violation) with ~7 GB
+                                      # free while the approval page was open (3 Nov)
+                                      "--disable-pinned-memory"],
                                      cwd=str(ROOT), stdout=log, stderr=subprocess.STDOUT,
                                      creationflags=BELOW_NORMAL if os.name == "nt" else 0)
         for _ in range(120):
