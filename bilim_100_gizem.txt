@@ -12,7 +12,7 @@ BİLİMİN AÇIKLAYAMADIĞI 100 GİZEM
 [PAKET etiketler: bilimin açıklayamadığı gizemler, 100 gizem, 100 bilgi, bilim belgeseli, uyku belgeseli, uyku için, derin uyku, uyurken dinle, evrenin gizemleri, kara delik, karanlık madde, kuantum, bilinç, rüyalar, uzay belgeseli, rahatlatıcı, bilim anlatımı, derin zaman]
 [PAKET yorum: Sizi en çok hangi gizem düşündürdü? Numarasını yorumlara yazın. Bir sonraki yüz gizem ne olsun: okyanus mu, insan beyni mi? 🌙]
 
-[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | look: a glowing nebula in deep space, a spiral galaxy, the earth from space at night, soft dark cinematic light | not_look: cities, cars, text, diagrams, cartoon, bright neon colors, low quality | max_stills: 6 | mix_stills: yes | max_brightness: 130 | max_highlights: 250 | tts: yerel]
+[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | look: a glowing nebula in deep space, a spiral galaxy, the earth from space at night, soft dark cinematic light | not_look: cities, cars, text, diagrams, cartoon, bright neon colors, low quality, ufo, flying saucer, spaceship, satellite, asteroid impact, apocalypse, explosion | max_stills: 6 | mix_stills: yes | max_brightness: 130 | max_highlights: 250 | tts: yerel]
 
 [SECTION 1: THE BIRTH OF EVERYTHING | chapter: Her Şeyin Başlangıcı (Gizem 1-10) | id: gizem-baslangic | video_queries: big bang, universe birth, deep space, galaxies, cosmic background, nebula | look: a soft glowing beginning of the universe in deep space | ambient_audio: soft cosmic drone]
 
