@@ -742,7 +742,7 @@ def full_versions(picked, cards, ctx, num):
     longer); a backup only when nothing of yours is left - a 'backup' was a card you had just taken out (3 Nov)."""
     final, tried, refused = [], set(picked), []
     for c in picked:
-        full, why = mv.fetch_full(c, ctx["q"], ctx["durs"])
+        full, why = mv.fetch_full(c, ctx["q"], ctx["durs"], sharp=False)   # you saw it: no second blur test
         if full:
             final.append(full)
             continue

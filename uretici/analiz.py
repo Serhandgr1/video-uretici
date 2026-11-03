@@ -18,8 +18,10 @@ from .ortak import (ASPECT, CLIP_START, GPU, HERE, IMG_EXT, LOCKS, META, PREVIEW
 from .metin import (RULES)
 
 
-def fetch_full(p, q, durs):
+def fetch_full(p, q, durs, sharp=True):
     """The 4K file behind a preview copy (downloaded now), checked for sharpness.
+    sharp=False: a clip you chose on the approval page - its preview already passed; the full copy is not measured
+    again (at 4K the blur number reads higher: 30 of 150 chosen clips were refused, 3 Nov).
     -> (path to use, '' or the reason it was refused)"""
     info = PREVIEW_OF.get(p)
     if not info:
@@ -37,7 +39,7 @@ def fetch_full(p, q, durs):
         CLIP_START[full] = CLIP_START[p]
     if full.stem.endswith("_cut"):
         durs[full] = duration(full)
-    if q.max_blur:
+    if q.max_blur and sharp:
         b = blur(full, CLIP_START.get(full, 0.0), min(durs[full], 60))
         if b > q.max_blur:
             REJECTED.add(clip_id(full))
