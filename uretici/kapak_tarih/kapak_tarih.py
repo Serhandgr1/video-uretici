@@ -365,3 +365,16 @@ if want("bilim"):
     words(c, (W // 2, 300), "Evrenin Cevapsız Soruları", 72, (255, 255, 255, 255), anchor="mm", stroke=4, shadow=10)
     brand(c, W // 2, H - 105, centre=True, size=64)
     save(c, V100 / "kapak_B_1920x1080.jpg")
+
+    # D: the scene of the 1.8M Sleepy Science cover (a glowing sphere in a dark observatory, a silhouette),
+    # drawn by us (ciz.py bD): gold title over the dome, the brand line under it
+    c = fill(S / "big_bD_11.png")
+    top = Image.linear_gradient("L").rotate(180).resize((W, H)).point(lambda v: 0 if v < 150 else int((v - 150) * 1.6))
+    sh = Image.new("RGBA", (W, H), (4, 6, 16, 255))
+    sh.putalpha(top)
+    c = Image.alpha_composite(c, sh)
+    c = bottom_shade(c, 0.78, 190)
+    words(c, (W // 2, 140), "100 GİZEM", 200, "gold", anchor="mm", stroke=9, shadow=18, font=DIGITS)
+    words(c, (W // 2, 292), "Evrenin En Derin Soruları", 70, (255, 255, 255, 255), anchor="mm", stroke=4, shadow=10)
+    brand(c, W // 2, H - 105, centre=True, size=64)
+    save(c, V100 / "kapak_D_1920x1080.jpg")

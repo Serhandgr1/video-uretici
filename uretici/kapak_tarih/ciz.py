@@ -30,6 +30,11 @@ P = {
           "old, wearing the blue and gold striped nemes headdress with a golden cobra and a wide golden collar, "
           "calm sad eyes, face turned slightly to the left, behind him a candle-lit tomb chamber full of golden "
           "treasures, dramatic warm light, rich detail, classical history painting, no text, no letters",
+    "bD": "inside a dark old observatory at night with brass telescopes and stacks of old books, a large glass sphere "
+          "on a wooden table holds a small swirling black hole with a glowing orange ring of light, the silhouette of a "
+          "scientist in a long coat stands beside it looking into it, the starry sky and the milky way through the open "
+          "dome above, warm candle light and cool blue starlight, mysterious and calm, cinematic matte painting, highly "
+          "detailed, no text, no letters",
 }
 
 with ag.Comfy():
