@@ -1,0 +1,39 @@
+BİLİMİN AÇIKLAYAMADIĞI 100 GİZEM - DENEME (1. BÖLÜM)
+(Deneme: yalnızca ilk bölüm, ses, görsel eşleşmesi ve sayaç kontrolü için.)
+
+[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | look: a glowing nebula in deep space, a spiral galaxy, the earth from space at night, soft dark cinematic light | not_look: cities, cars, text, diagrams, cartoon, bright neon colors, low quality | max_stills: 6 | mix_stills: yes | max_brightness: 130 | max_highlights: 250 | tts: yerel]
+
+[SECTION 1: THE BIRTH OF EVERYTHING | chapter: Her Şeyin Başlangıcı (Gizem 1-10) | id: gizem-baslangic | video_queries: big bang, universe birth, deep space, galaxies, cosmic background, nebula | look: a soft glowing beginning of the universe in deep space | ambient_audio: soft cosmic drone]
+
+[gorsel: a human brain glowing with soft blue light, neurons sparkling like stars | ara: brain neurons, neural network glowing, brain light]
+Şu anda bu sesi duyan beyninizde, seksen altı milyar sinir hücresi çalışıyor. Aralarında küçük elektrik kıvılcımları gidip geliyor. Ama hiçbir bilim insanı, bu elektriğin nasıl olup da sizin ben dediğiniz şeye dönüştüğünü bilmiyor. Bu gece, bilimin hâlâ açıklayamadığı yüz büyük gizemi dinleyeceğiz. Evrenin ilk anından, gece gördüğünüz rüyalara kadar.
+
+[gorsel: an empty dark void with a single faint point of light in the middle | ara: dark space void, deep space darkness, single star space]
+§1 / 100§ İlk ve en büyük soru şu: Neden hiçbir şey yerine bir şey var? Evren, yıldızlar, siz ve ben. Hiçliğin olması çok daha basit olurdu. Fizik bize evrenin nasıl değiştiğini anlatabiliyor. Ama neden var olduğunu anlatamıyor. Bu soru, belki de insanın sorabileceği en eski sorudur. Belki de cevap, yıldızların arasındaki o derin sessizlikte bekliyor.
+
+[gorsel: a bright point of light exploding outward into glowing cosmic clouds | ara: big bang, universe explosion, cosmic birth]
+§2 / 100§ On üç milyar sekiz yüz milyon yıl önce, evren inanılmaz derecede küçük ve sıcak bir noktadan genişlemeye başladı. Saniyenin çok küçük bir kesrinde, bir atomdan bir galaksi boyutuna şişti. Ama bu ani genişlemeyi neyin başlattığını, ondan önce ne olduğunu, kimse bilmiyor. O ilk anın ışığı, bugün hâlâ gökyüzünün her yanından çok hafifçe bize ulaşıyor.
+
+[gorsel: an old hourglass with sand slowly falling, soft candle light | ara: hourglass, sand timer, time passing]
+§3 / 100§ Fizik yasalarının çoğu, zamanın ileri ya da geri akmasını umursamaz. Bir bilardo topunun hareketini geriye sarsanız, yine doğal görünür. Ama gerçek dünyada kırılan bir bardak asla kendiliğinden birleşmez. Zaman neden hep tek bir yöne, geleceğe doğru akıyor? Bu sorunun tam bir cevabı yok. Kum saatindeki taneler gibi, an an, hep aynı yöne doğru düşüyoruz.
+
+[gorsel: a spiral galaxy with a faint glowing halo around it | ara: spiral galaxy, galaxy halo, galaxy space]
+§4 / 100§ Galaksiler o kadar hızlı dönüyor ki, gördüğümüz yıldızların kütleçekimi onları bir arada tutmaya yetmemeli. Dağılıp gitmeleri gerekirdi. Bilim insanları, onları tutan görünmez bir madde olduğunu düşünüyor ve buna karanlık madde diyor. Evrendeki maddenin büyük kısmı bu. Ama onu hiç kimse görmedi. Belki şu anda bile, bu görünmez madde odanızın içinden sessizce geçip gidiyor.
+
+[gorsel: galaxies slowly drifting apart across a dark sky | ara: galaxies space, expanding universe, deep field galaxies]
+§5 / 100§ Evren genişliyor. Bilim insanları, kütleçekimin bu genişlemeyi zamanla yavaşlatacağını düşünüyordu. Ama tam tersi çıktı: Genişleme hızlanıyor. Bunu yapan şeye karanlık enerji deniyor. Evrenin neredeyse yüzde yetmişi bu. Ve ne olduğu hakkında hiçbir fikrimiz yok. Galaksiler, bu görünmez rüzgârın üzerinde birbirinden yavaş yavaş uzaklaşıyor.
+
+[gorsel: a perfectly balanced stone tower on a calm shore at dusk | ara: balanced stones, zen stones, stone balance]
+§6 / 100§ Evreni yöneten bazı sayılar, sanki yaşam için özenle ayarlanmış gibi. Kütleçekim biraz daha güçlü olsaydı, yıldızlar çabucak yanıp sönerdi. Biraz daha zayıf olsaydı, hiç yıldız oluşmazdı. Bu hassas denge bir tesadüf mü, yoksa henüz bilmediğimiz bir sebebi mi var? Sanki evren, ilk anından beri bizi sabırla bekliyormuş gibi.
+
+[gorsel: a vast field of countless galaxies stretching into darkness | ara: hubble deep field, galaxies, universe galaxies]
+§7 / 100§ Evrenin bir sonu var mı? Belki sonsuza kadar uzanıyor. Belki de bir kürenin yüzeyi gibi, kendi üzerine kıvrılıyor ve sınırı olmadan sonlu kalıyor. Ölçümler evrenin neredeyse dümdüz olduğunu gösteriyor. Ama gerçek şeklini ve büyüklüğünü hâlâ bilmiyoruz. Gece gökyüzüne baktığınızda, bu sonsuzluğun yalnızca küçücük bir köşesini görüyorsunuz.
+
+[gorsel: the faint glowing edge of the visible universe fading into black | ara: cosmic horizon, cosmic microwave background, edge of universe]
+§8 / 100§ Görebildiğimiz evrenin bir sınırı var. O sınırın ötesinden gelen ışık, evrenin yaşı boyunca bize henüz ulaşamadı. Orada da galaksiler, yıldızlar ve belki gezegenler var. Ama onları göremiyoruz ve belki hiçbir zaman göremeyeceğiz. Ufkun ötesi, sonsuza dek kapalı bir kapı olabilir. Orada da belki birileri, şu anda bizim yönümüze doğru bakıyordur.
+
+[gorsel: many soap bubbles floating in the dark, each glowing like a small universe | ara: soap bubbles dark, bubbles floating, multiverse]
+§9 / 100§ Bazı bilim insanları, bizim evrenimizin tek evren olmadığını düşünüyor. Belki başka evrenler var. Her biri, sabun köpükleri gibi yan yana duran ve kendi fizik yasalarına sahip evrenler. Ama başka bir evreni görmenin ya da ölçmenin bir yolu yok. Bu yüzden bu fikir, hâlâ bir sorudan ibaret. Belki o evrenlerden birinde de, şu anda sessiz bir gece yaşanıyor.
+
+[gorsel: an extreme close-up of a fine woven fabric glowing softly, threads like a grid | ara: fabric texture macro, woven threads, grid of light]
+§10 / 100§ Uzay ve zaman pürüzsüz bir kumaş gibi mi, yoksa bir ekrandaki pikseller gibi küçük parçalardan mı oluşuyor? Eğer en küçük bir parça varsa, bir atomdan trilyonlarca kez daha küçük olmalı. Hiçbir aletimiz bu kadar derine bakamıyor. Gerçekliğin dokusu, hâlâ gizli. Belki de en küçük ölçekte, her şey ince bir ışık örgüsünden ibaret.
