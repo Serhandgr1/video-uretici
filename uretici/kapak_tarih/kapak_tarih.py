@@ -304,6 +304,27 @@ def put_object(canvas, src, cx, cy, size, crop=None, black=0, feather=False, gai
     return Image.merge("RGBA", (*ImageChops.lighter(canvas.convert("RGB"), layer).split(), Image.new("L", (W, H), 255)))
 
 
+LOGO = Path(r"C:\Users\Gaming\Desktop\pykurulum_v2\youtube_kanal\profil_800x800.png")
+
+
+def brand(canvas, x, y, centre=False, size=70):
+    """Channel logo (round) + 'DERİN ZAMAN' - the same line on every science cover, so the channel is recognised."""
+    lg = Image.open(LOGO).convert("RGBA").resize((size, size), Image.LANCZOS)
+    m = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(m).ellipse((0, 0, size - 1, size - 1), fill=255)
+    lg.putalpha(m)
+    f = ImageFont.truetype(SANS, int(size * 0.62))
+    s = "D E R İ N   Z A M A N"
+    tw = ImageDraw.Draw(canvas).textlength(s, font=f)
+    x0 = int(x - (size + 22 + tw) / 2) if centre else x
+    ring = Image.new("RGBA", (size + 8, size + 8), (0, 0, 0, 0))
+    ImageDraw.Draw(ring).ellipse((0, 0, size + 7, size + 7), outline=(222, 186, 110, 255), width=3)
+    canvas.alpha_composite(ring, (x0 - 4, y - 4))
+    canvas.alpha_composite(lg, (x0, y))
+    words(canvas, (x0 + size + 22, y + size // 2), s, int(size * 0.62), (236, 214, 160, 255), anchor="lm",
+          stroke=3, shadow=8, font=SANS)
+
+
 def pill(canvas, xy, s, size=36):
     f = ImageFont.truetype(SANS, size)
     d = ImageDraw.Draw(canvas)
@@ -323,6 +344,7 @@ def old_style(obj, crop, size, ocx, title, sub, out, **look):
         y = b[3] + 30
     words(c, (86, y + 20), sub, 58, (232, 196, 120, 255), stroke=3, shadow=8, font=SANS)
     pill(c, (110, y + 125), "UYKU İÇİN  •  45 DK")
+    brand(c, 84, H - 130)
     save(c, out)
 
 
@@ -341,5 +363,5 @@ if want("bilim"):
     c = put_object(c, DL / "eht_m87.jpg", W // 2, 670, 1250, (0.22, 0.06, 0.78, 0.94), gain=1.2, feather=True)
     words(c, (W // 2, 150), "100 GİZEM", 190, "gold", anchor="mm", stroke=8, shadow=16, font=DIGITS)
     words(c, (W // 2, 300), "Bilimin Açıklayamadığı", 72, (255, 255, 255, 255), anchor="mm", stroke=4, shadow=10)
-    words(c, (W // 2, 1020), "D E R İ N   Z A M A N", 44, (236, 214, 160, 255), anchor="mm", stroke=3, shadow=8, font=SANS)
+    brand(c, W // 2, H - 105, centre=True, size=64)
     save(c, V100 / "kapak_B_1920x1080.jpg")
