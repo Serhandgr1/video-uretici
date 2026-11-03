@@ -87,8 +87,12 @@ def pixabay_iter(query, work, key, q):
 
 def _nasa_items(query, work, media):
     data = cached_json(work, "https://images-api.nasa.gov/search", {"q": query, "media_type": media})
-    for item in data["collection"]["items"][:80]:
+    # 40, not 80: every item costs 3-4 requests (file list, sizes); the paragraph search of the 100 mysteries
+    # spent ~20 minutes on one section this way (3 Nov)
+    for item in data["collection"]["items"][:40]:
         d = item["data"][0]
+        if d.get("nasa_id", "").startswith("NHQ") or d.get("center") == "HQ":
+            continue                                # headquarters photography: ceremonies, people at a podium
         text = " ".join([d.get("title", ""), d.get("description", ""), " ".join(d.get("keywords", []))])
         if not relevant(query, text):
             continue
