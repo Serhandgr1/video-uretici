@@ -259,3 +259,87 @@ if want("uyku"):
         genre(c, size=150)
         name_line(c, name, ep)
         save(c, V / vid / "kapak_U2_1920x1080.jpg")
+
+
+# --- 3 Nov: science / general-facts covers. No "UYKU BELGESELİ" here (user): A and C are our old "100 Bilgi"
+# style (white serif on the left, a real object on the right, gold caption and a small pill); B is the style of
+# Sleepy Science (the channel the 100-mysteries idea came from): title top centre, one object centred, brand line.
+SANS = F + "seguisb.ttf"
+DL = Path(r"C:\Users\Gaming\AppData\Local\Temp\claude\C--Users-Gaming-Desktop-pykurulum-v2"
+          r"\e009eb9b-096c-4b49-866d-5281dca3c3cf\scratchpad\kapak_bilim_dl")
+
+
+def starfield(seed=7):
+    import random
+    rnd = random.Random(seed)
+    c = Image.new("RGB", (W, H), (5, 7, 16))
+    g = Image.linear_gradient("L").resize((W, H)).point(lambda v: int(v * 0.35))
+    c.paste(Image.new("RGB", (W, H), (14, 20, 44)), mask=g)
+    d = ImageDraw.Draw(c)
+    for _ in range(900):
+        x, y, b = rnd.randrange(W), rnd.randrange(H), rnd.randrange(60, 230)
+        r = 1 if rnd.random() < 0.92 else 2
+        d.ellipse((x - r, y - r, x + r, y + r), fill=(b, b, min(255, b + 20)))
+    return c.filter(ImageFilter.GaussianBlur(0.6)).convert("RGBA")
+
+
+def put_object(canvas, src, cx, cy, size, crop=None, black=0, feather=False, gain=1.0):
+    """A space photo on a black background, scaled to `size` px wide, blended in with 'lighter' (black vanishes).
+    black: grey level that becomes black (a Hubble picture's sky is grey), feather: fade its edges in an ellipse."""
+    from PIL import ImageChops
+    Image.MAX_IMAGE_PIXELS = None                   # (the Hubble picture is 91 megapixels)
+    im = Image.open(src).convert("RGB")
+    if crop:
+        w, h = im.size
+        im = im.crop((int(w * crop[0]), int(h * crop[1]), int(w * crop[2]), int(h * crop[3])))
+    im = im.resize((size, int(im.height * size / im.width)), Image.LANCZOS)
+    if black or gain != 1.0:
+        im = im.point(lambda v: max(0, min(255, int((v - black) * gain * 255 / (255 - black)))))
+    if feather:
+        m = Image.new("L", im.size, 0)
+        ImageDraw.Draw(m).ellipse((im.width * 0.08, im.height * 0.08, im.width * 0.92, im.height * 0.92), fill=255)
+        im = Image.composite(im, Image.new("RGB", im.size, (0, 0, 0)), m.filter(ImageFilter.GaussianBlur(size // 12)))
+    layer = Image.new("RGB", (W, H), (0, 0, 0))
+    layer.paste(im, (int(cx - im.width / 2), int(cy - im.height / 2)))
+    return Image.merge("RGBA", (*ImageChops.lighter(canvas.convert("RGB"), layer).split(), Image.new("L", (W, H), 255)))
+
+
+def pill(canvas, xy, s, size=36):
+    f = ImageFont.truetype(SANS, size)
+    d = ImageDraw.Draw(canvas)
+    l, t, r, b = d.textbbox(xy, s, font=f)
+    d.rounded_rectangle((l - 26, t - 16, r + 26, b + 16), radius=14, fill=(12, 16, 34, 255), outline=(222, 186, 110, 255), width=3)
+    d.text(xy, s, font=f, fill=(245, 240, 228, 255))
+
+
+def old_style(obj, crop, size, ocx, title, sub, out, **look):
+    c = starfield()
+    c = put_object(c, obj, ocx, H // 2, size, crop, **look)
+    c = left_shade(c, 0.55, 150, (3, 5, 14))
+    y = 130
+    for line in title:
+        b = words(c, (80, y), line, 165, (255, 255, 255, 255), stroke=5, shadow=14,
+                  font=DIGITS if line[:1].isdigit() else SERIF)
+        y = b[3] + 30
+    words(c, (86, y + 20), sub, 58, (232, 196, 120, 255), stroke=3, shadow=8, font=SANS)
+    pill(c, (110, y + 125), "UYKU İÇİN  •  45 DK")
+    save(c, out)
+
+
+if want("bilim"):
+    V100 = V / "bilim_100_gizem"
+    V100.mkdir(parents=True, exist_ok=True)
+    # A: the Earth from Apollo 17 (NASA, public domain)
+    old_style(DL / "earth_apollo17.jpg", (0.02, 0.02, 0.98, 0.98), 940, int(W * 0.76),
+              ["100 Büyük", "Gizem"], "Bilimin açıklayamadığı sorular", V100 / "kapak_A_1920x1080.jpg")
+    # C: the Whirlpool galaxy (ESA/Hubble, CC BY 4.0 - credited in the description)
+    old_style(DL / "m51_hubble.jpg", (0.26, 0.2, 0.74, 0.8), 980, int(W * 0.77),
+              ["Bunu Bilim de", "Bilmiyor"], "Bilimin Açıklayamadığı 100 Gizem", V100 / "kapak_C_1920x1080.jpg",
+              black=55, feather=True, gain=1.15)
+    # B: Sleepy Science style - the first picture of a black hole (EHT Collaboration / ESO, CC BY 4.0)
+    c = starfield(11)
+    c = put_object(c, DL / "eht_m87.jpg", W // 2, 670, 1250, (0.22, 0.06, 0.78, 0.94), gain=1.2, feather=True)
+    words(c, (W // 2, 150), "100 GİZEM", 190, "gold", anchor="mm", stroke=8, shadow=16, font=DIGITS)
+    words(c, (W // 2, 300), "Bilimin Açıklayamadığı", 72, (255, 255, 255, 255), anchor="mm", stroke=4, shadow=10)
+    words(c, (W // 2, 1020), "D E R İ N   Z A M A N", 44, (236, 214, 160, 255), anchor="mm", stroke=3, shadow=8, font=SANS)
+    save(c, V100 / "kapak_B_1920x1080.jpg")
