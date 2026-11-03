@@ -272,11 +272,12 @@ def match_paragraphs(clips, cues, starts, length, durs, lens, max_clip, work, fo
         placed.add(ci)
         have[pi] += secs(ok[ci])
         groups[pi].append((sim[ci, pi], ok[ci]))
+    rank = {c: k for k, c in enumerate(forced or {})}   # the order you clicked them in, inside each paragraph
     for ci, c in enumerate(ok):                     # your choice per paragraph comes first, kept in front
         p = (forced or {}).get(c)
         if p is not None and p in span_of:
             put(ci, span_of[p])
-            groups[span_of[p]][-1] = (sim[ci, span_of[p]] + 10.0, c)
+            groups[span_of[p]][-1] = (10.0 + 1.0 / (1 + rank[c]), c)   # (3 Nov: was the CLIP order)
     for ci, pi in sorted(np.ndindex(sim.shape), key=lambda x: -sim[x]):
         if ci not in placed and not groups[pi]:     # then every paragraph gets its own best clip
             put(ci, pi)

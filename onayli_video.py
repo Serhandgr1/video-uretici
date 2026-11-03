@@ -516,9 +516,12 @@ function closeBig(){document.getElementById('mbox').innerHTML='';document.getEle
 document.getElementById('mclose').onclick=closeBig;
 document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeBig()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBig()});
-function renumber(sec){        // the video uses the clips in this order (the order you clicked them)
-  sec.cards.forEach(c=>{ if(!c.el) return; const n=sec.order.indexOf(c.id);
-    c.el.querySelector('.badge').textContent = c.chosen && n>=0 ? `${n+1}. sıra` : 'yedek'; });
+function renumber(sec){        // under a paragraph: shown in the order you clicked them (1., 2., 3. inside it)
+  sec.cards.forEach(c=>{ if(!c.el) return;
+    const mine=sec.order.filter(id=>{const k=sec.cards.find(x=>x.id===id); return k&&k.chosen&&k.p===c.p});
+    const n=mine.indexOf(c.id);
+    c.el.querySelector('.badge').textContent = !c.chosen || n<0 ? 'yedek'
+      : (c.p!==undefined ? `${n+1}. sıra` : 'seçili'); });
 }
 function addCard(sec,c,grid,first){
   const k=document.createElement('div'); k.className='cardx'+(c.chosen?' on':'');
