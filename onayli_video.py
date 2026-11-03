@@ -349,13 +349,21 @@ class Page:
             # after a reopened page: the counter added it twice - '50 klip, 418 sn' for 33 clips)
             in_para = {c for x in self.paras[i] for c in x["cards"]}
             general = [c for c in self.cards[i] if c not in in_para]
+            starts = mv.PARA_START.get(d["s"]["num"], {})          # paragraph -> seconds from the section start
+            nxt = sorted(starts)
+
+            def para_secs(pi):
+                if pi not in starts:
+                    return 0
+                later = [starts[k] for k in nxt if k > pi]
+                return round((later[0] if later else d["length"]) - starts[pi], 1)
             out.append({"i": i, "num": d["s"]["num"], "title": d["s"]["title"], "length": round(d["length"], 1),
                         "text": " ".join(d["s"]["text"].split()[:40]), "voice": self.file_id(d["wav"]),
                         "terms": ", ".join(d["queries"]),
                         "cards": [self.card(c, d, c in d["clips"]) for c in general],
                         "old": [self.card(c, d, c in d["clips"]) for c in self.old[i]],
                         "order": [self.file_id(c) for c in d["clips"]],
-                        "paras": [{"p": x["p"], "text": x["text"], "terms": x["terms"],
+                        "paras": [{"p": x["p"], "text": x["text"], "terms": x["terms"], "secs": para_secs(x["p"]),
                                    "note": (d["s"].get("cues") or {}).get(x["p"], ""), "why": x.get("ai_why", ""),
                                    "cards": [dict(self.card(c, d, mv.clip_id(c) in
                                                             {k for k, v in self.saved_para.get(d["s"]["id"], {}).items()
@@ -506,6 +514,19 @@ function count(sec){
   else if(m>=L-2){msg+=` — ${(L-t).toFixed(0)} sn eksik: klipler biraz daha uzun gösterilecek, sorun değil`; el.classList.add('warn');}
   else {msg+=` — ${(L-t).toFixed(0)} sn eksik; klipler uzatılsa bile ${(L-m).toFixed(0)} sn kalıyor: o kadar süre bir klip tekrar edecek. Klip eklemen iyi olur.`; el.classList.add('bad');}
   el.textContent=msg;
+  (sec.paras||[]).forEach(x=>pcount(sec,x));
+}
+function pcount(sec,x){  // one paragraph: is it covered by the pictures chosen under it? (3 Nov: 1-2 picks for a
+  const el=document.getElementById(`pc${sec.i}_${x.p}`); if(!el||!x.secs) return;   // 25 s paragraph = repeats)
+  let n=0,t=0,m=0;
+  sec.cards.forEach(c=>{if(c.chosen&&c.p===x.p){n++;t+=c.secs;m+=c.still?c.secs*1.5:Math.max(c.max||0,c.secs)}});
+  const L=x.secs; el.className='count pcount';
+  if(n===0){el.textContent=`Paragraf ${L.toFixed(0)} sn — bu paragrafa görsel seçilmedi: bölümün genel adaylarından doldurulur`;el.classList.add('warn');}
+  else if(t>=L-2){el.textContent=`Paragraf ${L.toFixed(0)} sn — ${n} görsel, ${t.toFixed(0)} sn: yeterli`;el.classList.add('ok');}
+  else if(m>=L-2){el.textContent=`Paragraf ${L.toFixed(0)} sn — ${n} görsel, ${t.toFixed(0)} sn: biraz uzun gösterilecek, sorun değil`;el.classList.add('ok');}
+  else {const need=Math.max(1,Math.ceil((L-m)/8));
+    el.textContent=`Paragraf ${L.toFixed(0)} sn — ${n} görsel, en fazla ${m.toFixed(0)} sn: ${(L-m).toFixed(0)} sn eksik, görseller tekrar eder ya da başka paragraflardan görsel gelir — ${need} görsel daha seç`;
+    el.classList.add('bad');}
 }
 function openBig(c){
   const box=document.getElementById('mbox');
@@ -583,6 +604,7 @@ S.forEach(sec=>{
           <input type="text" class="pai" value="${esc(x.note||'')}" title="Yapay zeka tarifi (İngilizce)">
           <button class="pgen">Yapay zeka ile üret</button>
           <span class="hint pst"></span></div>
+        <div class="count pcount" id="pc${sec.i}_${x.p}"></div>
         <div class="grid pgrid"></div>`;
       pp.appendChild(b);
       const pg=b.querySelector('.pgrid'), st=b.querySelector('.pst');
