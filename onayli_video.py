@@ -738,14 +738,18 @@ def make_handler(page, music_id):
 
 
 def full_versions(picked, cards, ctx, num):
-    """Swap preview copies for the 4K files (downloaded now); a refused one is replaced by the best backup."""
-    final, tried = [], set(picked)
+    """Swap preview copies for the 4K files (downloaded now). A refused one is left out (the others are shown a bit
+    longer); a backup only when nothing of yours is left - a 'backup' was a card you had just taken out (3 Nov)."""
+    final, tried, refused = [], set(picked), []
     for c in picked:
         full, why = mv.fetch_full(c, ctx["q"], ctx["durs"])
         if full:
             final.append(full)
             continue
-        print(f"[{num}] {c.name}: {why} - replacing it with a backup")
+        print(f"[{num}] {c.name}: {why} - left out")
+        refused.append(c)
+    for c in (refused if not final else []):
+        print(f"[{num}] nothing of your choice is left - a backup for {c.name}")
         for b in cards:
             if b in tried:
                 continue
