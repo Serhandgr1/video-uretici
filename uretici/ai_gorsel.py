@@ -70,7 +70,10 @@ class Comfy:
                                       "--reserve-vram", str(RESERVE_GB),
                                       # pinned RAM for the 8 GB model crashed ComfyUI (access violation) with ~7 GB
                                       # free while the approval page was open (3 Nov)
-                                      "--disable-pinned-memory"],
+                                      "--disable-pinned-memory",
+                                      # then it crashed again moving FLUX out for the VAE (async offload): the VAE
+                                      # runs on the processor (a few seconds per picture), nothing has to move
+                                      "--cpu-vae", "--disable-async-offload"],
                                      cwd=str(ROOT), stdout=log, stderr=subprocess.STDOUT,
                                      creationflags=BELOW_NORMAL if os.name == "nt" else 0)
         for _ in range(120):
