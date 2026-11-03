@@ -477,7 +477,9 @@ def final_check(out, res, a, work):
         if c in TRUSTED:
             notes.append(f"{mm}  {reason}  ({c.name}, your own clip - kept)")
             return
-        if c in APPROVED and ("wanted look" in reason or "too bright" in reason):   # you saw it and chose it
+        # you saw it and chose it: noted, never thrown out - the object finder called a galaxy 'a person' and
+        # the page opened again for it (3 Nov); the frame scan after the video catches real faults
+        if c in APPROVED:
             notes.append(f"{mm}  {reason}  ({c.name}, you chose it - kept)")
             return
         notes.append(f"{mm}  {reason}  ({c.name if c else '?'})")
