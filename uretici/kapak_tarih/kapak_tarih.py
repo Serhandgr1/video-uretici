@@ -353,15 +353,15 @@ if want("bilim"):
     V100.mkdir(parents=True, exist_ok=True)
     # A: the Earth from Apollo 17 (NASA, public domain)
     old_style(DL / "earth_apollo17.jpg", (0.02, 0.02, 0.98, 0.98), 940, int(W * 0.76),
-              ["100 Büyük", "Gizem"], "Bilimin açıklayamadığı sorular", V100 / "kapak_A_1920x1080.jpg")
+              ["Cevapsız", "100 Soru"], "Evrenden zihnimize", V100 / "kapak_A_1920x1080.jpg")
     # C: the Whirlpool galaxy (ESA/Hubble, CC BY 4.0 - credited in the description)
     old_style(DL / "m51_hubble.jpg", (0.26, 0.2, 0.74, 0.8), 980, int(W * 0.77),
-              ["Bunu Bilim de", "Bilmiyor"], "Bilimin Açıklayamadığı 100 Gizem", V100 / "kapak_C_1920x1080.jpg",
+              ["Bunu Bilim de", "Bilmiyor"], "Kara deliklerden rüyalara", V100 / "kapak_C_1920x1080.jpg",
               black=55, feather=True, gain=1.15)
     # B: Sleepy Science style - the first picture of a black hole (EHT Collaboration / ESO, CC BY 4.0)
     c = starfield(11)
     c = put_object(c, DL / "eht_m87.jpg", W // 2, 670, 1250, (0.22, 0.06, 0.78, 0.94), gain=1.2, feather=True)
     words(c, (W // 2, 150), "100 GİZEM", 190, "gold", anchor="mm", stroke=8, shadow=16, font=DIGITS)
-    words(c, (W // 2, 300), "Bilimin Açıklayamadığı", 72, (255, 255, 255, 255), anchor="mm", stroke=4, shadow=10)
+    words(c, (W // 2, 300), "Evrenin Cevapsız Soruları", 72, (255, 255, 255, 255), anchor="mm", stroke=4, shadow=10)
     brand(c, W // 2, H - 105, centre=True, size=64)
     save(c, V100 / "kapak_B_1920x1080.jpg")
