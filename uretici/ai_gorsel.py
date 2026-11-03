@@ -166,7 +166,8 @@ def make_all(items, log=print, upscale=True):
             t = time.time()
             _run(workflow(prompt, seed, "dz_" + out.stem), raw)
             log(f"  picture {k}/{len(todo)}: {out.name} ({time.time() - t:.0f} s, free video memory {vram_free_gb()} GB)")
-    free_video_memory()
+    # no free_video_memory() here: moving FLUX out of video memory crashed ComfyUI (access violation) under RAM
+    # pressure, 3 Nov; the upscaler runs on the processor, and closing ComfyUI (Comfy.__exit__) frees the card
     if todo and not upscale:
         from PIL import Image
         for _, out, _ in todo:

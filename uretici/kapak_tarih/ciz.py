@@ -45,5 +45,5 @@ with ag.Comfy():
             wf["7"]["inputs"]["steps"] = 4
             ag._run(wf, out)
             print(out.name, "free video memory", ag.vram_free_gb(), "GB", flush=True)
-    ag.free_video_memory()
+    pass                                            # (closing ComfyUI frees the card; /free crashed it, 3 Nov)
 print("done")
