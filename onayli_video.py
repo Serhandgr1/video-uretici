@@ -470,6 +470,8 @@ section h2{margin:0 0 4px;font-size:17px}
 .meta .w{color:var(--warn)}
 .badge{position:absolute;top:6px;left:6px;background:#000a;color:#fff;font-size:12px;padding:2px 7px;border-radius:10px}
 .cardx.on .badge{background:var(--ok)}
+.mv{position:absolute;top:30px;left:6px;display:none;gap:4px}.cardx.on.inpara .mv{display:flex}
+.mv button{padding:1px 8px;font-size:13px;background:#000c;border:1px solid #fff6}
 .big{position:absolute;top:6px;right:6px;background:#000c;color:#fff;border:1px solid #fff6;border-radius:6px;
 font-size:16px;line-height:1;padding:5px 8px}
 .big:hover{background:#2b3138}
@@ -545,19 +547,30 @@ function renumber(sec){        // under a paragraph: shown in the order you clic
     const mine=sec.order.filter(id=>{const k=sec.cards.find(x=>x.id===id); return k&&k.chosen&&k.p===c.p});
     const n=mine.indexOf(c.id);
     c.el.querySelector('.badge').textContent = !c.chosen || n<0 ? 'yedek'
-      : (c.p!==undefined ? `${n+1}. sıra` : 'seçili'); });
+      : (c.p!==undefined ? `${n+1}. sıra` : 'seçili');
+    c.el.classList.toggle('inpara', c.p!==undefined && mine.length>1); });
 }
 function addCard(sec,c,grid,first){
   const k=document.createElement('div'); k.className='cardx'+(c.chosen?' on':'');
   const media = c.still ? `<img src="/file?id=${c.preview}" loading="lazy">`
     : `<video muted loop playsinline preload="none" src="/file?id=${c.preview}"></video>`;
   c.el=k; if(c.chosen && !sec.order.includes(c.id)) sec.order.push(c.id);
-  k.innerHTML=`${media}<span class="badge">yedek</span><button class="big" title="Büyük izle">⤢</button>
+  k.innerHTML=`${media}<span class="badge">yedek</span><span class="mv"><button class="up" title="Bu paragrafta bir sıra öne">◀</button><button class="dn" title="Bu paragrafta bir sıra arkaya">▶</button></span><button class="big" title="Büyük izle">⤢</button>
     <div class="meta">${esc(c.source)} · ${c.res} · <span class="sx">${c.secs}</span> sn · uyum ${c.score}${c.still?' · fotoğraf':''}
     ${c.warn?`<br><span class="w">⚠ ${esc(c.warn)}</span>`:''}</div>`;
   const v=k.querySelector('video');
   if(v){k.onmouseenter=()=>v.play().catch(()=>{});k.onmouseleave=()=>v.pause();}
   k.querySelector('.big').onclick=e=>{e.stopPropagation();openBig(c)};
+  const move=(e,d)=>{e.stopPropagation();                 // swap with the neighbour in this paragraph's order
+    const mine=sec.order.filter(id=>{const x=sec.cards.find(q=>q.id===id); return x&&x.chosen&&x.p===c.p});
+    const i=mine.indexOf(c.id), j=i+d; if(i<0||j<0||j>=mine.length) return;
+    const a=sec.order.indexOf(mine[i]), b=sec.order.indexOf(mine[j]);
+    [sec.order[a],sec.order[b]]=[sec.order[b],sec.order[a]];
+    const other=sec.cards.find(q=>q.id===mine[j]).el;            // the cards change places on the page too
+    if(d<0) other.before(k); else other.after(k);
+    renumber(sec);};
+  k.querySelector('.up').onclick=e=>move(e,-1);
+  k.querySelector('.dn').onclick=e=>move(e,1);
   if(!c.still && c.max > Math.min(c.secs,15) + 3){        // longer clip: choose how long it is shown
     const def=Math.min(c.max,15), sel=document.createElement('select');
     [...new Set([def,20,30,45,60,c.secs,c.max])].filter(x=>x>=def&&x<=c.max).sort((a,b)=>a-b).forEach(x=>{
