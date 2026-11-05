@@ -59,9 +59,13 @@ def preview(clip, work):
     out = out_dir / f"{clip.stem}.mp4"
     if not out.exists():
         start = mv.CLIP_START.get(clip, 0.0)
-        mv.run(["ffmpeg", "-y", "-ss", f"{start:.2f}", "-t", "6", "-i", str(clip), "-an",
-                "-vf", "scale=480:-2,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "30",
-                "-movflags", "+faststart", str(out)])
+        cmd = ["ffmpeg", "-y", "-ss", f"{start:.2f}", "-t", "6", "-i", str(clip), "-an",
+               "-vf", "scale=480:-2,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "30",
+               "-movflags", "+faststart", str(out)]
+        try:
+            mv.run(cmd)
+        except Exception:                           # a half-downloaded file (5 Nov: it stopped the page 3 times)
+            mv.run(cmd[:1] + ["-err_detect", "ignore_err", "-fflags", "+discardcorrupt"] + cmd[1:])
     return out
 
 
@@ -342,6 +346,17 @@ class Page:
                               else self.lens.get(mv.clip_id(c), min(dur, max_clip)), 1),   # photos: 8 s
                 "max": 0 if dur == math.inf else int(dur)}                               # usable seconds
 
+    def safe_cards(self, clips, make):
+        """Cards for the page; a clip whose preview cannot be made at all is left out (not the whole page)."""
+        out = []
+        for c in clips:
+            try:
+                out.append(make(c))
+            except Exception as e:
+                print(f"  left out of the page (file cannot be read): {Path(c).name} ({str(e)[:80]})")
+                mv.BLOCKED.append(Path(c).stem.lower())
+        return out
+
     def data(self):
         out = []
         for i, d in enumerate(self.secs):
@@ -360,14 +375,14 @@ class Page:
             out.append({"i": i, "num": d["s"]["num"], "title": d["s"]["title"], "length": round(d["length"], 1),
                         "text": " ".join(d["s"]["text"].split()[:40]), "voice": self.file_id(d["wav"]),
                         "terms": ", ".join(d["queries"]),
-                        "cards": [self.card(c, d, c in d["clips"]) for c in general],
-                        "old": [self.card(c, d, c in d["clips"]) for c in self.old[i]],
+                        "cards": self.safe_cards(general, lambda c: self.card(c, d, c in d["clips"])),
+                        "old": self.safe_cards(self.old[i], lambda c: self.card(c, d, c in d["clips"])),
                         "order": [self.file_id(c) for c in d["clips"]],
                         "paras": [{"p": x["p"], "text": x["text"], "terms": x["terms"], "secs": para_secs(x["p"]),
                                    "note": (d["s"].get("cues") or {}).get(x["p"], ""), "why": x.get("ai_why", ""),
-                                   "cards": [dict(self.card(c, d, mv.clip_id(c) in
+                                   "cards": self.safe_cards(x["cards"], lambda c, x=x: dict(self.card(c, d, mv.clip_id(c) in
                                                             {k for k, v in self.saved_para.get(d["s"]["id"], {}).items()
-                                                             if v == x["p"]}), p=x["p"]) for c in x["cards"]]}
+                                                             if v == x["p"]}), p=x["p"]))}
                                   for x in self.paras[i]]})
         return out
 
