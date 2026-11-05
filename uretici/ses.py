@@ -30,6 +30,13 @@ def load_lexicon(path):
     return lex
 
 
+def spelled_out(word, say):
+    """'Uranüs'ün = U ra nüs 'ün', 'yeniden = ye-ni-den': the same word cut into syllables. That helped the old
+    Edge/Azure voices; your cloned voice reads it syllable by syllable with breaks ('U - ra - nüs - ün', 5 Nov)."""
+    flat = lambda s: re.sub(r"[\s\-]", "", s).lower()
+    return flat(word) == flat(say)
+
+
 def apply_lexicon(text, lex):
     for word, say in lex:
         text = re.sub(rf"(?<!\w){re.escape(word)}(?!\w)", say, text, flags=re.I)
@@ -325,7 +332,8 @@ def synth_section(num, text, work, a, lex):
         units = speech_units(text, a)
         plan = []
         for (orig, _, _, pause, _), (para, _, _) in zip(paras, units):
-            sents = [x for x in sentences(ELLIPSIS.sub(",", apply_lexicon(para, lex))) if x.strip()]
+            own = [(w, s) for w, s in lex if not spelled_out(w, s)]     # no syllable spellings for your voice
+            sents = [x for x in sentences(ELLIPSIS.sub(",", apply_lexicon(para, own))) if x.strip()]
             if not YEREL_V1():
                 sents = join_short(sents)
             files = [vdir / f"yr_{short_hash(YEREL_REF_KEY(), x)}.wav" for x in sents]
