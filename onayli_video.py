@@ -567,6 +567,18 @@ function addCard(sec,c,grid,first){
     sel.onchange=()=>{c.secs=+sel.value; k.querySelector('.sx').textContent=c.secs; count(sec)};
     const m=k.querySelector('.meta'); m.append(' · göster: '); m.appendChild(sel);
   }
+  if(c.p===undefined && sec.paras && sec.paras.length){   // a general card: put it under a paragraph of your choice
+    const ps=document.createElement('select');
+    ps.innerHTML='<option value="">Paragrafa ata…</option>'+sec.paras.map(x=>`<option value="${x.p}">Paragraf ${x.p+1}</option>`).join('');
+    ps.onclick=e=>e.stopPropagation();
+    ps.onchange=()=>{ if(ps.value==='') return;
+      c.p=+ps.value; const to=document.getElementById(`pg${sec.i}_${c.p}`);
+      if(!c.chosen){c.chosen=true;k.classList.add('on');}
+      sec.order=sec.order.filter(x=>x!==c.id); sec.order.push(c.id);   // last in that paragraph's order
+      if(to){const none=to.querySelector('.pnone'); if(none) none.remove(); to.appendChild(k);}
+      ps.remove(); renumber(sec); count(sec); };
+    k.querySelector('.meta').append(document.createElement('br'), ps);
+  }
   k.onclick=()=>{c.chosen=!c.chosen;k.classList.toggle('on',c.chosen);
     sec.order=sec.order.filter(x=>x!==c.id); if(c.chosen) sec.order.push(c.id);
     renumber(sec);count(sec);};
@@ -605,7 +617,7 @@ S.forEach(sec=>{
           <button class="pgen">Yapay zeka ile üret</button>
           <span class="hint pst"></span></div>
         <div class="count pcount" id="pc${sec.i}_${x.p}"></div>
-        <div class="grid pgrid"></div>`;
+        <div class="grid pgrid" id="pg${sec.i}_${x.p}"></div>`;
       pp.appendChild(b);
       const pg=b.querySelector('.pgrid'), st=b.querySelector('.pst');
       if(!x.cards.length) pg.innerHTML='<span class="hint pnone">Bu paragraf için uygun klip bulunamadı.</span>';
