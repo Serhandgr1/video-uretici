@@ -1,0 +1,39 @@
+GÜNEŞ SİSTEMİ HAKKINDA 100 SAKİN BİLGİ - DENEME (1. BÖLÜM)
+(Deneme: yalnızca ilk bölüm.)
+
+[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | look: a planet glowing softly in deep space, the sun, moons and rings, calm cinematic light | not_look: cities, cars, text, diagrams, cartoon, bright neon colors, low quality, ufo, flying saucer, spaceship, asteroid impact, apocalypse, explosion, people | max_stills: 6 | mix_stills: yes | max_brightness: 130 | max_highlights: 250 | tts: yerel]
+
+[SECTION 1: THE SUN | chapter: Güneş (Bilgi 1-10) | id: gunes-gunes | video_queries: sun, solar surface, solar flare, sun corona, sunspots, solar system, sun space | look: the sun glowing softly in deep space | ambient_audio: soft cosmic drone]
+
+[gorsel: the sun glowing at the center of the solar system with planets on their orbits, warm golden light | ara: solar system, sun and planets, planets orbit sun]
+Şu anda siz bu sesi dinlerken Dünya, Güneş'in çevresinde saniyede otuz kilometre hızla yol alıyor. Hiçbir şey hissetmiyorsunuz. Bu gece Güneş'ten başlayıp sistemin en uzak buzlu sınırına kadar yavaşça yolculuk edeceğiz. Güneş sisteminin yüz sakin sırrını dinleyeceğiz. Hiçbir şey yapmanıza gerek yok. Sadece dinleyin.
+
+[gorsel: the surface of the sun with slowly rolling waves of plasma | ara: sun surface, solar surface, sun plasma]
+§1 / 100§ Güneş sessiz değildir. İçindeki sıcak gaz akıntıları onu dev bir çan gibi titretir. Bu titreşimler o kadar yavaştır ki insan kulağı onları asla duyamaz. Bilim insanları bu dalgaları ölçerek Güneş'in içini görebiliyor. Bu dalgalar Güneş'in yüzeyini her beş dakikada bir hafifçe yükseltip alçaltır. Yıldızımız kimsenin duyamadığı derin bir şarkıyı durmadan söylüyor.
+
+[gorsel: the sun corona glowing during a total solar eclipse | ara: solar eclipse corona, sun corona, total eclipse]
+§2 / 100§ Güneş'in yüzeyi yaklaşık beş bin beş yüz derecedir. Onu saran ince dış katman ise milyonlarca dereceye ulaşır. Bir ateşten uzaklaştıkça havanın ısınması kadar tuhaf bir durum bu. Bu tacı neyin bu kadar ısıttığı hâlâ tam bilinmiyor. Bu sıcak taç Güneş'ten uzaya doğru milyonlarca kilometre uzanır. Bir tutulma anında bu taç gökyüzünde gümüş bir hale gibi parlar.
+
+[gorsel: a small spacecraft with a heat shield flying close to the glowing sun | ara: parker solar probe, solar probe, spacecraft sun]
+§3 / 100§ İnsan yapımı en hızlı araç Güneş'e doğru uçan küçük bir sondadır. Bu sonda yıldızımızın dış katmanına dokunacak kadar yaklaştı. Kalın bir ısı kalkanının arkasında saklanarak sıcak rüzgarların içinden geçiyor. Bu sonda saatte yüzlerce bin kilometre hızla yol alır ve Güneş'in çevresinde defalarca döner. Bir yıldızın nefesine bu kadar yaklaşan ilk elçimiz o oldu.
+
+[gorsel: glowing magnetic loops arching over the surface of the sun | ara: solar magnetic loops, coronal loops, sun magnetic field]
+§4 / 100§ Güneş'in de bir kuzeyi ve bir güneyi vardır. Ama bu kutuplar yerinde durmaz. Yaklaşık her on bir yılda bir manyetik kuzey ile manyetik güney yer değiştirir. Bu değişim olurken Güneş'in yüzeyinde lekeler artar ve sonra yavaş yavaş azalır. Eski gökbilimciler bu lekeleri yüzyıllar boyunca sabırla saydı ve not etti. Yıldızımız da kendi ritmiyle nefes alıp veriyor.
+
+[gorsel: dark sunspots on the bright surface of the sun | ara: sunspots, sun spots, solar surface sunspot]
+§5 / 100§ Güneş'in yüzeyinde bazen koyu lekeler belirir. Bu lekeler aslında karanlık değildir. Çevrelerinden yaklaşık iki bin derece daha serin oldukları için koyu görünürler. Tek başlarına kalsalar gece gökyüzünde çok parlak bir ışık gibi parlarlardı. Bazı lekeler Dünya'mızdan bile büyüktür ve haftalarca yerinde kalabilir. Güneş'te en karanlık yer bile göz kamaştırır.
+
+[gorsel: a single ray of light slowly travelling through a glowing golden fog | ara: light rays, sun rays, ray of light]
+§6 / 100§ Güneş'in merkezinde sıcaklık on beş milyon dereceyi bulur. Orada doğan bir ışık parçacığı yüzeye hemen çıkamaz. Yoğun gazın içinde sayısız kez çarpar ve yön değiştirir. Bu labirent yolculuk on binlerce belki yüz binlerce yıl sürebilir. Yüzeye çıktıktan sonra ise Dünya'ya sadece sekiz dakikada ulaşır. Bu sabah yüzünüze dokunan ışık çok eski bir yolculuktan geliyordu.
+
+[gorsel: a soft glowing bubble around the solar system seen from deep space | ara: heliosphere, solar wind, solar system bubble]
+§7 / 100§ Güneş her yöne doğru görünmez bir parçacık rüzgarı üfler. Bu rüzgar bütün Güneş sistemini içine alan dev bir balon şişirir. Bu balon bizi yıldızlar arasından gelen sert ışınlara karşı korur. Bu balonun sınırı en uzak gezegenlerin çok çok ötesindedir. Gezegenimiz Güneş'in nefesinden yapılmış bir kozanın içinde yaşıyor.
+
+[gorsel: a calm yellow star glowing steadily among other distant stars | ara: yellow star, sun in space, star glowing]
+§8 / 100§ Güneş'in yüzeyinde zaman zaman görünmeyecek kadar küçük patlamalar olur. Bilim insanları bu minik patlamaların tacı ısıtıyor olabileceğini düşünüyor. Her biri küçücüktür ama sayıları milyonları bulur. Bu minik patlamaları görmek için uzaya gönderilen özel teleskoplar gerekiyor. Yıldızımızın yüzü durmadan kıpırdayan bir ateş denizi gibi.
+
+[gorsel: the sun shining steadily in a calm starry sky | ara: sun space, the sun, star]
+§9 / 100§ Güneş yaklaşık dört milyar altı yüz milyon yaşındadır. Bu da onun ömrünün aşağı yukarı yarısıdır. Şu anda bir yıldızın en sakin ve en dengeli dönemini yaşıyor. Güneş her saniye milyonlarca ton maddeyi ışığa ve ısıya dönüştürür. Önümüzdeki milyarlarca yıl boyunca da bugünkü gibi sakin parlamaya devam edecek.
+
+[gorsel: the milky way galaxy slowly turning, a tiny bright point in one of its arms | ara: milky way galaxy, spiral galaxy, galaxy rotation]
+§10 / 100§ Güneş sistemi de yerinde durmaz. Samanyolu'nun merkezi çevresinde büyük bir yörüngede döner. Bu turun bir kez tamamlanması iki yüz milyon yıldan fazla sürer. Güneş son turunu attığında Dünya'da dinozorlar daha ortaya çıkmamıştı. Bu yolculukta saniyede iki yüz kilometreden fazla hızla ilerliyoruz. Biz bu dev dönen diskin içinde sessizce yol alıyoruz.
