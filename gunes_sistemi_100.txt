@@ -12,7 +12,7 @@ GÜNEŞ SİSTEMİ HAKKINDA 100 SAKİN BİLGİ
 [PAKET etiketler: güneş sistemi, güneş sistemi hakkında 100 bilgi, 100 bilgi, uzay bilgileri, gezegenler, uyku belgeseli, uyku için, derin uyku, uyurken dinle, uzay belgeseli, jüpiter, satürn, mars, venüs, plüton, rahatlatıcı, bilim anlatımı, derin zaman]
 [PAKET yorum: Bu gece nereden dinliyorsunuz? Şehrinizi yorumlara yazın. Bir de sizi en çok hangi bilgi şaşırttı, numarasını yazın. 🌙]
 
-[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | look: a planet glowing softly in deep space, the sun, moons and rings, calm cinematic light | not_look: cities, cars, text, diagrams, cartoon, bright neon colors, low quality, ufo, flying saucer, spaceship, asteroid impact, apocalypse, explosion, people | max_stills: 6 | mix_stills: yes | max_brightness: 130 | max_highlights: 250 | tts: yerel]
+[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | look: a planet glowing softly in deep space, the sun, moons and rings, calm cinematic light | not_look: cities, cars, text, diagrams, cartoon, bright neon colors, low quality, ufo, flying saucer, alien spaceship, asteroid impact, apocalypse, explosion, people | max_stills: 6 | mix_stills: yes | max_brightness: 130 | max_highlights: 250 | tts: yerel]
 
 [SECTION 1: THE SUN | chapter: Güneş (Bilgi 1-10) | id: gunes-gunes | video_queries: sun, solar surface, solar flare, sun corona, sunspots, solar system, sun space | look: the sun glowing softly in deep space | ambient_audio: soft cosmic drone]
 
