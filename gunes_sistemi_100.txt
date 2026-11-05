@@ -1,0 +1,371 @@
+GÜNEŞ SİSTEMİ HAKKINDA 100 SAKİN BİLGİ
+(Uyku dostu seslendirme. Uzay serisi, yüz bilgi, tek bölüm. Yaklaşık 45 dakika, yaklaşık 4800 kelime. Seslendirme için: sayılar yazıyla, üç nokta yok, az virgül, kısa tekrar kelime yok, zor yabancı isimler Türkçe okunuşla ya da tarifle. Numara sesli okunmaz, ekranda görünür. Girişte karşılama yok: ilk cümleden konuya giriyoruz, ilk on beş saniyede videonun vaadi söyleniyor, abone ve yorum cümlesi ikinci bölümün başında. Kapanışta özet yok. Her bilginin sonunda sakin bir betimleme var. Yolculuk sırası: Güneş, Merkür, Venüs, Dünya ve Ay, Mars, asteroitler, Jüpiter, Satürn, Uranüs, Neptün, Kuiper kuşağı, Oort bulutu, insanlığın elçileri.)
+
+[PAKET baslik: Güneş Sistemi Hakkında 100 Sakin Bilgi | Uykuya Dalarken Dinle 🌙]
+[PAKET kapak: Güneş / Sistemi]
+[PAKET giris: Şu anda siz bu satırları okurken Dünya, Güneş'in çevresinde saniyede otuz kilometre hızla yol alıyor ve hiçbir şey hissetmiyorsunuz. Bu gece Güneş'ten Oort bulutunun buzlu sınırına kadar, Güneş sisteminin yüz sakin sırrını dinliyoruz. Işıkları kısın, gözlerinizi kapatın. 🌙]
+[PAKET short: Venüs'te Güneş batıdan doğar @38 = Güneş'in Batıdan Doğduğu Gezegen ☀️]
+[PAKET short: Güneş, Ay'dan yaklaşık dört yüz kat büyüktür @38 = Gökyüzündeki En Büyük Tesadüf 🌘]
+[PAKET short: Satürn o kadar hafiftir ki @38 = Suda Yüzebilen Gezegen 🪐]
+[PAKET short: Uranüs'ün bir kutbunda @38 = 42 Yıl Süren Bir Gece 🌑]
+[PAKET short: Bin dokuz yüz doksan yılında @38 = Soluk Mavi Nokta 🌍]
+[PAKET etiketler: güneş sistemi, güneş sistemi hakkında 100 bilgi, 100 bilgi, uzay bilgileri, gezegenler, uyku belgeseli, uyku için, derin uyku, uyurken dinle, uzay belgeseli, jüpiter, satürn, mars, venüs, plüton, rahatlatıcı, bilim anlatımı, derin zaman]
+[PAKET yorum: Bu gece nereden dinliyorsunuz? Şehrinizi yorumlara yazın. Bir de sizi en çok hangi bilgi şaşırttı, numarasını yazın. 🌙]
+
+[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | look: a planet glowing softly in deep space, the sun, moons and rings, calm cinematic light | not_look: cities, cars, text, diagrams, cartoon, bright neon colors, low quality, ufo, flying saucer, spaceship, asteroid impact, apocalypse, explosion, people | max_stills: 6 | mix_stills: yes | max_brightness: 130 | max_highlights: 250 | tts: yerel]
+
+[SECTION 1: THE SUN | chapter: Güneş (Bilgi 1-10) | id: gunes-gunes | video_queries: sun, solar surface, solar flare, sun corona, sunspots, solar system, sun space | look: the sun glowing softly in deep space | ambient_audio: soft cosmic drone]
+
+[gorsel: the sun glowing at the center of the solar system with planets on their orbits, warm golden light | ara: solar system, sun and planets, planets orbit sun]
+Şu anda siz bu sesi dinlerken Dünya, Güneş'in çevresinde saniyede otuz kilometre hızla yol alıyor. Hiçbir şey hissetmiyorsunuz. Bu gece Güneş'ten başlayıp sistemin en uzak buzlu sınırına kadar yavaşça yolculuk edeceğiz. Güneş sisteminin yüz sakin sırrını dinleyeceğiz. Hiçbir şey yapmanıza gerek yok. Sadece dinleyin.
+
+[gorsel: the surface of the sun with slowly rolling waves of plasma | ara: sun surface, solar surface, sun plasma]
+§1 / 100§ Güneş sessiz değildir. İçindeki sıcak gaz akıntıları onu dev bir çan gibi titretir. Bu titreşimler o kadar yavaştır ki insan kulağı onları asla duyamaz. Bilim insanları bu dalgaları ölçerek Güneş'in içini görebiliyor. Bu dalgalar Güneş'in yüzeyini her beş dakikada bir hafifçe yükseltip alçaltır. Yıldızımız kimsenin duyamadığı derin bir şarkıyı durmadan söylüyor.
+
+[gorsel: the sun corona glowing during a total solar eclipse | ara: solar eclipse corona, sun corona, total eclipse]
+§2 / 100§ Güneş'in yüzeyi yaklaşık beş bin beş yüz derecedir. Onu saran ince dış katman ise milyonlarca dereceye ulaşır. Bir ateşten uzaklaştıkça havanın ısınması kadar tuhaf bir durum bu. Bu tacı neyin bu kadar ısıttığı hâlâ tam bilinmiyor. Bu sıcak taç Güneş'ten uzaya doğru milyonlarca kilometre uzanır. Bir tutulma anında bu taç gökyüzünde gümüş bir hale gibi parlar.
+
+[gorsel: a small spacecraft with a heat shield flying close to the glowing sun | ara: parker solar probe, solar probe, spacecraft sun]
+§3 / 100§ İnsan yapımı en hızlı araç Güneş'e doğru uçan küçük bir sondadır. Bu sonda yıldızımızın dış katmanına dokunacak kadar yaklaştı. Kalın bir ısı kalkanının arkasında saklanarak sıcak rüzgarların içinden geçiyor. Bu sonda saatte yüzlerce bin kilometre hızla yol alır ve Güneş'in çevresinde defalarca döner. Bir yıldızın nefesine bu kadar yaklaşan ilk elçimiz o oldu.
+
+[gorsel: glowing magnetic loops arching over the surface of the sun | ara: solar magnetic loops, coronal loops, sun magnetic field]
+§4 / 100§ Güneş'in de bir kuzeyi ve bir güneyi vardır. Ama bu kutuplar yerinde durmaz. Yaklaşık her on bir yılda bir manyetik kuzey ile manyetik güney yer değiştirir. Bu değişim olurken Güneş'in yüzeyinde lekeler artar ve sonra yavaş yavaş azalır. Eski gökbilimciler bu lekeleri yüzyıllar boyunca sabırla saydı ve not etti. Yıldızımız da kendi ritmiyle nefes alıp veriyor.
+
+[gorsel: dark sunspots on the bright surface of the sun | ara: sunspots, sun spots, solar surface sunspot]
+§5 / 100§ Güneş'in yüzeyinde bazen koyu lekeler belirir. Bu lekeler aslında karanlık değildir. Çevrelerinden yaklaşık iki bin derece daha serin oldukları için koyu görünürler. Tek başlarına kalsalar gece gökyüzünde çok parlak bir ışık gibi parlarlardı. Bazı lekeler Dünya'mızdan bile büyüktür ve haftalarca yerinde kalabilir. Güneş'te en karanlık yer bile göz kamaştırır.
+
+[gorsel: a single ray of light slowly travelling through a glowing golden fog | ara: light rays, sun rays, ray of light]
+§6 / 100§ Güneş'in merkezinde sıcaklık on beş milyon dereceyi bulur. Orada doğan bir ışık parçacığı yüzeye hemen çıkamaz. Yoğun gazın içinde sayısız kez çarpar ve yön değiştirir. Bu labirent yolculuk on binlerce belki yüz binlerce yıl sürebilir. Yüzeye çıktıktan sonra ise Dünya'ya sadece sekiz dakikada ulaşır. Bu sabah yüzünüze dokunan ışık çok eski bir yolculuktan geliyordu.
+
+[gorsel: a soft glowing bubble around the solar system seen from deep space | ara: heliosphere, solar wind, solar system bubble]
+§7 / 100§ Güneş her yöne doğru görünmez bir parçacık rüzgarı üfler. Bu rüzgar bütün Güneş sistemini içine alan dev bir balon şişirir. Bu balon bizi yıldızlar arasından gelen sert ışınlara karşı korur. Bu balonun sınırı en uzak gezegenlerin çok çok ötesindedir. Gezegenimiz Güneş'in nefesinden yapılmış bir kozanın içinde yaşıyor.
+
+[gorsel: a calm yellow star glowing steadily among other distant stars | ara: yellow star, sun in space, star glowing]
+§8 / 100§ Güneş'in yüzeyinde zaman zaman görünmeyecek kadar küçük patlamalar olur. Bilim insanları bu minik patlamaların tacı ısıtıyor olabileceğini düşünüyor. Her biri küçücüktür ama sayıları milyonları bulur. Bu minik patlamaları görmek için uzaya gönderilen özel teleskoplar gerekiyor. Yıldızımızın yüzü durmadan kıpırdayan bir ateş denizi gibi.
+
+[gorsel: the sun shining steadily in a calm starry sky | ara: sun space, the sun, star]
+§9 / 100§ Güneş yaklaşık dört milyar altı yüz milyon yaşındadır. Bu da onun ömrünün aşağı yukarı yarısıdır. Şu anda bir yıldızın en sakin ve en dengeli dönemini yaşıyor. Güneş her saniye milyonlarca ton maddeyi ışığa ve ısıya dönüştürür. Önümüzdeki milyarlarca yıl boyunca da bugünkü gibi sakin parlamaya devam edecek.
+
+[gorsel: the milky way galaxy slowly turning, a tiny bright point in one of its arms | ara: milky way galaxy, spiral galaxy, galaxy rotation]
+§10 / 100§ Güneş sistemi de yerinde durmaz. Samanyolu'nun merkezi çevresinde büyük bir yörüngede döner. Bu turun bir kez tamamlanması iki yüz milyon yıldan fazla sürer. Güneş son turunu attığında Dünya'da dinozorlar daha ortaya çıkmamıştı. Bu yolculukta saniyede iki yüz kilometreden fazla hızla ilerliyoruz. Biz bu dev dönen diskin içinde sessizce yol alıyoruz.
+
+[SECTION 2: MERCURY AND VENUS | chapter: Merkür ve Venüs (Bilgi 11-24) | id: gunes-merkur-venus | video_queries: mercury planet, venus planet, venus clouds, planet surface craters, hot planet | look: a small rocky planet close to a bright sun | ambient_audio: soft cosmic drone]
+
+[gorsel: the small grey planet mercury lit by the sun | ara: mercury planet, planet mercury, mercury surface]
+Bu tür sakin uzay yolculuklarını seviyorsanız kanala abone olabilirsiniz. Videoyu beğenirseniz YouTube bu sakin videoları daha çok kişiye gösteriyor. Bir de merak ediyorum. Bu gece nereden dinliyorsunuz? Şehrinizi yorumlara yazın. Sabah hepsini okuyacağım. Şimdi Güneş'e en yakın küçük dünyaya gidiyoruz.
+
+[gorsel: the cratered surface of mercury half in sunlight half in darkness | ara: mercury surface, mercury craters, planet day night]
+§11 / 100§ Merkür'ün neredeyse hiç havası yoktur. Bu yüzden ısıyı tutamaz. Gündüz yüzeyi dört yüz otuz dereceye kadar ısınır. Gece ise sıcaklık eksi yüz seksen dereceye düşer. Bu sıcaklık farkı Güneş sistemindeki en büyük farklardan biridir. Aynı küçük dünyada hem kavurucu bir öğle hem de dondurucu bir gece yaşanır.
+
+[gorsel: the shadowed floor of a crater at the pole of mercury with a faint white glint of ice | ara: mercury pole, crater ice, mercury crater]
+§12 / 100§ Güneş'e en yakın gezegende buz vardır. Merkür'ün kutuplarındaki bazı kraterlerin dibine güneş ışığı hiç ulaşmaz. Bu sonsuz gölgelerde su buzu milyarlarca yıldır saklanıyor. Bunu Merkür'ün çevresinde dönen bir uzay aracının radarı fark etti. En sıcak komşunun en karanlık köşesinde sessiz bir kış sürüyor.
+
+[gorsel: a faint glowing haze around a small rocky planet | ara: mercury planet glow, planet thin atmosphere, mercury exosphere]
+§13 / 100§ Merkür'ün gerçek bir atmosferi yoktur. Güneş rüzgarı yüzeyden atomları söker ve gezegenin çevresinde çok ince bir hale oluşturur. Bu hale bir kuyruklu yıldız gibi Güneş'in tersine doğru uzanır. Bu ince örtüdeki atomlar Güneş ışığında soluk turuncu bir renkle parlar. Küçük gezegen arkasında hayalet gibi solgun bir iz bırakarak döner.
+
+[gorsel: a cut away of a rocky planet showing a huge glowing metal core | ara: mercury core, planet core, planet interior]
+§14 / 100§ Merkür'ün içi neredeyse tamamen demirdir. Dev metal çekirdeği gezegenin yarıçapının yaklaşık yüzde seksenini kaplar. Bilim insanları geçmişte büyük bir çarpışmanın Merkür'ün dış katmanlarını soyduğunu düşünüyor. Merkür bu yüzden Dünya'dan sonra Güneş sisteminin en yoğun gezegenidir. Küçük gezegen kalbi büyük bir dünyadır.
+
+[gorsel: a slow sunrise over the horizon of a rocky grey planet | ara: sunrise planet, mercury sunrise, planet horizon]
+§15 / 100§ Merkür Güneş'in çevresini sadece seksen sekiz günde dolaşır. Ama kendi ekseni çevresinde çok yavaş döner. Bu yüzden Merkür'de bir gün doğumundan sonraki gün doğumuna kadar tam iki Merkür yılı geçer. Gündüzü de gecesi de birer Merkür yılı sürer. Orada bir sabahı beklemek iki yıl sürer.
+
+[gorsel: a huge ancient impact basin on a cratered grey planet | ara: impact crater, mercury basin, crater planet]
+§16 / 100§ Merkür'ün yüzeyinde çok eski ve çok büyük bir çarpışma izi vardır. Bu dev çukurun genişliği bin beş yüz kilometreyi bulur. Çarpışma o kadar güçlüydü ki gezegenin tam öbür yüzündeki toprak bile kabardı. Bu çukurun içine koca bir ülke rahatça sığabilirdi. Merkür bu eski yarayı milyarlarca yıldır sessizce taşıyor.
+
+[gorsel: a small planet following a slowly shifting elliptical orbit around the sun | ara: planet orbit, mercury orbit, orbit sun]
+§17 / 100§ Merkür'ün yörüngesi her turda çok az kayar. Eski hesaplar bu küçük kaymayı açıklayamıyordu. Sonra Einstein, Güneş'in büyük kütlesinin uzayı büktüğünü gösterdi. Merkür'ün yolu bu fikrin ilk büyük kanıtlarından biri oldu. Bu kayma her yüz yılda sadece çok küçük bir açı kadardır. Küçük bir gezegen evrenin nasıl çalıştığını fısıldadı.
+
+[gorsel: the planet venus glowing pale yellow with thick clouds | ara: venus planet, venus, venus clouds]
+§18 / 100§ Venüs'te Güneş batıdan doğar. Gezegen çoğu komşusunun tersine döner. Orada yaşayabilseydiniz Güneş'in batıdan yükselip doğuda yavaşça battığını görürdünüz. Neden ters döndüğü hâlâ tam bilinmiyor. Belki çok eski bir çarpışma onu ters çevirdi. Akşamları gökyüzünde parlayan Venüs Ay'dan sonra gecenin en parlak ışığıdır.
+
+[gorsel: venus slowly rotating in deep space | ara: venus rotation, venus planet, venus space]
+§19 / 100§ Venüs'te bir gün, bir yıldan uzundur. Gezegen Güneş'in çevresini iki yüz yirmi beş günde dolaşır. Kendi çevresinde bir kez dönmesi ise iki yüz kırk üç gün sürer. Venüs'te bir gün doğumundan diğerine yaklaşık dört ay geçer. Orada bir doğum günü bir günden daha önce gelir.
+
+[gorsel: a thick orange haze over a hot rocky volcanic surface | ara: venus surface, venus atmosphere, hot planet surface]
+§20 / 100§ Venüs Güneş'e Merkür'den daha uzaktır ama ondan daha sıcaktır. Kalın karbondioksit örtüsü ısıyı içeride hapseder. Yüzey sıcaklığı dört yüz altmış beş dereceyi bulur. Bu sıcaklıkta kurşun bile erir. Gezegenin her yeri gece ve gündüz neredeyse aynı sıcaklıktadır. Bulutların altında hiç dinmeyen turuncu bir öğle sonrası yaşanır.
+
+[gorsel: thick pale yellow clouds swirling slowly over a planet | ara: venus clouds, yellow clouds planet, venus atmosphere]
+§21 / 100§ Venüs'ün bulutları sudan değil asit damlalarından oluşur. Bu bulutlardan yağmur da yağar. Ama damlalar yere ulaşamaz. Sıcak havanın içinde düşerken yolda buharlaşıp kaybolurlar. Bu kalın bulutlar Güneş ışığını yansıttığı için Venüs gökyüzünde çok parlak görünür. Venüs'te hiçbir yağmur toprağa değmez.
+
+[gorsel: a planet without a magnetic field with the solar wind streaming past it | ara: solar wind planet, venus solar wind, planet magnetosphere]
+§22 / 100§ Venüs'ün koruyucu bir manyetik kalkanı yoktur. Bu yüzden Güneş rüzgarı üst atmosferine doğrudan çarpar. Zamanla gezegenin havasından küçük parçalar koparıp uzaya taşır. Gezegenin arkasında Güneş'in tersine uzanan ince bir gaz kuyruğu oluşur. Venüs çok yavaşça nefesini uzaya bırakıyor.
+
+[gorsel: the dark rocky surface of venus under a heavy orange sky | ara: venus surface, venus landscape, venus ground]
+§23 / 100§ Venüs'ün yüzeyindeki hava basıncı çok yüksektir. Orada durmak Dünya'da bir okyanusun dokuz yüz metre derinliğinde durmak gibi olurdu. Gezegene inen ilk araçlar bu ağırlığa sadece birkaç saat dayanabildi. Bu hava Dünya'daki havadan yaklaşık doksan kat daha ağırdır. Kalın hava Venüs'ü ağır bir battaniye gibi örter.
+
+[gorsel: fast moving pale clouds streaming around the top of a planet | ara: venus clouds motion, planet atmosphere winds, venus winds]
+§24 / 100§ Venüs çok yavaş döner ama bulutları çok hızlı akar. Üst atmosferdeki rüzgarlar saatte üç yüz altmış kilometreye ulaşır. Bulutlar gezegeni yalnızca dört günde bir kez dolaşır. Bilim insanları bu hızlı bulutların nasıl bu kadar düzenli aktığını hâlâ araştırıyor. Yavaş dönen bir dünyanın üstünde hiç durmayan bir rüzgar esiyor.
+
+[SECTION 3: EARTH AND THE MOON | chapter: Dünya ve Ay (Bilgi 25-32) | id: gunes-dunya-ay | video_queries: earth from space, the moon, moon surface, aurora from space, earth at night, ocean waves, solar eclipse | look: the blue earth and the moon in calm light | ambient_audio: soft night wind]
+
+[gorsel: the blue earth slowly turning in space with white clouds | ara: earth from space, planet earth, earth rotating]
+Venüs'ün turuncu bulutlarını arkamızda bırakıyoruz. Şimdi en iyi tanıdığımız dünyaya dönüyoruz. Mavi gezegenimize ve onun sessiz arkadaşı Ay'a.
+
+[gorsel: mountain ranges seen from space with soft clouds | ara: mountains from space, earth mountains, himalaya from space]
+§25 / 100§ Dünya'nın kabuğu yavaşça hareket eden dev parçalardan oluşur. Bu parçalar çarpıştıkça dağlar yükselir ve okyanuslar açılır. Güneş sistemindeki başka hiçbir gezegende böyle canlı bir kabuk görülmedi. Okyanusların ortasında bu parçaların ayrıldığı uzun sıradağlar uzanır. Kıtalar biz uyurken bile çok yavaş yol almaya devam ediyor.
+
+[gorsel: an iceberg floating in a calm sea under soft clouds | ara: iceberg, glacier sea, ice ocean clouds]
+§26 / 100§ Dünya suyu aynı anda üç halde taşıyabilen tek gezegendir. Kutuplarda buz olarak durur. Okyanuslarda dalga olarak akar. Gökyüzünde bulut olarak süzülür. Dünya'nın yüzeyinin yaklaşık yüzde yetmişi suyla kaplıdır. Bir damla su belki milyonlarca yıldır bu üç hal arasında dolaşıyor.
+
+[gorsel: green northern lights dancing over the earth seen from space | ara: aurora from space, northern lights, aurora borealis]
+§27 / 100§ Dünya'nın derinliklerinde erimiş demir döner. Bu dönüş gezegenimizi saran görünmez bir manyetik kalkan oluşturur. Güneş'ten gelen parçacıklar bu kalkana çarptığında kutuplarda gökyüzü yeşil ve mor ışıklarla dans eder. Bu kalkan olmasaydı Güneş rüzgarı havamızı yavaş yavaş aşındırabilirdi. Kuzey ışıkları görünmez bir kalkanın sessiz şarkısıdır.
+
+[gorsel: the full moon glowing over a calm sea | ara: full moon, moon night, moon sea]
+§28 / 100§ Ay bize hep aynı yüzünü gösterir. Kendi çevresinde dönmesi ile Dünya'nın çevresinde dönmesi tam olarak aynı süreyi alır. Bu yüzden yüzü hep bize dönük kalır. İnsanlık Ay'ın arka yüzünü ancak uzay araçlarıyla görebildi. Ay'ın arka yüzü bizim yüzümüzden çok daha fazla kraterle doludur. Ay bir yüzünü sessizce saklamaya devam ediyor.
+
+[gorsel: the moon slowly drifting away from the earth in space | ara: moon and earth, earth moon space, moon orbit]
+§29 / 100§ Ay her yıl Dünya'dan yaklaşık dört santimetre uzaklaşır. Bu tırnaklarımızın uzama hızına yakındır. Çok uzak bir gelecekte Ay gökyüzünde biraz daha küçük görünecek. Ama bu yavaş veda milyarlarca yıl sürecek. Bu uzaklaşma Dünya'nın dönüşünü de çok çok yavaş frenler ve günlerimiz uzar. Bu gece Ay hâlâ çok yakınımızda.
+
+[gorsel: the grey dusty surface of the moon with faint shadows of craters | ara: moon surface, lunar surface, moon craters]
+§30 / 100§ Ay'da da depremler olur. Bunların bir kısmı Dünya'nın çekim kuvvetinin Ay'ı esnetmesinden kaynaklanır. Bazı ay depremleri saatlerce sürebilir. Bu sarsıntıları Ay'a giden astronotların bıraktığı aletler kaydetti. Sessiz gördüğümüz o gri dünya içinden hafifçe titremeye devam ediyor.
+
+[gorsel: two young planets slowly colliding in a cloud of glowing dust | ara: planet collision, moon formation, young planet]
+§31 / 100§ Ay'ın nasıl oluştuğuna dair en güçlü fikir çok eski bir çarpışmaya dayanır. Dört buçuk milyar yıl önce Mars büyüklüğünde bir gök cismi genç Dünya'ya çarptı. Etrafa saçılan parçalar bir araya gelerek Ay'ı oluşturdu. Çarpışmanın ardından Dünya'nın çevresinde bir süre parlak bir toz halkası döndü. Gökyüzündeki sakin ışık büyük bir karşılaşmanın çocuğu.
+
+[gorsel: a total solar eclipse with the moon covering the sun exactly | ara: solar eclipse, total solar eclipse, eclipse]
+§32 / 100§ Güneş, Ay'dan yaklaşık dört yüz kat büyüktür. Ama Dünya'dan dört yüz kat daha uzaktadır. Bu büyük tesadüf yüzünden ikisi gökyüzünde neredeyse aynı büyüklükte görünür. Bu sayede tam bir Güneş tutulmasında Ay Güneş'i tam olarak örter. Tam tutulma birkaç dakika sürer ve o sırada gökyüzünde yıldızlar belirir. Evren bize nadir bir manzara hediye ediyor.
+
+[SECTION 4: MARS | chapter: Mars (Bilgi 33-41) | id: gunes-mars | video_queries: mars planet, mars surface, mars landscape, red planet, mars dust storm, phobos moon | look: the red planet mars glowing softly in space | ambient_audio: soft desert wind]
+
+[gorsel: the red planet mars slowly turning in space | ara: mars planet, red planet, mars rotating]
+Dünya ve Ay arkamızda küçülürken yolumuz biraz daha uzayın derinlerine uzanıyor. Şimdi kızıl bir dünyaya doğru ilerliyoruz. Rüzgarların tozları savurduğu sessiz bir çöle.
+
+[gorsel: a huge shield volcano rising above the plains of mars | ara: olympus mons, mars volcano, mars mountain]
+§33 / 100§ Mars'ta Güneş sisteminin en büyük yanardağı yükselir. Yüksekliği yaklaşık yirmi iki kilometredir. Bu Everest Dağı'nın iki buçuk katı demektir. Eteklerinde dursanız tepesini göremezdiniz çünkü gezegenin kıvrımının ardında kalırdı. Yanardağın taban genişliği bir ülke büyüklüğündedir. Bu dev uzun zamandır derin bir uykuda.
+
+[gorsel: a vast canyon system stretching across the surface of mars | ara: valles marineris, mars canyon, mars surface canyon]
+§34 / 100§ Mars'ta devasa bir kanyon sistemi vardır. Uzunluğu yaklaşık dört bin kilometredir. Dünya'ya koysanız bir okyanus kıyısından öbür okyanus kıyısına uzanırdı. Derinliği ise yer yer yedi kilometreyi bulur. Bu kanyon Dünya'daki en büyük kanyondan yaklaşık on kat daha uzundur. Bu kanyonun dibinde sessiz bir gölge hep uyur.
+
+[gorsel: red dust and rocks on the surface of mars under a pale sky | ara: mars surface, mars rocks, mars dust]
+§35 / 100§ Mars'ın kırmızı rengi pastan gelir. Yüzeyini kaplayan ince toz demir içerir ve bu demir zamanla paslanmıştır. Rüzgar bu pas tozunu bütün gezegene yayar. Mars'ta gün batımları ise kırmızı değil mavimsi renktedir. Kızıl gezegen milyarlarca yıllık sessiz bir paslanmanın rengini taşıyor.
+
+[gorsel: a huge dust storm slowly covering the surface of mars | ara: mars dust storm, dust storm, mars storm]
+§36 / 100§ Mars'ta bazen bütün gezegeni saran toz fırtınaları olur. Bu fırtınalar haftalarca hatta aylarca sürebilir. Gökyüzü kararır ve güneş soluk bir lekeye dönüşür. Bu fırtınalar sırasında gezegenin yüzeyindeki araçlar güneş ışığı alamaz ve uykuya geçer. Sonra toz yavaşça yere iner ve kızıl gökyüzü yeniden açılır.
+
+[gorsel: dry ancient river valleys on the surface of mars seen from above | ara: mars river valley, mars ancient water, mars surface]
+§37 / 100§ Mars bir zamanlar nehirlerin aktığı ılık bir dünyaydı. Ama gezegen manyetik kalkanını kaybetti. Güneş rüzgarı yavaş yavaş havasını süpürdü ve sularının bir kısmı uzaya kaçtı. Şimdi Mars'ın havası Dünya'nınkinden yüz kat daha incedir. Bugün kızıl vadilerde o eski nehirlerin izleri hâlâ duruyor.
+
+[gorsel: the white polar ice cap of mars under a pale sky | ara: mars polar ice cap, mars ice, mars pole]
+§38 / 100§ Mars'ın kutuplarında beyaz buz örtüleri vardır. Bazı bilim insanları bu buzların ve toprağın altında tuzlu sıvı su birikintileri olabileceğini düşünüyor. Bu hâlâ tartışılıyor. Kutuplardaki buz örtüleri mevsimlere göre büyür ve küçülür. Ama kızıl gezegenin derinlerinde hâlâ bir damla su saklı olabilir.
+
+[gorsel: mars with smooth low plains on one side and heavily cratered highlands on the other | ara: mars surface, mars hemispheres, mars globe]
+§39 / 100§ Mars'ın iki yarısı birbirine hiç benzemez. Kuzey yarısı alçak ve düz ovalardan oluşur. Güney yarısı ise yüksek ve kraterlerle doludur. Bu farkın sebebi çok eski bir çarpışma olabilir. Güney yarısındaki kraterler kuzeyindekilerden çok daha eskidir. Kızıl gezegenin iki yüzü iki ayrı hikâye anlatıyor.
+
+[gorsel: two small lumpy moons orbiting the red planet mars | ara: phobos moon, mars moons, phobos deimos]
+§40 / 100§ Mars'ın iki küçük uydusu vardır. İkisi de yuvarlak değildir. Patatese benzeyen biçimsiz kayalardır. Bilim insanları onların bir zamanlar yakalanmış küçük asteroitler olabileceğini düşünüyor. Küçük olanı Mars'ın gökyüzünde parlak bir yıldız gibi görünür. Kızıl gezegenin gökyüzünde iki küçük taş sessizce döner.
+
+[gorsel: a faint ring of dust around the planet mars | ara: planet ring, mars ring, phobos]
+§41 / 100§ Mars'ın büyük uydusu her yüzyılda gezegene biraz daha yaklaşıyor. Yaklaşık elli milyon yıl sonra Mars'ın çekimi onu parçalayacak. Parçaları gezegenin çevresinde ince bir halka oluşturacak. Mars'ın gökyüzündeki bu uydu bir günde iki kez doğup batar. Bir gün Mars'ın gökyüzünde Satürn'ünkü gibi solgun bir halka parlayabilir.
+
+[SECTION 5: THE ASTEROID BELT | chapter: Asteroit Kuşağı (Bilgi 42-50) | id: gunes-asteroit | video_queries: asteroid, asteroid belt, asteroid space, ceres dwarf planet, asteroid rotating, rocks in space | look: a lonely asteroid tumbling slowly in deep space | ambient_audio: deep space ambience]
+
+[gorsel: a lonely asteroid tumbling slowly in the dark | ara: asteroid, asteroid space, asteroid rotating]
+Kızıl gezegeni geride bırakırken gökyüzünde Güneş biraz daha küçük görünüyor. Mars ile Jüpiter arasında eski bir dünyanın kırıntıları dolaşır. Şimdi bu sessiz taşların arasından geçiyoruz.
+
+[gorsel: a few small rocks spread far apart in vast dark space | ara: asteroid belt, rocks in space, asteroid field]
+§42 / 100§ Filmlerdeki asteroit kuşakları kayalarla doludur. Gerçeği ise çok daha sakindir. Kuşaktaki asteroitler arasında ortalama yüz binlerce kilometre vardır. Uzay araçları hiçbir şeye çarpmadan rahatça geçip gider. Bütün asteroitleri bir araya toplasanız Ay'dan bile çok daha küçük bir kütle ederdi. Kuşağın ortasında dursanız belki hiçbir taşı göremezdiniz.
+
+[gorsel: the round grey dwarf planet ceres with bright white spots in a crater | ara: ceres dwarf planet, ceres, ceres bright spots]
+§43 / 100§ Kuşağın en büyük üyesi Seres adında bir cüce gezegendir. Tek başına kuşaktaki bütün kütlenin yaklaşık üçte birini oluşturur. Yüzeyindeki bir kraterde parlak beyaz lekeler vardır. Bunlar içinden sızan tuzlu suyun geride bıraktığı tuzlardır. Seres asteroit kuşağında keşfedilen ilk gök cismiydi. Küçük dünya içinde hâlâ bir damla deniz saklıyor.
+
+[gorsel: a loose pile of rocks and boulders loosely held together in space | ara: rubble pile asteroid, asteroid surface, bennu asteroid]
+§44 / 100§ Pek çok asteroit tek parça bir kaya değildir. Zayıf bir çekimle bir arada duran gevşek taş yığınlarıdır. Bir araç yüzeyine dokunduğunda taşlar kum gibi dağılır. Bazıları kendi çevresinde o kadar yavaş döner ki bir günleri haftalarca sürer. Bu küçük dünyalar sanki çok yavaşça bir araya gelmiş bir taş kümesi.
+
+[gorsel: a small asteroid with an even smaller moon orbiting it | ara: asteroid moon, ida dactyl, asteroid with moon]
+§45 / 100§ Bazı asteroitlerin kendi uyduları bile vardır. Uzay araçları birkaç kilometrelik bir asteroidin çevresinde dönen daha da küçük bir taş buldu. Bu minicik ay kendi küçük dünyasının çevresinde sabırla dolaşıyor. Bu küçük taş yalnızca bir buçuk kilometre genişliğindedir. Uzayda en küçük taşın bile bir arkadaşı olabilir.
+
+[gorsel: a metallic gleaming asteroid tumbling in space | ara: metal asteroid, psyche asteroid, asteroid metallic]
+§46 / 100§ Asteroit kuşağında neredeyse tamamen metalden oluşan bir asteroit vardır. Demir ve nikelden yapılmıştır. Bilim insanları onun çok eski bir gezegenin soyulmuş kalbi olabileceğini düşünüyor. Bu asteroide giden bir uzay aracı şu anda yolda ilerliyor. Hiç tamamlanmamış bir dünyanın çekirdeği karanlıkta parlamaya devam ediyor.
+
+[gorsel: a large grey asteroid with a huge crater at its south pole | ara: vesta asteroid, vesta, asteroid crater]
+§47 / 100§ Vesta adındaki büyük asteroit bir gezegen gibi katmanlara ayrılmıştır. Kabuğu, mantosu ve çekirdeği vardır. Güney kutbunda dev bir çarpışma izi bulunur. Dünya'ya düşen bazı göktaşları bu çarpışmada Vesta'dan kopan parçalardır. Vesta asteroit kuşağında çıplak gözle görülebilen tek gök cismidir. Belki elinizdeki bir taş uzaktaki bir dünyadan geldi.
+
+[gorsel: the giant planet jupiter with the asteroid belt glowing faintly in the distance | ara: jupiter planet, jupiter, asteroid belt jupiter]
+§48 / 100§ Asteroit kuşağındaki taşlar hiçbir zaman bir gezegen oluşturamadı. Bunun sebebi yakınlarındaki dev komşu Jüpiter'dir. Jüpiter'in güçlü çekimi taşların bir araya gelmesine izin vermedi. Jüpiter'in çekimi kuşaktaki bazı bölgeleri neredeyse tamamen boşaltmıştır. Bu kuşak tamamlanmamış bir gezegenin sessiz hatırası olarak kaldı.
+
+[gorsel: two groups of asteroids leading and trailing a giant planet along its orbit | ara: trojan asteroids, jupiter orbit, asteroids jupiter]
+§49 / 100§ Jüpiter yalnız yolculuk etmez. Yörüngesinde biri önünde biri arkasında iki büyük asteroit grubu ona eşlik eder. Bu taşlar Jüpiter'le aynı yolu milyarlarca yıldır sabırla izliyor. Bu asteroitlerin sayısının kuşaktaki asteroitler kadar fazla olabileceği düşünülüyor. Dev gezegenin önünde ve ardında sessiz bir kafile yürüyor.
+
+[gorsel: a small asteroid passing quietly near the earth in space | ara: near earth asteroid, asteroid earth, asteroid passing]
+§50 / 100§ Dünya'ya yakın yörüngelerde dolaşan otuz binden fazla asteroit bilinir. Bilim insanları onları gece gündüz izler ve yollarını hesaplar. Bu küçük taşların çoğu bizden çok uzaktan sessizce geçip gider. Her yıl bu listeye binlerce yeni küçük taş eklenir. Gökyüzünü izleyen gözler biz uyurken de uyanık kalıyor.
+
+[SECTION 6: JUPITER AND ITS MOONS | chapter: Jüpiter ve Uyduları (Bilgi 51-61) | id: gunes-jupiter | video_queries: jupiter planet, jupiter great red spot, jupiter clouds, europa moon, io moon, ganymede, jupiter moons | look: the giant striped planet jupiter in deep space | ambient_audio: soft cosmic drone]
+
+[gorsel: the giant striped planet jupiter slowly turning | ara: jupiter planet, jupiter, jupiter rotation]
+Asteroitlerin arasından süzülüp karanlığın içinde dev bir ışığa yaklaşıyoruz. Şimdi Güneş sisteminin en büyük gezegenine yaklaşıyoruz. Kendi uydularıyla küçük bir sistem kurmuş olan devin yanına.
+
+[gorsel: the great red spot storm on jupiter swirling | ara: jupiter great red spot, great red spot, jupiter storm]
+§51 / 100§ Jüpiter'de Dünya'dan bile büyük bir fırtına döner. En az üç yüz elli yıldır hiç dinmeden esiyor. İnsanlar onu teleskoplarla izlemeye başladığından beri orada. Son yıllarda yavaş yavaş küçülse de hâlâ dönmeye devam ediyor. Fırtınanın kenarlarında rüzgarlar saatte yüzlerce kilometre hızla döner. Dev bir göz yüzyıllardır uzaya bakıyor.
+
+[gorsel: the swirling bands of jupiter clouds glowing softly | ara: jupiter clouds, jupiter bands, jupiter atmosphere]
+§52 / 100§ Jüpiter Güneş'ten aldığından daha fazla ısı yayar. Bunun sebebi gezegenin içinde hâlâ çok yavaş sıkışmasıdır. Bu sıkışma derinlerde ısı üretir. Jüpiter bu yüzden Güneş'e değil kendi içine bakarak ısınır. Dev gezegen milyarlarca yıl sonra bile kendi sıcaklığını kendisi yaratıyor.
+
+[gorsel: the deep interior of a giant planet with glowing layers | ara: jupiter interior, gas giant interior, planet layers]
+§53 / 100§ Jüpiter'in derinliklerinde basınç o kadar yüksektir ki hidrojen gazı sıvı bir metale dönüşür. Bu metal okyanus gezegenin içinde döner. Gezegenin dev manyetik alanını da bu dönüş yaratır. Bu metal deniz gezegenin hacminin büyük bir kısmını kaplar. Bulutların çok altında hiç görmediğimiz parlak bir deniz akıyor.
+
+[gorsel: the huge invisible magnetic field around jupiter glowing faintly | ara: jupiter magnetosphere, jupiter aurora, jupiter magnetic field]
+§54 / 100§ Jüpiter'in manyetik alanı Güneş sistemindeki en büyük yapılardan biridir. Gözle görebilseydik gece gökyüzünde dolunaydan çok daha büyük görünürdü. Kuyruğu neredeyse Satürn'ün yörüngesine kadar uzanır. Bu alan Dünya'nın manyetik alanından binlerce kat daha güçlüdür. Görünmeyen dev bir kanat gezegenin arkasında açılıyor.
+
+[gorsel: glowing auroras at the poles of jupiter | ara: jupiter aurora, jupiter poles, jupiter radiation]
+§55 / 100§ Jüpiter'in manyetik alanı çevresinde güçlü ışınım kuşakları oluşturur. Bu kuşaklar oraya giden uzay araçlarının cihazlarını zorlar. Mühendisler araçları kalın kalkanlarla korumak zorunda kalır. Jüpiter'in kutuplarında da Dünya'dakinden çok daha büyük kutup ışıkları parlar. Dev gezegenin çevresi sessiz ama çok güçlü bir enerjiyle dolu.
+
+[gorsel: jupiter surrounded by many small moons | ara: jupiter moons, moons of jupiter, galilean moons]
+§56 / 100§ Jüpiter'in doksandan fazla uydusu vardır. Bazıları kocaman dünyalar, bazıları ise yalnızca birkaç kilometrelik taşlardır. Hepsi birlikte devin çevresinde küçük bir Güneş sistemi gibi döner. Uyduların çoğu bir zamanlar yakalanmış küçük gök taşlarıdır. Jüpiter'in gökyüzü hiç tükenmeyen aylarla dolu.
+
+[gorsel: faint dusty rings around jupiter seen against the dark | ara: jupiter rings, faint planet rings, jupiter ring]
+§57 / 100§ Jüpiter'in de halkaları vardır. Ama Satürn'ünkiler kadar parlak değillerdir. İnce ve soluk toz halkalarıdır. Ancak uzay araçları yanından geçerken fark edildiler. Bu halkaların tozu küçük uydulara çarpan göktaşlarından kopar. Dev gezegen ince bir tül gibi solgun bir halka takıyor.
+
+[gorsel: the yellow orange volcanic moon io with volcanic plumes | ara: io moon, io volcano, jupiter moon io]
+§58 / 100§ Jüpiter'in uydusu İyo Güneş sistemindeki en volkanik dünyadır. Jüpiter'in çekimi onu durmadan sıkıştırıp gevşetir. Bu sürtünme içini eritir. Yüzeyinde yüzlerce yanardağ sürekli lav püskürtür. Bazı yanardağlarının püskürttüğü gaz yüzlerce kilometre yükseğe çıkar. Sarı ve turuncu bir dünya hiç uyumadan kaynıyor.
+
+[gorsel: the icy cracked surface of europa with jupiter behind | ara: europa moon, icy moon, europa surface]
+§59 / 100§ Jüpiter'in uydusu Avrupa'nın buzdan kabuğunun altında gizli bir okyanus vardır. Bu okyanusta Dünya'daki bütün denizlerden daha fazla su olduğu düşünülüyor. Buzun kalınlığı kilometrelerce. Bu okyanus yaşam aranan yerlerin en heyecan verici adaylarından biridir. Altında karanlık sular sessizce dalgalanıyor.
+
+[gorsel: the large grey brown moon ganymede in space | ara: ganymede moon, ganymede, jupiter moon]
+§60 / 100§ Ganimed Güneş sistemindeki en büyük uydudur. Merkür gezegeninden bile büyüktür. Kendi manyetik alanı olan bilinen tek uydudur. Bu yüzden çevresinde kendi küçük kutup ışıkları parlar. Ganimed'in de buzunun altında bir okyanus sakladığı düşünülüyor. Bir uydunun gökyüzünde kendi ışık perdesi dans ediyor.
+
+[gorsel: the dark heavily cratered surface of the moon callisto | ara: callisto moon, callisto, cratered moon]
+§61 / 100§ Kallisto adındaki uydu Güneş sisteminin en eski yüzeylerinden birine sahiptir. Neredeyse her yeri kraterlerle kaplıdır. Milyarlarca yıldır üzerinde hiçbir şey değişmedi. Kallisto büyük uyduların en dışında, Jüpiter'in ışınımından en uzakta döner. Kallisto evrenin eski günlerini sessizce hatırlıyor.
+
+[SECTION 7: SATURN AND ITS MOONS | chapter: Satürn ve Uyduları (Bilgi 62-71) | id: gunes-saturn | video_queries: saturn planet, saturn rings, titan moon, enceladus, saturn moons, cassini saturn | look: the rings of saturn glowing softly in deep space | ambient_audio: soft cosmic drone]
+
+[gorsel: the rings of saturn glowing softly in deep space | ara: saturn rings, saturn, saturn planet]
+Jüpiter'in uyduları ardımızda kalırken uzayda ince bir halkanın ışığı beliriyor. Şimdi Güneş sisteminin en zarif gezegenine geldik. Işıktan halkalarıyla Satürn'e.
+
+[gorsel: the thin edge of saturn rings seen almost side on | ara: saturn rings edge, saturn rings, saturn ring plane]
+§62 / 100§ Satürn'ün halkaları uç uca iki yüz seksen bin kilometreye uzanır. Ama kalınlıkları çoğu yerde sadece on ile yüz metre arasındadır. Bir futbol sahasından bile ince olabilirler. Halkalar sayısız buz parçasından oluşur ve bu parçaların bazıları bir ev büyüklüğündedir. Yandan bakıldığında bu dev halkalar neredeyse kaybolur.
+
+[gorsel: soft streams of ice falling from saturn rings into the planet | ara: saturn ring rain, saturn rings, saturn planet]
+§63 / 100§ Satürn'ün halkaları yavaşça gezegene dökülür. Buz parçaları gezegenin çekimiyle bulutlarına yağar. Bilim insanları bu yağmurun yüz milyonlarca yıl içinde halkaları bitirebileceğini düşünüyor. Halkalardan gelen bu buz yağmuru gezegenin üst bulutlarında saatte tonlarca su bırakır. Bugün gördüğümüz parlak halkalar evrenin kısa bir anına ait.
+
+[gorsel: the hexagon shaped storm at the north pole of saturn | ara: saturn hexagon, saturn north pole, saturn storm]
+§64 / 100§ Satürn'ün kuzey kutbunda altıgen biçimli bir fırtına döner. Bu şeklin her bir kenarı Dünya'nın çapından daha uzundur. Kenarlar on yıllardır neredeyse hiç değişmeden duruyor. Altıgenin içinde dev bir kasırga yavaşça döner. Gezegenin tepesinde dev bir geometri sessizce dönüyor.
+
+[gorsel: saturn glowing pale gold among the stars | ara: saturn planet, saturn, saturn space]
+§65 / 100§ Satürn o kadar hafiftir ki yeterince büyük bir okyanus bulsaydınız suda yüzerdi. Ortalama yoğunluğu sudan daha azdır. Gezegenin büyük kısmı hafif gazlardan oluşur. Satürn Dünya'dan yaklaşık yedi yüz kat büyük bir hacme sahiptir. Uzayın en zarif gezegeni dev bir sabun köpüğü kadar hafif.
+
+[gorsel: a tiny moon inside a gap in saturn rings making soft waves | ara: saturn shepherd moon, saturn rings gap, saturn moon rings]
+§66 / 100§ Satürn'ün halkalarının arasında küçük çoban uydular dolaşır. Çekimleriyle halkalarda ince boşluklar açarlar. Halkaların kenarlarını düzgün tutarlar. Bazı çoban uyduların ortasında halkalardan toplanmış toz bir kemer vardır. Bu minik aylar ışıktan bir sürünün sabırlı çobanları gibi.
+
+[gorsel: the hazy orange moon titan with dark lakes | ara: titan moon, titan, saturn moon titan]
+§67 / 100§ Satürn'ün en büyük uydusu Titan kalın bir atmosfere sahip tek uydudur. Yüzeyinde sudan değil sıvı metandan oluşan göller ve nehirler vardır. Turuncu bir sisin altında karanlık kıyılar uzanır. Titan'ın havası Dünya'nınkinden daha kalın ve daha ağırdır. Uzak bir dünyada yabancı bir deniz sessizce dalgalanıyor.
+
+[gorsel: soft rain falling over dark lakes under an orange hazy sky | ara: titan lakes, methane rain, orange sky rain]
+§68 / 100§ Titan'da da yağmur yağar. Ama yağan su değil metandır. Mevsimler değiştikçe bulutlar toplanır ve sıvı metan yavaşça yağar. Damlalar Dünya'dakilerden daha iri ve daha yavaştır. Titan'ın gölleri o kadar sakindir ki yüzeylerinde neredeyse hiç dalga olmaz. Turuncu bir gökyüzünden sakin bir yağmur süzülüyor.
+
+[gorsel: tall plumes of ice spraying from the south pole of a small icy moon | ara: enceladus geysers, enceladus, saturn moon]
+§69 / 100§ Satürn'ün küçük uydusu Enseladus'un güney kutbunda uzun çatlaklar vardır. Bu çatlaklardan uzaya su buharı ve buz kristalleri fışkırır. Bu fıskiyelerin içinde bilim insanları yaşam için gereken bazı maddeleri bile buldu. Bu fıskiyelerin sularının bir kısmı Satürn'ün halkalarından birini besler. Uzayın soğuğunda buzdan çiçekler açıyor.
+
+[gorsel: a moon with one dark half and one bright white half | ara: iapetus moon, iapetus, two tone moon]
+§70 / 100§ İapetus adındaki uydunun iki yüzü vardır. Bir yarısı kömür gibi karanlıktır. Diğer yarısı ise kar kadar beyazdır. Uzaktan bakıldığında yarısı ışıkta yarısı gölgede bir yüz gibi görünür. Karanlık tarafın bir başka uydudan gelen tozla kaplandığı düşünülüyor. Bu uydu sanki gece ile gündüzü aynı anda taşıyor.
+
+[gorsel: a small round grey moon with one giant crater | ara: mimas moon, mimas, saturn moon crater]
+§71 / 100§ Mimas adındaki küçük uydunun üzerinde kocaman bir krater vardır. Bu krater uydunun genişliğinin üçte birini kaplar. Uzaktan bakınca bir bilim kurgu filmindeki dev uzay istasyonuna benzer. Bu çarpışma Mimas'ı neredeyse ikiye ayırıyordu. Mimas Satürn'ün büyük uydularının en küçüğüdür. Küçük ay bu büyük izi sessizce taşıyor.
+
+[SECTION 8: URANUS AND NEPTUNE | chapter: Uranüs ve Neptün (Bilgi 72-82) | id: gunes-uranus-neptun | video_queries: uranus planet, neptune planet, ice giant, triton moon, blue planet space | look: a pale blue ice giant glowing softly in the dark | ambient_audio: deep space ambience]
+
+[gorsel: the pale blue planet uranus tilted on its side | ara: uranus planet, uranus, ice giant]
+Satürn'ün ışıltılı halkaları geride kalıyor. Güneş'ten uzaklaştıkça ışık azalıyor. Şimdi iki mavi ve buzlu deve doğru yol alıyoruz.
+
+[gorsel: uranus with its rings standing vertically | ara: uranus rings, uranus planet, uranus tilt]
+§72 / 100§ Uranüs yan yatmış bir gezegendir. Ekseni yaklaşık doksan sekiz derece eğiktir. Bu yüzden Güneş'in çevresinde bir top gibi yuvarlanarak ilerler. Belki çok eski bir çarpışma onu bu şekilde devirdi. Uranüs'ün rengi atmosferindeki metan gazından gelir. Mavi dev yan yatmış haliyle sakin sakin yoluna devam ediyor.
+
+[gorsel: one half of uranus in light and the other half in darkness | ara: uranus planet, uranus pole, planet night side]
+§73 / 100§ Uranüs'ün bir kutbunda Güneş kırk iki yıl boyunca hiç batmaz. Sonra kırk iki yıl süren bir gece başlar. Orada doğan biri hayatının yarısını aydınlıkta yarısını karanlıkta geçirirdi. Ekvatoruna yakın yerlerde ise gün ve gece daha olağan bir ritimle değişir. En uzun gece Uranüs'ün kutuplarında yaşanır.
+
+[gorsel: tiny glittering crystals falling slowly through a deep blue haze | ara: diamond rain, crystals falling, blue haze]
+§74 / 100§ Uranüs'ün derinliklerinde basınç ve sıcaklık çok yüksektir. Bilim insanları orada karbonun sıkışarak elmasa dönüşebileceğini düşünüyor. Bu elmaslar yavaşça gezegenin içine doğru yağıyor olabilir. Bu düşünce laboratuvarlarda yapılan deneylerle desteklendi. Buzlu devin kalbinde ışıltılı bir yağmur sessizce düşüyor.
+
+[gorsel: the pale cold blue planet uranus far from the sun | ara: uranus planet, cold planet, ice giant]
+§75 / 100§ Uranüs Güneş'ten en uzak gezegen değildir. Ama en soğuk atmosfere sahip gezegendir. Bulutlarında sıcaklık eksi iki yüz yirmi dört dereceye kadar düşer. Uranüs'ü şimdiye kadar yalnızca tek bir uzay aracı yakından ziyaret etti. Bu mavi dünyanın içinde neden daha az ısı olduğu hâlâ tam bilinmiyor.
+
+[gorsel: the faint vertical rings and moons of uranus | ara: uranus rings, uranus moons, uranus]
+§76 / 100§ Uranüs yan yattığı için halkaları ve uyduları da dik bir şekilde döner. Gezegenin yirmiden fazla uydusu bir dönme dolap gibi onun çevresinde yukarıdan aşağıya dolaşır. Uranüs'ün halkaları Satürn'ünkilerden çok daha koyu ve incedir. Bu sistem uzaya yanlamasına asılmış bir saat gibi.
+
+[gorsel: a small moon with huge cliffs and patchy surface | ara: miranda moon, miranda, uranus moon]
+§77 / 100§ Uranüs'ün uydusu Miranda yamalı bir yüzeye sahiptir. Sanki bir zamanlar parçalanmış ve sonra parçaları rastgele birleşmiş gibi görünür. Üzerinde yirmi kilometre yüksekliğinde uçurumlar vardır. Bu uçurumlar Güneş sistemindeki en yüksek uçurumlardan biridir. Oradan düşen bir taş yere ulaşmak için dakikalarca süzülürdü.
+
+[gorsel: the deep blue planet neptune with white streaks of clouds | ara: neptune planet, neptune, blue planet]
+§78 / 100§ Neptün Güneş sisteminin en rüzgarlı gezegenidir. Rüzgarları saatte iki bin yüz kilometreye ulaşır. Bu ses hızından bile hızlıdır. Neptün'ün bir yılı yaklaşık yüz altmış beş Dünya yılı sürer. Güneş ışığının çok zayıf olduğu bu uzak dünyada bu kadar güçlü rüzgarların nasıl estiği hâlâ tam bilinmiyor.
+
+[gorsel: an old notebook with handwritten calculations under candle light | ara: old notebook, calculations paper, candle desk]
+§79 / 100§ Neptün teleskopla görülmeden önce kâğıt üzerinde bulundu. Bilim insanları Uranüs'ün yolundaki küçük sapmaları fark etti. Bu sapmalara uzaktaki bilinmeyen bir gezegenin sebep olduğunu hesapladılar. Teleskoplar hesaplanan yere çevrildiğinde Neptün oradaydı. Keşfedildiğinden bu yana Güneş'in çevresindeki ilk turunu ancak birkaç yıl önce tamamladı.
+
+[gorsel: a large dark storm spot on the blue planet neptune | ara: neptune dark spot, neptune storm, neptune planet]
+§80 / 100§ Bin dokuz yüz seksen dokuzda bir uzay aracı Neptün'de büyük karanlık bir fırtına gördü. Birkaç yıl sonra teleskoplar yeniden baktığında fırtına kaybolmuştu. Neptün'ün fırtınaları gelip geçen bulutlar gibi doğar ve kaybolur. Bu karanlık lekenin büyüklüğü neredeyse Dünya kadardı. Mavi gezegen sırlarını hiç uzun süre saklamıyor.
+
+[gorsel: the pinkish icy moon triton with neptune in the background | ara: triton moon, triton, neptune moon]
+§81 / 100§ Neptün'ün büyük uydusu Triton gezegenin dönüş yönünün tersine döner. Bu kadar büyük olup ters dönen başka bir uydu yoktur. Bilim insanları Triton'un bir zamanlar uzaktan gelip Neptün'e yakalandığını düşünüyor. Triton çok yavaş yavaş Neptün'e yaklaşıyor. Yabancı bir yolcu uzak bir devin kollarında dönüyor.
+
+[gorsel: thin dark plumes rising from a frozen icy moon surface | ara: triton geysers, icy moon surface, frozen moon]
+§82 / 100§ Triton Güneş'ten çok uzaktadır ve son derece soğuktur. Yine de yüzeyinden ince gaz fıskiyeleri yükselir. Bu fıskiyeler sekiz kilometre yüksekliğe kadar çıkar. Bu fıskiyeleri Triton'un yanından geçen tek uzay aracı fotoğrafladı. Donmuş bir dünyanın yüzeyinde sessiz duman sütunları yükseliyor.
+
+[SECTION 9: THE KUIPER BELT AND THE OORT CLOUD | chapter: Kuiper Kuşağı ve Oort Bulutu (Bilgi 83-94) | id: gunes-kuiper-oort | video_queries: pluto, pluto heart, dwarf planet, comet, comet tail, kuiper belt, icy worlds space | look: small icy worlds in the dark far from the sun | ambient_audio: deep space ambience]
+
+[gorsel: pluto with its heart shaped plain | ara: pluto, pluto heart, pluto dwarf planet]
+Güneş artık sadece parlak bir yıldız gibi görünüyor. Neptün'ün ötesinde ışık çok azdır. Burada küçük buzlu dünyalar ve sistemin en uzak sınırları başlar.
+
+[gorsel: countless small icy bodies in a wide dark belt beyond the planets | ara: kuiper belt, icy bodies space, dwarf planet]
+§83 / 100§ Neptün'ün ötesinde Kuiper kuşağı başlar. Burada milyarlarca buzlu gök cismi dolaşır. Kuşak, Güneş ile Dünya arasındaki mesafenin otuz ile elli katı arasında uzanır. Kısa süreli kuyruklu yıldızların çoğu bu kuşaktan gelir. Gezegenlerin ötesinde sessiz ve donmuş bir kıyı uzanıyor.
+
+[gorsel: the pale heart shaped plain on the surface of pluto | ara: pluto heart, pluto surface, pluto]
+§84 / 100§ Plüton'un yüzeyinde kalp biçiminde dev bir ova vardır. Bu ova donmuş azot buzundan oluşur. Buzlar yavaşça kayar ve ovanın yüzeyini sürekli yeniler. Bu ovanın çevresinde buz dağları yükselir. Güneş sisteminin en uzak köşelerinden birinde buzdan bir kalp atıyor.
+
+[gorsel: pluto and its large moon charon side by side | ara: pluto charon, charon moon, pluto and charon]
+§85 / 100§ Plüton'un en büyük uydusu Karon onun yarısı kadar büyüktür. Bu yüzden ikisi tek bir merkezin çevresinde birlikte döner. Birbirlerine hep aynı yüzlerini gösterirler. Karon'un kuzey kutbunda kırmızımsı bir şapka vardır. Uzayın soğuğunda iki küçük dünya el ele dans ediyor.
+
+[gorsel: a lonely icy dwarf planet far from the sun | ara: eris dwarf planet, dwarf planet, icy world]
+§86 / 100§ Plüton'dan daha ağır bir cüce gezegenin bulunması her şeyi değiştirdi. Bu küçük dünyanın adı Eris'tir. Güneş'in çevresindeki bir turunu beş yüz elli yıldan fazla bir sürede tamamlar. Onun keşfiyle bilim insanları gezegenin tanımını yeniden yazdı. Plüton da cüce gezegenler arasına katıldı. Ama Plüton hâlâ aynı yerde sessizce dönüyor.
+
+[gorsel: an egg shaped elongated dwarf planet spinning fast | ara: haumea dwarf planet, elongated asteroid, dwarf planet spinning]
+§87 / 100§ Haumea adındaki cüce gezegen çok hızlı döner. Kendi çevresinde dört saatte bir tur atar. Bu hızlı dönüş onu yuvarlak olmaktan çıkarmış ve yumurta biçimine sokmuştur. Haumea'nın çevresinde ince bir halka ve iki küçük uydu döner. Uzak buzların arasında bir yumurta sessizce dönüyor.
+
+[gorsel: small reddish icy worlds glowing faintly in the dark | ara: dwarf planet, icy world, kuiper belt object]
+§88 / 100§ Kuiper kuşağında daha pek çok cüce dünya vardır. Bazılarının yüzeyi donmuş metan ve azotla kaplıdır. Güneş ışığı oraya çok soluk ulaşır. Bu dünyalara bir uzay aracıyla ulaşmak on yıldan fazla sürer. Bu küçük dünyalar ışığın neredeyse bittiği yerde sessizce dolaşıyor.
+
+[gorsel: a huge faint sphere of icy bodies surrounding the whole solar system | ara: oort cloud, comets cloud, solar system edge]
+§89 / 100§ Güneş sistemini çok uzaktan dev bir buz bulutu sarar. Buna Oort bulutu denir. İçinde trilyonlarca buz parçası olduğu düşünülür. Bulutun dış sınırı bir ışık yılını aşan bir uzaklığa kadar uzanır. Yani bulut en yakın yıldıza giden yolun dörtte birini kaplıyor olabilir. Bütün sistem buzdan görünmez bir kabuğun içinde uyuyor.
+
+[gorsel: a vast dark empty space with a faint distant sun | ara: deep space, dark space, distant sun]
+§90 / 100§ Oort bulutu o kadar uzak ve karanlıktır ki hiçbir teleskop onu doğrudan göremedi. Var olduğunu oradan gelen kuyruklu yıldızlardan biliyoruz. Gökyüzümüzü saran bu bulut hep görünmez kalacak. Oort bulutundaki buz parçaları birbirinden milyonlarca kilometre uzaktadır. Bazen gözümüzün göremediği şeyler bile bizi kuşatıyor.
+
+[gorsel: a comet with a long glowing tail in a dark sky | ara: comet, comet tail, comet space]
+§91 / 100§ Bazı kuyruklu yıldızlar Güneş'in yanına yüz binlerce yılda bir uğrar. Yolculuklarına Oort bulutunun derinliklerinden başlarlar. Bu kuyruklu yıldızlar Güneş sisteminin doğduğu ilk günlerden kalan buzları taşır. Bu gece göreceğiniz bir kuyruklu yıldız belki son kez insanlar mağaralarda yaşarken buradan geçmişti.
+
+[gorsel: a comet near the sun with its tail pointing away from the sun | ara: comet tail, comet near sun, comet]
+§92 / 100§ Kuyruklu yıldızın kuyruğu gittiği yönün arkasına uzanmaz. Güneş rüzgarı onu ittiği için kuyruk hep Güneş'in tersine bakar. Kuyruklu yıldızların bazı kuyrukları milyonlarca kilometre uzunluğa ulaşır. Kuyruklu yıldız Güneş'ten uzaklaşırken kuyruğu bir fener ışığı gibi önüne düşer.
+
+[gorsel: a single beam of light crossing vast dark space | ara: light beam space, ray of light, light speed]
+§93 / 100§ Güneş'ten çıkan bir ışık Dünya'ya sekiz dakikada ulaşır. Neptün'e dört saatte varır. Oort bulutunun dış sınırına ulaşması ise bir yıldan fazla sürer. Oradan Güneş gökyüzünde parlak bir yıldızdan farksız görünür. Işık bile bu sınıra varmak için uzun bir yolculuk yapar.
+
+[gorsel: a faint boundary between the solar system and the starry space beyond | ara: interstellar space, stars space, edge of solar system]
+§94 / 100§ Oort bulutunun ötesinde Güneş'in çekimi zayıflar. Orada yıldızlar arasındaki uçsuz bucaksız boşluk başlar. Güneş sisteminin gerçek sınırı burasıdır. Bu sınırın ötesinde en yakın yıldıza ulaşmak için ışığın bile dört yıldan fazla yol alması gerekir. Bizim evimiz bu görünmez sınırın içinde sakince duruyor.
+
+[SECTION 10: OUR MESSENGERS AND THE FUTURE | chapter: Elçilerimiz ve Gelecek (Bilgi 95-100) | id: gunes-elciler | video_queries: voyager spacecraft, earth from space, pale blue dot, red giant star, white dwarf, stars night | look: a tiny spacecraft drifting among the stars | ambient_audio: soft cosmic drone]
+
+[gorsel: a lonely small spacecraft drifting far away among the stars | ara: voyager spacecraft, voyager, spacecraft stars]
+Buzlu dünyaların ötesinde ışık neredeyse tamamen sönüyor. Son durağımız yıldızlara doğru giden küçük elçilerimiz ve çok uzak bir gelecek.
+
+[gorsel: a small spacecraft with a large dish antenna leaving the solar system | ara: voyager 1, voyager spacecraft, space probe]
+§95 / 100§ Bin dokuz yüz yetmiş yedide fırlatılan küçük bir uzay aracı bugün yıldızların arasında yol alıyor. Güneş'in rüzgarının bittiği sınırı geçen ilk insan yapımı nesne oldu. Hâlâ zayıf sinyallerle bize seslenmeye devam ediyor. Bu aracın verici gücü bir buzdolabı ampulünden daha zayıftır ama sesi hâlâ bize ulaşır. Karanlığın içinde küçük bir elçi yalnız ama kararlı ilerliyor.
+
+[gorsel: a golden record disc glowing softly in the dark | ara: golden record, voyager golden record, gold disc]
+§96 / 100§ Bu uzay araçlarının üzerinde altın kaplı birer plak vardır. Plakta yağmurun sesi, bir bebeğin gülüşü, müzikler ve elli beş dilde selamlar kayıtlıdır. Belki bir gün başka bir dünyadan biri onu bulur. Plağın kapağında onu nasıl çalacağını anlatan basit çizimler vardır. Yıldızların arasında insanlığın sesi sessizce yol alıyor.
+
+[gorsel: a tiny pale blue dot in a beam of scattered sunlight in dark space | ara: pale blue dot, earth tiny dot, earth from far away]
+§97 / 100§ Bin dokuz yüz doksan yılında uzaklaşan bir uzay aracı son bir kez geriye döndü ve Dünya'nın fotoğrafını çekti. Altı milyar kilometre öteden Dünya bir ışık huzmesinin içinde soluk mavi bir noktaydı. Bildiğimiz herkes ve her şey o küçük noktanın üzerinde yaşadı. Fotoğrafta Dünya bir pikselden bile daha küçüktür. Bu fotoğraf bize ne kadar küçük ve ne kadar değerli olduğumuzu hatırlatıyor.
+
+[gorsel: a dark unseen planet far beyond the known planets | ara: dark planet, distant planet, planet nine]
+§98 / 100§ Kuiper kuşağındaki bazı buzlu dünyaların yolları tuhaf biçimde dizilmiştir. Bazı bilim insanları bunun henüz görülmemiş büyük bir dokuzuncu gezegenden kaynaklanabileceğini düşünüyor. Bu gezegen varsa Dünya'dan birkaç kat daha büyük olabilir. Belki karanlığın içinde hâlâ keşfedilmeyi bekleyen bir dünya var.
+
+[gorsel: a huge red giant star glowing softly in space | ara: red giant star, red giant, dying star]
+§99 / 100§ Yaklaşık beş milyar yıl sonra Güneş büyüyüp kızıl bir deve dönüşecek. Büyüyen Güneş belki Merkür'ü ve Venüs'ü yutacak. Sonra dış katmanlarını yavaşça uzaya bırakacak. Geriye beyaz ve küçük bir yıldız kalacak. Bu çok uzak bir gelecek. Bu gece Güneş hâlâ sakin ve tanıdık parlıyor.
+
+[gorsel: a small white star glowing softly with distant planets orbiting quietly | ara: white dwarf star, white dwarf, star planets orbit]
+§100 / 100§ Güneş küçülüp beyaz bir yıldıza dönüştüğünde bile dış gezegenler onun çevresinde dönmeye devam edecek. Buzlu dünyalar ve uzak kuyruklu yıldızlar milyarlarca yıl boyunca bu sessiz dansı sürdürecek. Beyaz yıldız çok yavaş soğuyarak milyarlarca yıl daha parlayacak. Güneş sistemi en son anına kadar sakin bir ritimle dönecek.
+
+[gorsel: the solar system glowing softly in a calm starry night | ara: solar system, planets space, night sky stars]
+Yüz bilgi ve Güneş'ten en uzak buzlara kadar uzun bir yolculuk. Bütün bu gezegenler şu anda da sessizce dönüyor. Siz uyurken de dönmeye devam edecekler.
+
+[gorsel: a calm night sky slowly filling with stars over a dark quiet landscape | ara: night sky stars, starry night calm, milky way timelapse]
+Şimdi gözlerinizi kapatın. Dünya sizi yumuşakça taşırken Ay pencerenizin dışında sessizce dolaşıyor. Siz de artık bu sessizliğe bırakabilirsiniz kendinizi. İyi geceler. Tatlı rüyalar.
