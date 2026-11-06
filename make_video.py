@@ -880,6 +880,23 @@ def main():
         if voice_done():                            # final takes (after the pronunciation check)
             for d in secs:
                 d["wav"], d["length"] = synth_section(d["s"]["num"], d["s"]["text"], work, a, lex)[:2]
+            if a.stage == "assemble" and len(secs) == len(sections):
+                # sentences read again here (e.g. a pronunciation fix) change the voice: ses/ must follow, or the
+                # Shorts refuse the video as 'older than the voice-over' (Güneş Sistemi, 5 Nov)
+                vdir = out.parent / "ses"
+                changed = False
+                for d in secs:
+                    dst = vdir / f"bolum_{d['s']['num']:02d}.wav"
+                    if not dst.exists() or dst.stat().st_size != Path(d["wav"]).stat().st_size:
+                        vdir.mkdir(exist_ok=True)
+                        shutil.copy2(d["wav"], dst)
+                        changed = True
+                if changed:
+                    write_list([d["wav"] for d in secs], work / "audio_list.txt")
+                    run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(work / "audio_list.txt"),
+                         "-c", "copy", str(work / "voice_all.wav")])
+                    loudnorm_2pass(work / "voice_all.wav", vdir / "ses_tam.wav", voice_chain(a), a.loudness)
+                    print("voice-over in ses/ brought up to date (sentences read again during the montage)")
         if a.stage == "assemble":
             saved_choice(secs)
             used = {c for d in secs for c in d["clips"]}
