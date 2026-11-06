@@ -244,16 +244,21 @@ def write_upload_guide(vdir, stem, fields, sections, settings, first_line, log):
         if "Kaynaklar:" in txt:
             credits = ["Kaynaklar:"] + compact_credits(
                 [l for l in txt.split("Kaynaklar:", 1)[1].splitlines() if l.startswith("•")])
-    topic = tr_lower(first_line.split(":")[0].strip()).replace(" ", "")
+    # the topic hashtag: "Güneş Sistemi Hakkında 100 Sakin Bilgi | ..." -> #güneşsistemi (not the whole title)
+    topic = re.split(r"[:|]", first_line)[0].strip()
+    topic = re.split(r"\s+(?:hakkında|\d+)\b", topic, maxsplit=1, flags=re.I)[0]
+    topic = tr_lower(topic).replace(" ", "").replace("'", "")
     tags_line = f"#uyku #derinuyku #{ {'sleep_space': 'uzay', 'egypt': 'tarih'}.get(category, 'doğa') } #{topic} #rahatlatıcı"
-    question = fields.get("yorum") or "Bir sonraki yolculuk nereye olsun? 🌙"
+    # our own comment question replaces the default one (both together repeated "nereden dinliyorsunuz", 6 Nov)
+    question = fields.get("yorum") or "Bu geceyi nereden dinliyorsunuz? Bir sonraki yolculuk nereye olsun? 🌙"
+    used_ai = any(p.name.startswith("ai_") for p in (vdir / "klipler").glob("*")) if (vdir / "klipler").exists() else category == "egypt"
     desc = [hook, "", "🕰️ Bölümler", *chapters, "",
             "🎧 Kulaklıkla, düşük seste dinlemenizi öneririz.",
             "🔔 Yeni uyku yolculukları için abone olabilirsiniz.",
-            f"💬 Yorumlarda buluşalım: Bu geceyi nereden dinliyorsunuz? {question}", "",
+            f"💬 Yorumlarda buluşalım: {question}", "",
             "Videoda kullanılan bilgiler genel ve basitleştirilmiş bir anlatımdır.",
             "Seslendirme yapay zekâ sesiyle yapılmıştır."
-        + (" Bazı görseller yapay zekâ ile üretilmiş canlandırmalardır." if category == "egypt" else ""), "", tags_line, "", *credits]
+        + (" Bazı görseller yapay zekâ ile üretilmiş canlandırmalardır." if used_ai else ""), "", tags_line, "", *credits]
     desc_txt = "\n".join(desc).strip()
     if len(desc_txt) > 5000:
         log(f"UYARI: açıklama {len(desc_txt)} karakter (YouTube sınırı 5000)")

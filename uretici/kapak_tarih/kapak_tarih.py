@@ -378,3 +378,25 @@ if want("bilim"):
     words(c, (W // 2, 292), "Evrenin En Derin Soruları", 70, (255, 255, 255, 255), anchor="mm", stroke=4, shadow=10)
     brand(c, W // 2, H - 105, centre=True, size=64)
     save(c, V100 / "kapak_D_1920x1080.jpg")
+
+
+# --- 6 Nov: solar-system 100 facts. B = our old "100 Bilgi" style with a real Cassini Saturn (NASA/JPL PIA06193,
+# public domain); A = Sleepy Science style (gold title top centre, one drawn golden solar system, brand line).
+# Cover text never repeats the video title (user, 3 Nov).
+GDL = Path(r"C:\Users\Gaming\AppData\Local\Temp\claude\e7ffd96d968bb457"
+           r"\e009eb9b-096c-4b49-866d-5281dca3c3cf\scratchpad\kapak_gunes_dl")
+if want("gunes"):
+    VG = V / "gunes_sistemi_100"
+    old_style(GDL / "PIA06193.jpg", (0.0, 0.0, 1.0, 1.0), 1180, int(W * 0.72),
+              ["Suda Yüzen", "Gezegen"], "Güneş'ten Oort bulutuna", VG / "kapak_B_1920x1080.jpg", black=22, gain=1.12)
+    for raw in [S / "big_gA_22.png"]:                   # (seed 22 chosen: sun centred, room for the title)
+        c = fill(raw)
+        top = Image.linear_gradient("L").rotate(180).resize((W, H)).point(lambda v: 0 if v < 150 else int((v - 150) * 1.6))
+        sh = Image.new("RGBA", (W, H), (4, 6, 16, 255))
+        sh.putalpha(top)
+        c = Image.alpha_composite(c, sh)
+        c = bottom_shade(c, 0.8, 190)
+        words(c, (W // 2, 140), "8 DÜNYA", 200, "gold", anchor="mm", stroke=9, shadow=18, font=DIGITS)
+        words(c, (W // 2, 292), "Tek Bir Yıldızın Çevresinde", 70, (255, 255, 255, 255), anchor="mm", stroke=4, shadow=10)
+        brand(c, W // 2, H - 105, centre=True, size=64)
+        save(c, VG / "kapak_A_1920x1080.jpg")

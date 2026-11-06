@@ -35,6 +35,10 @@ P = {
           "scientist in a long coat stands beside it looking into it, the starry sky and the milky way through the open "
           "dome above, warm candle light and cool blue starlight, mysterious and calm, cinematic matte painting, highly "
           "detailed, no text, no letters",
+    "gA": "a glowing golden sun in the centre of deep dark space, the eight planets of the solar system around it on "
+          "thin elegant golden orbit rings seen at an angle, jupiter and saturn with its rings clearly visible, "
+          "warm gold and amber light against deep navy blue starry space, soft glow, calm and majestic, the upper "
+          "third of the picture is open dark starry sky, cinematic digital painting, highly detailed, no text, no letters",
 }
 
 with ag.Comfy():
