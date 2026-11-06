@@ -333,14 +333,14 @@ def pill(canvas, xy, s, size=36):
     d.text(xy, s, font=f, fill=(245, 240, 228, 255))
 
 
-def old_style(obj, crop, size, ocx, title, sub, out, **look):
+def old_style(obj, crop, size, ocx, title, sub, out, digits=DIGITS, **look):
     c = starfield()
     c = put_object(c, obj, ocx, H // 2, size, crop, **look)
     c = left_shade(c, 0.55, 150, (3, 5, 14))
     y = 130
     for line in title:
         b = words(c, (80, y), line, 165, (255, 255, 255, 255), stroke=5, shadow=14,
-                  font=DIGITS if line[:1].isdigit() else SERIF)
+                  font=digits if line[:1].isdigit() else SERIF)
         y = b[3] + 30
     words(c, (86, y + 20), sub, 58, (232, 196, 120, 255), stroke=3, shadow=8, font=SANS)
     pill(c, (110, y + 125), "UYKU İÇİN  •  45 DK")
@@ -388,7 +388,12 @@ GDL = Path(r"C:\Users\Gaming\AppData\Local\Temp\claude\e7ffd96d968bb457"
 if want("gunes"):
     VG = V / "gunes_sistemi_100"
     old_style(GDL / "PIA06193.jpg", (0.0, 0.0, 1.0, 1.0), 1180, int(W * 0.72),
-              ["Suda Yüzen", "Gezegen"], "Güneş'ten Oort bulutuna", VG / "kapak_B_1920x1080.jpg", black=22, gain=1.12)
+              ["Suda Yüzen", "Gezegen"], "Güneş Sistemi Hakkında 100 Bilgi", VG / "kapak_B_1920x1080.jpg", black=22, gain=1.12)
+    # C: like our old "Uzayın 100 Sırrı" cover (user, 6 Nov: the "100" belongs on the cover like the old series);
+    # Saturn at equinox, NASA/JPL/SSI PIA12567 (public domain)
+    old_style(GDL / "PIA12567.jpg", (0.0, 0.0, 1.0, 1.0), 1250, int(W * 0.70),
+              ["Gezegenlerin", "100 Sırrı"], "Güneş'ten Oort bulutuna", VG / "kapak_C_1920x1080.jpg", black=22, gain=1.25,
+              digits=SERIF)                        # Georgia "100", as on the old Uzayın 100 Sırrı cover
     for raw in [S / "big_gA_22.png"]:                   # (seed 22 chosen: sun centred, room for the title)
         c = fill(raw)
         top = Image.linear_gradient("L").rotate(180).resize((W, H)).point(lambda v: 0 if v < 150 else int((v - 150) * 1.6))
@@ -397,6 +402,6 @@ if want("gunes"):
         c = Image.alpha_composite(c, sh)
         c = bottom_shade(c, 0.8, 190)
         words(c, (W // 2, 140), "8 DÜNYA", 200, "gold", anchor="mm", stroke=9, shadow=18, font=DIGITS)
-        words(c, (W // 2, 292), "Tek Bir Yıldızın Çevresinde", 70, (255, 255, 255, 255), anchor="mm", stroke=4, shadow=10)
+        words(c, (W // 2, 292), "Tek Yıldızın Çevresinde 100 Bilgi", 70, (255, 255, 255, 255), anchor="mm", stroke=4, shadow=10)
         brand(c, W // 2, H - 105, centre=True, size=64)
         save(c, VG / "kapak_A_1920x1080.jpg")
