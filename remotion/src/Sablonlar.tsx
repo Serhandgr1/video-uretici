@@ -9,7 +9,7 @@
 //   daktilo   a short note typed letter by letter
 //   rota      a path drawn across the picture from A to B (migrations, journeys)
 import React from 'react';
-import {AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Easing, interpolate, random, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Base, Bg, Dust, GOLD, Rise, SANS, SERIF, Title, Vignette, clamp, useFade} from './ortak';
 
 const num = (v: unknown, d = 0) => (v === undefined || v === '' || isNaN(Number(v)) ? d : Number(v));
@@ -42,11 +42,12 @@ export const Boyut: React.FC<BoyutProps> = (p) => {
   const c = pal(p.stil);
   const A = Math.max(1e-9, num(p.a_deger, 1)), B = Math.max(1e-9, num(p.b_deger, 1));
   const ra = p.alan ? Math.sqrt(A) : A, rb = p.alan ? Math.sqrt(B) : B;      // alan=evet: values are areas
-  const max = Math.max(ra, rb), big = 330;
+  const max = Math.max(ra, rb), big = 270;
   const g1 = spring({frame: f - 20, fps, config: {damping: 200}, durationInFrames: 60});
   const g2 = spring({frame: f - 60, fps, config: {damping: 200}, durationInFrames: 70});
   const R1 = Math.max(6, big * ra / max) * g1, R2 = Math.max(6, big * rb / max) * g2;
-  const base = 820, x1 = 640, x2 = 640 + big + 120 + big * rb / max;
+  const fa = big * ra / max, fb = big * rb / max, gapX = 220, span = 2 * fa + 2 * fb + gapX;   // final radii, side by side
+  const base = 820, x1 = 960 - span / 2 + fa, x2 = 960 + span / 2 - fb;
   const ball = (x: number, r: number, col: string) => (
     <div style={{position: 'absolute', left: x - r, top: base - 2 * r, width: 2 * r, height: 2 * r, borderRadius: '50%',
       background: `radial-gradient(circle at 35% 30%, ${col}, rgba(0,0,0,0.85) 85%)`, boxShadow: `0 0 40px ${col}55`}} />
@@ -98,8 +99,9 @@ export const Noktalar: React.FC<NoktalarProps> = (p) => {
   const n = Math.max(1, Math.min(200, Math.round(num(p.toplam, 100)))), k = Math.max(0, Math.min(n, Math.round(num(p.vurgu, 10))));
   const cols = n <= 20 ? n : 20, rows = Math.ceil(n / cols), gap = 62;
   const left = 960 - ((cols - 1) * gap) / 2, top = 600 - ((rows - 1) * gap) / 2;
-  const lit = new Set<number>();
-  for (let i = 0; i < k; i++) lit.add(Math.floor(((i + 0.5) * n) / k));          // spread evenly, not a block
+  // which dots light up: scattered like people in a crowd, the same every render (seeded), not in a column
+  const order = new Array(n).fill(0).map((_, i) => i).sort((a, b) => random(`d${a}`) - random(`d${b}`));
+  const lit = new Set<number>(order.slice(0, k));
   return (
     <Shell p={p} dim={0.4}>
       {new Array(n).fill(0).map((_, i) => {
@@ -157,7 +159,7 @@ export const Isaret: React.FC<IsaretProps> = (p) => {
   const cx = num(p.x, 0.62) * 1920, cy = num(p.y, 0.45) * 1080;
   const r = interpolate(f, [20, 50], [0, 70], {...clamp, easing: Easing.out(Easing.back(1.4))});
   const pulse = (f % 60) / 60;
-  const lx = cx > 960 ? cx - 520 : cx + 160, ly = cy < 540 ? cy + 140 : cy - 200;
+  const lx = cx > 960 ? Math.max(80, cx - 700) : Math.min(1460, cx + 260), ly = cy < 540 ? cy + 180 : cy - 260;
   const lineT = interpolate(f, [45, 75], [0, 1], clamp);
   return (
     <AbsoluteFill style={{opacity: useFade(), backgroundColor: 'black'}}>
@@ -169,7 +171,8 @@ export const Isaret: React.FC<IsaretProps> = (p) => {
         <line x1={cx + (lx > cx ? r : -r) * 0.7} y1={cy + (ly > cy ? r : -r) * 0.7}
           x2={cx + ((lx > cx ? lx : lx + 360) - cx) * lineT} y2={cy + (ly + 30 - cy) * lineT} stroke={c.hi} strokeWidth={2} />
       </svg>
-      <Rise delay={75} style={{position: 'absolute', left: lx, top: ly, width: 360}}>
+      <Rise delay={75} style={{position: 'absolute', left: lx, top: ly, width: 380, padding: '16px 22px', borderRadius: 10,
+        background: 'rgba(0,0,0,0.55)', borderLeft: `3px solid ${c.hi}`}}>
         <div style={{color: 'white', fontFamily: SERIF, fontSize: 44, fontWeight: 700, textShadow: shadow}}>{p.etiket}</div>
         {p.alt ? <div style={{color: c.hi, fontFamily: SANS, fontSize: 28, textShadow: shadow, marginTop: 6}}>{p.alt}</div> : null}
       </Rise>
