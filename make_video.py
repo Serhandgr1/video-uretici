@@ -957,10 +957,15 @@ def main():
                         tv = STYLE[0].texts([cue])[0]
                         score = {c: (float(v @ tv) if (v := picture_vec(c, work)) is not None else -9.0) for c in mine_p}
                         mine_p.sort(key=lambda c: -score[c])
-                    secs_p = remotion_sahne.scene_seconds(starts_, p, length) + 2.0
+                    # the whole stretch the montage gives this paragraph (a short section intro before it is joined
+                    # to it): the scene covers all of it, its graphic starts when the paragraph itself starts
+                    from uretici.montaj import para_span
+                    s0, s1 = para_span(starts_, length, p)
+                    secs_p = s1 - s0 + 2.0
+                    bas = starts_[p] - s0 if starts_[p] - s0 > 0.5 else 0.0
                     own_p = [c for c in mine_p if forced.get(c) == p]
                     rm = remotion_sahne.render(spec, secs_p, mine_p[0] if mine_p else None, work,
-                                               log=lambda m: print(f"[{s['num']}] {m}"))
+                                               log=lambda m: print(f"[{s['num']}] {m}"), bas=bas)
                     if rm is None:
                         continue
                     if mine_p and mine_p[0] not in own_p and mine_p[0] in clips:

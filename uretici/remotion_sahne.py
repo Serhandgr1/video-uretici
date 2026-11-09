@@ -22,7 +22,10 @@ from pathlib import Path
 from .ortak import HERE, IMG_EXT, duration, short_hash
 
 REMOTION = HERE / "remotion"
-TYPES = {"dalga", "karsilastirma", "sayac", "karakter", "yorunge", "baslik"}
+NEW_TYPES = {"boyut", "halka", "noktalar", "zaman", "isaret", "sinyal", "daktilo", "rota"}   # remotion/src/Sablonlar.tsx
+NEW_FILES = {"Sablonlar.tsx"}
+BOOLS = {"kask", "ince", "log", "figur", "alan"}
+TYPES = {"dalga", "karsilastirma", "sayac", "karakter", "yorunge", "baslik"} | NEW_TYPES
 YES = {"evet", "yes", "true", "1", "e"}
 
 
@@ -41,26 +44,32 @@ def parse(spec):
         if not sep:
             continue
         k = k.strip().lower()
-        if v.lower() in YES:
+        if v.lower() in YES and (k in BOOLS or not v.isdigit()):
             props[k] = True
-        elif v.lower() in {"hayir", "hayır", "no", "false", "0", "h"} and k in {"kask", "ince", "log", "figur"}:
+        elif v.lower() in {"hayir", "hayır", "no", "false", "0", "h"} and k in {"kask", "ince", "log", "figur", "alan"}:
             props[k] = False
         else:
             try:
-                props[k] = float(v) if k not in {"baslik", "ust", "not", "a", "b", "a_metin", "b_metin", "birim", "on"} else v
+                props[k] = float(v) if k not in {"baslik", "ust", "not", "a", "b", "a_metin", "b_metin", "birim", "on", "metin", "alt", "etiket", "olaylar", "bas_etiket", "son_etiket", "mesafe"} else v
             except ValueError:
                 props[k] = v
     return parts[0].lower(), props
 
 
-def _code_key():
+def _code_key(kind=None):
+    """Hash of the scene code: a cached render is redrawn when it changes. Root.tsx only registers the scenes (and
+    the 'bas' delay, which changes nothing when bas is 0): its 9 Nov version (root_anahtar.txt) stands in for it,
+    so adding the delay did not redraw every finished scene."""
+    import hashlib
     h = hashlib.sha1()
     for f in sorted((REMOTION / "src").glob("*.ts*")):
-        h.update(f.read_bytes())
+        if f.name in NEW_FILES and kind not in NEW_TYPES:
+            continue                                # (a new template file does not redraw the older scenes)
+        h.update((REMOTION / "root_anahtar.txt").read_bytes() if f.name == "Root.tsx" else f.read_bytes())
     return h.hexdigest()[:10]
 
 
-def render(spec, seconds, bg, work, log=print):
+def render(spec, seconds, bg, work, log=print, bas=0.0):
     """The scene as an mp4 of `seconds` (a little longer is fine: the montage cuts it). bg: Path or None.
     -> Path, or None when the spec is wrong or Remotion is not installed / failed (the paragraph then simply
     keeps its chosen clips)."""
@@ -72,6 +81,8 @@ def render(spec, seconds, bg, work, log=print):
         log("  remotion: not installed (remotion/node_modules) - the paragraph keeps its pictures")
         return None
     props["seconds"] = round(float(seconds), 2)
+    if bas > 0:
+        props["bas"] = round(float(bas), 2)     # graphic starts this late (Root.tsx)
     if bg is not None and Path(bg).exists():
         bg = Path(bg)
         pub = REMOTION / "public" / "bg"
@@ -86,7 +97,7 @@ def render(spec, seconds, bg, work, log=print):
         if bg.suffix.lower() not in IMG_EXT:
             props["bgVideo"] = True
             props["bgSeconds"] = round(duration(bg) or 10.0, 2)
-    out = Path(work) / "footage" / f"rm_{short_hash(kind, json.dumps(props, sort_keys=True), _code_key())}.mp4"
+    out = Path(work) / "footage" / f"rm_{short_hash(kind, json.dumps(props, sort_keys=True), _code_key(kind))}.mp4"
     if out.exists() and out.stat().st_size > 10000:
         return out
     pf = REMOTION / f"props_{out.stem}.json"

@@ -17,6 +17,7 @@ COMFY_PY = HERE / "ai_gorsel" / "ComfyUI_windows_portable" / "python_embeded" / 
 DEPTH_MODEL = HERE / "modeller" / "derinlik" / "da2_small"
 ATMOS_SECS = 20.0
 LEAK_SECS = 2.6
+NEW_FILES = {"Sablonlar.tsx"}
 PARALLAX_KEY = "1"            # change when the 2.5D motion changes (old still shots are then redrawn)
 
 
@@ -25,10 +26,15 @@ def on(a):
 
 
 def _code_key():
+    """Hash of the scene code: a cached render is redrawn when it changes. Root.tsx only registers the scenes (and
+    the 'bas' delay, which changes nothing when bas is 0): its 9 Nov version (root_anahtar.txt) stands in for it,
+    so adding the delay did not redraw every finished scene."""
     import hashlib
     h = hashlib.sha1()
     for f in sorted((REMOTION / "src").glob("*.ts*")):
-        h.update(f.read_bytes())
+        if f.name in NEW_FILES:
+            continue                                # (new scene files do not change the editing pieces)
+        h.update((REMOTION / "root_anahtar.txt").read_bytes() if f.name == "Root.tsx" else f.read_bytes())
     return h.hexdigest()[:10]
 
 

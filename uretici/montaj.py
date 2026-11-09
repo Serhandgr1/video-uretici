@@ -254,6 +254,21 @@ def plan_section(length, clips, durs, max_clip, xfade, firsts=None, lens=None, o
 MIN_PARA = 8.0         # a paragraph shorter than this shares the pictures of the one before it
 
 
+def para_span(starts, length, p):
+    """(start, end) of the stretch the montage gives paragraph p: the same joining as match_paragraphs (a paragraph
+    under MIN_PARA, or one after a span still under it, is joined to the span before)."""
+    idx, spans, owner = sorted(starts), [], {}
+    for k, i in enumerate(idx):
+        t0 = 0.0 if k == 0 else min(starts[i], length)
+        t1 = length if k + 1 == len(idx) else min(starts[idx[k + 1]], length)
+        if spans and (t1 - t0 < MIN_PARA or spans[-1][1] - spans[-1][0] < MIN_PARA):
+            spans[-1][1] = t1
+        else:
+            spans.append([t0, t1])
+        owner[i] = len(spans) - 1
+    return tuple(spans[owner[p]]) if p in owner else (starts.get(p, 0.0), length)
+
+
 def match_paragraphs(clips, cues, starts, length, durs, lens, max_clip, work, forced=None):
     """Which chosen clips go under which paragraph. cues: {paragraph index: English picture note} from the
     script's [gorsel: ...] lines, starts: {paragraph index: seconds from the section start}. CLIP compares
