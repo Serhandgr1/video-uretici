@@ -323,6 +323,8 @@ def match_paragraphs(clips, cues, starts, length, durs, lens, max_clip, work, fo
             if sum(room(c) for _, c in g) >= need[pi]:
                 break
             c = ok[ci]
+            if c.name.startswith("rm_"):            # a Remotion scene belongs to its own paragraph only (Bilim v2:
+                continue                            # borrowed scenes filled facts 14, 15, 36 with other graphics)
             if all(c is not x for _, x in g) and c not in near:
                 g.append((sim[ci, pi] - 1.0, c))    # after the paragraph's own clips
                 uses[c] += 1
@@ -341,7 +343,7 @@ def plan_matched(groups, durs, max_clip, xfade, firsts, lens, opening=0.0):
         done = end
         if span <= 0:
             continue
-        scene = next((c for c in cl if c.name.startswith("rm_")), None)
+        scene = cl[0] if cl and cl[0].name.startswith("rm_") else None      # only the paragraph's own scene
         if scene is not None:                       # a Remotion scene: the whole paragraph, one piece, from its start
             own[scene] = span
             plan += plan_section(span, [scene], durs, span, xfade, {}, own)
