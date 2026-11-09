@@ -17,9 +17,8 @@ def main():
     from uretici import yerel_ses
     src, out = sys.argv[1], Path(sys.argv[2])
     text = Path(src).read_text(encoding="utf-8") if src.lower().endswith(".txt") and Path(src).exists() else src
-    ref = HERE / "ses_ornegi.wav"
-    if not ref.exists():
-        ref = HERE / "videolar" / "ulker" / "ulker-iyileştirilmiş-v2.wav"
+    from uretici.ses import yerel_ref
+    ref = yerel_ref()
     sents = [s.strip() for s in re.split(r"(?<=[.!?…])\s+", " ".join(text.split())) if s.strip()]
     tmp = out.parent / (out.stem + "_parcalar")
     tmp.mkdir(parents=True, exist_ok=True)

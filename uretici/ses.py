@@ -482,10 +482,20 @@ STUDIO_CHAIN = ("highpass=f=75,afftdn=nf=-35,deesser=i=0.25,"
                 "equalizer=f=170:t=q:w=1:g=1.5,equalizer=f=3200:t=q:w=1.2:g=2,equalizer=f=8500:t=h:w=2500:g=1.5")
 
 
+REF_NAME = "ulker-iyileştirilmiş-v2.wav"
+
+
 def yerel_ref():
-    """Your voice sample: ses_ornegi.wav in the project folder, else the Ülker recording."""
+    """Your voice sample: ses_ornegi.wav in the project folder, else the Ülker recording in ses_referans/.
+    (It lived in videolar/ulker/ until that video went to the archive HDD on 9 Nov and every run stopped.
+    The file keeps its name: the voice cache keys use name + size, a new name would re-read every sentence.)"""
     own = HERE / "ses_ornegi.wav"
-    return own if own.exists() else HERE / "videolar" / "ulker" / "ulker-iyileştirilmiş-v2.wav"
+    if own.exists():
+        return own
+    for f in (HERE / "ses_referans" / REF_NAME, HERE / "videolar" / "ulker" / REF_NAME):
+        if f.exists():
+            return f
+    return HERE / "ses_referans" / REF_NAME
 
 
 def YEREL_REF_KEY():

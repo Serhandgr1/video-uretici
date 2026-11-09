@@ -933,6 +933,39 @@ def main():
             # clips you chose under a paragraph on the approval page (secim.json "_para") go to that paragraph
             pmap = (PARA_CHOICE.get(s["id"]) or {})
             forced = {c: pmap[clip_id(c)] for c in clips if clip_id(c) in pmap}
+            if s.get("remotion") and PARA_START.get(s["num"]):
+                # [remotion: ...] above a paragraph: a Remotion scene over the first picture you chose for it fills
+                # the whole paragraph (uretici/remotion_sahne.py); without Remotion it keeps its clips
+                from uretici import remotion_sahne
+                starts_ = PARA_START[s["num"]]
+                order = list(pmap)                  # your click order
+                for p, spec in sorted(s["remotion"].items()):
+                    if p not in starts_:
+                        continue
+                    mine_p = sorted((c for c, pp in forced.items() if pp == p),
+                                    key=lambda c: order.index(clip_id(c)) if clip_id(c) in order else 99)
+                    cue = (s.get("cues") or {}).get(p)
+                    if cue and len(mine_p) > 1 and STYLE:
+                        # the background: the chosen picture closest to the paragraph's [gorsel: ...] note (the
+                        # first clicked one was a Mars clip under 'the Sun trembles', Remotion test 9 Nov)
+                        from uretici.montaj import picture_vec
+                        tv = STYLE[0].texts([cue])[0]
+                        score = {c: (float(v @ tv) if (v := picture_vec(c, work)) is not None else -9.0) for c in mine_p}
+                        mine_p.sort(key=lambda c: -score[c])
+                    secs_p = remotion_sahne.scene_seconds(starts_, p, length) + 2.0
+                    rm = remotion_sahne.render(spec, secs_p, mine_p[0] if mine_p else None, work,
+                                               log=lambda m: print(f"[{s['num']}] {m}"))
+                    if rm is None:
+                        continue
+                    for c in mine_p:                # its own pictures: only the background now
+                        forced.pop(c, None)
+                        if c in clips:
+                            clips.remove(c)
+                    clips.append(rm)
+                    durs[rm] = duration(rm)
+                    forced = {rm: p, **forced}      # first in the paragraph
+                    TRUSTED.add(rm)                 # text and graphics on purpose: the checks never replace it
+                    print(f"[{s['num']}] paragraph {p + 1}: Remotion scene '{spec.split()[0]}' ({secs_p:.0f} s)")
             groups = match_paragraphs(clips, s.get("cues"), PARA_START.get(s["num"], {}), length, durs, lens,
                                       a.max_clip, work, forced)
             if groups:

@@ -369,6 +369,7 @@ def parse_header(h):
 
 
 CUE = "\x01"      # marks a [gorsel: ...] picture note inside a section while the script is read
+REMO = "\x02"     # marks a [remotion: ...] scene note (uretici/remotion_sahne.py) the same way
 
 
 def parse_script(path):
@@ -396,6 +397,10 @@ def parse_script(path):
         if h is not None and re.match(r"^\s*g[öo]rsel\s*:", h, re.I):
             if cur is not None:                     # [gorsel: the Nile at sunrise] - never spoken; the montaj
                 cur["lines"].append(CUE + h.split(":", 1)[1].strip())   # puts the matching clips here
+            continue
+        if h is not None and re.match(r"^\s*remotion\s*:", h, re.I):
+            if cur is not None:                     # [remotion: karakter yas=5 hareket=zipla] - never spoken: the
+                cur["lines"].append(REMO + h.split(":", 1)[1].strip())   # paragraph below becomes that scene
             continue
         if h is not None and re.match(r"^\s*PAKET\b", h, re.I):
             continue                                # [PAKET ...] lines are for paket_yap.bat (title, cover, Shorts)
@@ -435,16 +440,21 @@ def parse_script(path):
         else:
             out.append(dict(sec, text=text))
     for s in out:                                   # '§28 / 100§ Venüs ...': shown on screen, never spoken
-        paras, marks, cues, terms, pending = [], [], {}, {}, None
+        paras, marks, cues, terms, pending, scenes, scene = [], [], {}, {}, None, {}, None
         for p in (x for x in s["text"].split("\n\n") if x.strip()):
             lines = p.split("\n")
             notes = [l[len(CUE):].strip() for l in lines if l.startswith(CUE)]
-            if notes:                               # (text without notes stays byte for byte the same:
-                p = "\n".join(l for l in lines if not l.startswith(CUE)).strip()   # the resume keys use it)
+            rem = [l[len(REMO):].strip() for l in lines if l.startswith(REMO)]
+            if notes or rem:                        # (text without notes stays byte for byte the same:
+                p = "\n".join(l for l in lines if not l.startswith((CUE, REMO))).strip()   # resume keys use it)
             pending = notes[-1] if notes else pending
+            scene = rem[-1] if rem else scene
             if not p:
                 continue                            # a picture note on a line of its own
             i = len(paras)
+            if scene:
+                scenes[i] = scene
+                scene = None
             if pending:
                 # '[gorsel: a kohl-lined eye | ara: kohl eye makeup, egyptian cosmetic jar]': the part after
                 # 'ara:' is what the clip search looks for under this paragraph (short stock-site words)
@@ -460,6 +470,7 @@ def parse_script(path):
                 p = p[m.end():]
             paras.append(p)
         s["text"], s["marks"], s["cues"], s["cue_terms"] = "\n\n".join(paras), marks, cues, terms
+        s["remotion"] = scenes                      # {paragraph index: 'karakter yas=5 hareket=zipla'}
     seen = set()
     for n, s in enumerate(out, 1):
         s["num"] = n

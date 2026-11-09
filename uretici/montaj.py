@@ -212,7 +212,7 @@ def plan_section(length, clips, durs, max_clip, xfade, firsts=None, lens=None, o
             avail = min(avail, lens.get(c, STILL_SECS[0]))   # a photo: 8 s (12 s in long videos), a bit more if stretched
         rem = length - t
         d = min(lens.get(c, max_clip), avail, rem)
-        if t < opening:
+        if t < opening and not c.name.startswith("rm_"):
             d = min(d, OPEN_SHOT)
         if 0 < rem - d < min_seg:               # do not leave a tiny piece at the end
             short = min_seg - (rem - d)
@@ -317,6 +317,11 @@ def plan_matched(groups, durs, max_clip, xfade, firsts, lens, opening=0.0):
         span, own = end - done, dict(lens)
         done = end
         if span <= 0:
+            continue
+        scene = next((c for c in cl if c.name.startswith("rm_")), None)
+        if scene is not None:                       # a Remotion scene: the whole paragraph, one piece, from its start
+            own[scene] = span
+            plan += plan_section(span, [scene], durs, span, xfade, {}, own)
             continue
         base = {c: min(STILL_SECS[0], max_clip) if c.suffix.lower() in IMG_EXT else min(lens.get(c, max_clip), durs[c])
                 for c in cl}
