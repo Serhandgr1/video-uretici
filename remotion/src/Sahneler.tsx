@@ -78,7 +78,7 @@ export const Karsilastirma: React.FC<KarsilastirmaProps> = (p) => {
 };
 
 // --- sayac: a big number counting up (speed, distance, years) ---
-export type SayacProps = Base & {baslik?: string; ust?: string; deger?: number; birim?: string; not?: string; ondalik?: number};
+export type SayacProps = Base & {baslik?: string; ust?: string; deger?: number; birim?: string; not?: string; ondalik?: number; on?: string};
 export const Sayac: React.FC<SayacProps> = (p) => {
   const f = useCurrentFrame();
   const end = num(p.deger, 0);
@@ -93,7 +93,7 @@ export const Sayac: React.FC<SayacProps> = (p) => {
       <Title text={p.baslik} sub={p.ust} />
       <div style={{position: 'absolute', left: 110, top: 420}}>
         <div style={{color: GOLD, fontFamily: SERIF, fontSize: 150, fontWeight: 700, textShadow: '0 6px 30px rgba(0,0,0,0.9)'}}>
-          {shown}<span style={{fontSize: 64, marginLeft: 24}}>{p.birim}</span></div>
+          {p.on ? <span style={{fontSize: 110, marginRight: 10}}>{p.on}</span> : null}{shown}<span style={{fontSize: 64, marginLeft: 24}}>{p.birim}</span></div>
         {p.not ? <Rise delay={100} style={{color: '#eee', fontFamily: SANS, fontSize: 36, marginTop: 10, width: 1100,
           textShadow: '0 2px 12px #000'}}>{p.not}</Rise> : null}
       </div>

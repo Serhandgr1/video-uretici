@@ -319,9 +319,43 @@ def render_paragraph(mp3, cuts, ell_pause, dst, lead_letters=0):
 PARA_START = {}    # section number -> {paragraph index: seconds from the section start}
 
 
+def ready_section(num, text, work, a):
+    """--ses-hazir <video folder>: the section's finished, approved voice-over (<folder>/ses/bolum_NN.wav) is used
+    as it is - nothing is read again (re-edit of a finished video whose sentence cache is gone, Bilim 9 Nov).
+    Paragraph starts come from the paragraph pauses (para_pause, 2.5 s) found in the audio.
+    -> (wav, length, []) or None when the file is missing or the pauses do not match the paragraphs."""
+    src = Path(a.ses_hazir) / "ses" / f"bolum_{num:02d}.wav"
+    if not src.exists():
+        return None
+    paras = sorted({i for _, i, _ in speech_units(text, a)})
+    r = subprocess.run(["ffmpeg", "-v", "info", "-i", str(src), "-af",
+                        f"silencedetect=noise=-45dB:d={max(1.0, a.para_pause * 0.6):.2f}", "-f", "null", "-"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    ends = [float(m) for m in re.findall(r"silence_end: ([0-9.]+)", r.stderr)]
+    length_raw = duration(src)
+    ends = [e for e in ends if 1.0 < e < length_raw - 1.0]      # (not the padding at the very end)
+    if len(ends) != len(paras) - 1:
+        print(f"[{num}] ready voice: {len(ends) + 1} paragraph pause(s) heard, the text has {len(paras)} - not used")
+        return None
+    PARA_START[num] = {i: round(s, 3) for i, s in zip(paras, [0.0] + ends)}
+    vdir = work / "voice"
+    vdir.mkdir(exist_ok=True)
+    length = snap_up(length_raw)
+    out = vdir / f"s{num:02d}_hazir.wav"
+    run(["ffmpeg", "-y", "-i", str(src), "-af", "apad", "-t", f"{length:.4f}",
+         "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", str(out)])
+    return out, length, []
+
+
 def synth_section(num, text, work, a, lex):
     """Voice for one section with real pauses -> (wav whose length is a whole number of video frames,
     length, [(original paragraph, paragraph wav)])."""
+    if getattr(a, "ses_hazir", None):
+        got = ready_section(num, text, work, a)
+        if got:
+            return got
+        sys.exit(f"[{num}] --ses-hazir: the finished voice-over does not fit this section - stopped "
+                 f"(nothing is read again without asking)")
     vdir = work / "voice"
     vdir.mkdir(exist_ok=True)
     paras = speech_paragraphs(text, a, lex)

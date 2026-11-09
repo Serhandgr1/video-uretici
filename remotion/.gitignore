@@ -2,3 +2,5 @@ node_modules/
 out/
 public/bg/
 props_*.json
+build/
+jobs_*.json

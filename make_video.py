@@ -323,6 +323,8 @@ def main():
     g.add_argument("--max-clip", type=float, default=0,
                    help="max seconds of one clip in a row (0 = automatic: 15 s, 25 s for videos over 15 minutes)")
     g.add_argument("--xfade", type=float, default=1.5, help="crossfade seconds between clips (0 = hard cuts)")
+    g.add_argument("--ses-hazir", dest="ses_hazir", default=None, help="video folder whose finished voice-over (ses/bolum_NN.wav) is used as it is: nothing is read again (re-edit)")
+    g.add_argument("--kurgu", default="", help="remotion = 2.5D depth motion on stills, dust/vignette layer, light leaks between facts (uretici/kurgu.py); also [SETTINGS | kurgu: remotion]")
     g.add_argument("--no-dim", dest="dim", action="store_false", help="do not darken the footage")
     g.add_argument("--crf", type=int, default=20, help="video quality (lower = better, bigger file)")
     g.add_argument("--bitrate", default="8M",
@@ -945,6 +947,9 @@ def main():
                     mine_p = sorted((c for c, pp in forced.items() if pp == p),
                                     key=lambda c: order.index(clip_id(c)) if clip_id(c) in order else 99)
                     cue = (s.get("cues") or {}).get(p)
+                    if not mine_p and cue and STYLE:
+                        # no picture chosen under this paragraph: the free chosen clip closest to its note
+                        mine_p = [c for c in clips if c not in forced and not c.name.startswith("rm_")]
                     if cue and len(mine_p) > 1 and STYLE:
                         # the background: the chosen picture closest to the paragraph's [gorsel: ...] note (the
                         # first clicked one was a Mars clip under 'the Sun trembles', Remotion test 9 Nov)
@@ -953,11 +958,14 @@ def main():
                         score = {c: (float(v @ tv) if (v := picture_vec(c, work)) is not None else -9.0) for c in mine_p}
                         mine_p.sort(key=lambda c: -score[c])
                     secs_p = remotion_sahne.scene_seconds(starts_, p, length) + 2.0
+                    own_p = [c for c in mine_p if forced.get(c) == p]
                     rm = remotion_sahne.render(spec, secs_p, mine_p[0] if mine_p else None, work,
                                                log=lambda m: print(f"[{s['num']}] {m}"))
                     if rm is None:
                         continue
-                    for c in mine_p:                # its own pictures: only the background now
+                    if mine_p and mine_p[0] not in own_p and mine_p[0] in clips:
+                        clips.remove(mine_p[0])     # a free clip became this background: not shown again
+                    for c in own_p:                 # its own pictures: only the background now
                         forced.pop(c, None)
                         if c in clips:
                             clips.remove(c)

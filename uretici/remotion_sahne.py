@@ -47,7 +47,7 @@ def parse(spec):
             props[k] = False
         else:
             try:
-                props[k] = float(v) if k not in {"baslik", "ust", "not", "a", "b", "a_metin", "b_metin", "birim"} else v
+                props[k] = float(v) if k not in {"baslik", "ust", "not", "a", "b", "a_metin", "b_metin", "birim", "on"} else v
             except ValueError:
                 props[k] = v
     return parts[0].lower(), props

@@ -1,0 +1,394 @@
+BİLİMİN AÇIKLAYAMADIĞI 100 GİZEM
+(Uyku dostu seslendirme. Bilim serisi, yüz gizem, tek bölüm. Yaklaşık 45 dakika, yaklaşık 4800 kelime. Seslendirme için: sayılar yazıyla, üç nokta yok, yabancı isim yok ya da Türkçe okunuşla. Numara sesli okunmaz, ekranda görünür. Girişte karşılama yok: ilk cümleden konuya giriyoruz, abone cümlesi ikinci bölümün başında. Kapanışta özet yok.)
+
+[PAKET baslik: Bilimin Açıklayamadığı 100 Gizem | Uyku Belgeseli 🌙]
+[PAKET kapak: 100 / Gizem]
+[PAKET giris: Şu anda bu satırları okuyan beyninizde seksen altı milyar sinir hücresi çalışıyor, ama hiçbir bilim insanı o elektriğin nasıl olup da sizin "ben" dediğiniz şeye dönüştüğünü bilmiyor. Evrenin doğuşundan kara deliklere, yaşamın kökeninden rüyalara, bilimin hâlâ cevaplayamadığı yüz büyük soru. Işıkları kısın, gözlerinizi kapatın. 🌙]
+[PAKET short: Kuzey denizlerinin buz gibi karanlığında @38 = 400 Yıl Yaşayan Köpekbalığı 🦈]
+[PAKET short: Venüs, Güneş sistemindeki gezegenlerin çoğunun @38 = Güneş'in Batıdan Doğduğu Gezegen ☀️]
+[PAKET short: Bin dokuz yüz yetmiş yedi yılının bir yaz gecesi @38 = Uzaydan Gelen 72 Saniyelik Sinyal 📡]
+[PAKET short: Bir odaya girersiniz, biriyle konuşursunuz @38 = Déjà Vu Neden Olur? 🧠]
+[PAKET short: Bir balinanın vücudunda @38 = Balinalar Neden Kanser Olmaz? 🐋]
+[PAKET etiketler: bilimin açıklayamadığı gizemler, 100 gizem, 100 bilgi, bilim belgeseli, uyku belgeseli, uyku için, derin uyku, uyurken dinle, evrenin gizemleri, kara delik, karanlık madde, kuantum, bilinç, rüyalar, uzay belgeseli, rahatlatıcı, bilim anlatımı, derin zaman]
+[PAKET yorum: Sizi en çok hangi gizem düşündürdü? Numarasını yorumlara yazın. Bir sonraki yüz gizem ne olsun: okyanus mu, insan beyni mi? 🌙]
+
+[SETTINGS | category: sleep_space | source: pixabay,nasa,esa,webb,eso,images | look: a glowing nebula in deep space, a spiral galaxy, the earth from space at night, soft dark cinematic light | not_look: cities, cars, text, diagrams, cartoon, bright neon colors, low quality, ufo, flying saucer, spaceship, satellite, asteroid impact, apocalypse, explosion | max_stills: 6 | mix_stills: yes | max_brightness: 130 | max_highlights: 250 | kurgu: remotion | tts: yerel]
+
+[SECTION 1: THE BIRTH OF EVERYTHING | chapter: Her Şeyin Başlangıcı (Gizem 1-10) | id: gizem-baslangic | video_queries: big bang, universe birth, deep space, galaxies, cosmic background, nebula | look: a soft glowing beginning of the universe in deep space | ambient_audio: soft cosmic drone]
+
+[gorsel: a human brain glowing with soft blue light, neurons sparkling like stars | ara: brain neurons, neural network glowing, brain light]
+Şu anda bu sesi duyan beyninizde, seksen altı milyar sinir hücresi çalışıyor. Aralarında küçük elektrik kıvılcımları gidip geliyor. Ama hiçbir bilim insanı, bu elektriğin nasıl olup da sizin ben dediğiniz şeye dönüştüğünü bilmiyor. Bu gece, bilimin hâlâ açıklayamadığı yüz büyük gizemi dinleyeceğiz. Evrenin ilk anından, gece gördüğünüz rüyalara kadar.
+
+[gorsel: an empty dark void with a single faint point of light in the middle | ara: dark space void, deep space darkness, single star space]
+§1 / 100§ İlk ve en büyük soru şu: Neden hiçbir şey yerine bir şey var? Evren, yıldızlar, siz ve ben. Hiçliğin olması çok daha basit olurdu. Fizik bize evrenin nasıl değiştiğini anlatabiliyor. Ama neden var olduğunu anlatamıyor. Bu soru, belki de insanın sorabileceği en eski sorudur. Belki de cevap, yıldızların arasındaki o derin sessizlikte bekliyor.
+
+[gorsel: a bright point of light exploding outward into glowing cosmic clouds | ara: big bang, universe explosion, cosmic birth]
+[remotion: sayac deger=13.8 ondalik=1 birim="milyar yıl" baslik="Evrenin yaşı" not="Ondan önce ne vardı? Kimse bilmiyor."]
+§2 / 100§ On üç milyar sekiz yüz milyon yıl önce, evren inanılmaz derecede küçük ve sıcak bir noktadan genişlemeye başladı. Saniyenin çok küçük bir kesrinde, bir atomdan bir galaksi boyutuna şişti. Ama bu ani genişlemeyi neyin başlattığını, ondan önce ne olduğunu, kimse bilmiyor. O ilk anın ışığı, bugün hâlâ gökyüzünün her yanından çok hafifçe bize ulaşıyor.
+
+[gorsel: an old hourglass with sand slowly falling, soft candle light | ara: hourglass, sand timer, time passing]
+§3 / 100§ Fizik yasalarının çoğu, zamanın ileri ya da geri akmasını umursamaz. Bir bilardo topunun hareketini geriye sarsanız, yine doğal görünür. Ama gerçek dünyada kırılan bir bardak asla kendiliğinden birleşmez. Zaman neden hep tek bir yöne, geleceğe doğru akıyor? Bu sorunun tam bir cevabı yok. Kum saatindeki taneler gibi, an an, hep aynı yöne doğru düşüyoruz.
+
+[gorsel: a spiral galaxy with a faint glowing halo around it | ara: spiral galaxy, galaxy halo, galaxy space]
+[remotion: karsilastirma baslik="Evrendeki madde" a="Gördüğümüz madde" a_deger=15 a_metin="yaklaşık %15" b="Karanlık madde" b_deger=85 b_metin="yaklaşık %85" not="Onu hiç kimse görmedi."]
+§4 / 100§ Galaksiler o kadar hızlı dönüyor ki, gördüğümüz yıldızların kütleçekimi onları bir arada tutmaya yetmemeli. Dağılıp gitmeleri gerekirdi. Bilim insanları, onları tutan görünmez bir madde olduğunu düşünüyor ve buna karanlık madde diyor. Evrendeki maddenin büyük kısmı bu. Ama onu hiç kimse görmedi. Belki şu anda bile, bu görünmez madde odanızın içinden sessizce geçip gidiyor.
+
+[gorsel: galaxies slowly drifting apart across a dark sky | ara: galaxies space, expanding universe, deep field galaxies]
+[remotion: sayac on="%" deger=70 birim="" baslik="Karanlık enerji" not="Evrenin neredeyse yüzde yetmişi. Ne olduğu bilinmiyor."]
+§5 / 100§ Evren genişliyor. Bilim insanları, kütleçekimin bu genişlemeyi zamanla yavaşlatacağını düşünüyordu. Ama tam tersi çıktı: Genişleme hızlanıyor. Bunu yapan şeye karanlık enerji deniyor. Evrenin neredeyse yüzde yetmişi bu. Ve ne olduğu hakkında hiçbir fikrimiz yok. Galaksiler, bu görünmez rüzgârın üzerinde birbirinden yavaş yavaş uzaklaşıyor.
+
+[gorsel: a perfectly balanced stone tower on a calm shore at dusk | ara: balanced stones, zen stones, stone balance]
+§6 / 100§ Evreni yöneten bazı sayılar, sanki yaşam için özenle ayarlanmış gibi. Kütleçekim biraz daha güçlü olsaydı, yıldızlar çabucak yanıp sönerdi. Biraz daha zayıf olsaydı, hiç yıldız oluşmazdı. Bu hassas denge bir tesadüf mü, yoksa henüz bilmediğimiz bir sebebi mi var? Sanki evren, ilk anından beri bizi sabırla bekliyormuş gibi.
+
+[gorsel: a vast field of countless galaxies stretching into darkness | ara: hubble deep field, galaxies, universe galaxies]
+§7 / 100§ Evrenin bir sonu var mı? Belki sonsuza kadar uzanıyor. Belki de bir kürenin yüzeyi gibi, kendi üzerine kıvrılıyor ve sınırı olmadan sonlu kalıyor. Ölçümler evrenin neredeyse dümdüz olduğunu gösteriyor. Ama gerçek şeklini ve büyüklüğünü hâlâ bilmiyoruz. Gece gökyüzüne baktığınızda, bu sonsuzluğun yalnızca küçücük bir köşesini görüyorsunuz.
+
+[gorsel: the faint glowing edge of the visible universe fading into black | ara: cosmic horizon, cosmic microwave background, edge of universe]
+§8 / 100§ Görebildiğimiz evrenin bir sınırı var. O sınırın ötesinden gelen ışık, evrenin yaşı boyunca bize henüz ulaşamadı. Orada da galaksiler, yıldızlar ve belki gezegenler var. Ama onları göremiyoruz ve belki hiçbir zaman göremeyeceğiz. Ufkun ötesi, sonsuza dek kapalı bir kapı olabilir. Orada da belki birileri, şu anda bizim yönümüze doğru bakıyordur.
+
+[gorsel: many soap bubbles floating in the dark, each glowing like a small universe | ara: soap bubbles dark, bubbles floating, multiverse]
+§9 / 100§ Bazı bilim insanları, bizim evrenimizin tek evren olmadığını düşünüyor. Belki başka evrenler var. Her biri, sabun köpükleri gibi yan yana duran ve kendi fizik yasalarına sahip evrenler. Ama başka bir evreni görmenin ya da ölçmenin bir yolu yok. Bu yüzden bu fikir, hâlâ bir sorudan ibaret. Belki o evrenlerden birinde de, şu anda sessiz bir gece yaşanıyor.
+
+[gorsel: an extreme close-up of a fine woven fabric glowing softly, threads like a grid | ara: fabric texture macro, woven threads, grid of light]
+§10 / 100§ Uzay ve zaman pürüzsüz bir kumaş gibi mi, yoksa bir ekrandaki pikseller gibi küçük parçalardan mı oluşuyor? Eğer en küçük bir parça varsa, bir atomdan trilyonlarca kez daha küçük olmalı. Hiçbir aletimiz bu kadar derine bakamıyor. Gerçekliğin dokusu, hâlâ gizli. Belki de en küçük ölçekte, her şey ince bir ışık örgüsünden ibaret.
+
+[SECTION 2: THE QUANTUM WORLD AND BLACK HOLES | chapter: Kuantum ve Kara Delikler (Gizem 11-20) | id: gizem-kuantum | video_queries: black hole, quantum particles, atom, accretion disk, deep space, particles light | look: a black hole with a glowing ring of light in deep space | ambient_audio: deep space ambience]
+
+[gorsel: a glowing atom with soft orbits of light | ara: atom, atom animation, quantum particles]
+Bu tür sakin bilim yolculuklarını seviyorsanız kanala abone olabilir, sizi en çok hangi gizemin düşündürdüğünü de yorumlarda yazabilirsiniz. Sabah hepsini okuyacağım. Şimdi, her şeyin en küçük parçalarına iniyoruz.
+
+[gorsel: a single particle of light appearing in two places at once, soft blue glow | ara: light particles, quantum light, glowing particles]
+§11 / 100§ Atomlardan da küçük dünyada, bir parçacık aynı anda birden fazla yerde bulunabiliyor. Ona bakana kadar, hem burada hem de orada. Biz baktığımız anda, tek bir yere yerleşiyor. Bunu deneylerde defalarca gördük. Ama bunun gerçekte ne anlama geldiğini, hâlâ tam olarak anlayamıyoruz. Gözlerimizi kapattığımızda, dünya da biraz böyle belirsizleşir.
+
+[gorsel: two small glowing lights far apart in the dark, connected by a faint thread of light | ara: two lights dark, connected lights, quantum entanglement]
+[remotion: dalga baslik="Kuantum dolanıklık" not="Evrenin iki ucunda bile bağlı kalırlar"]
+§12 / 100§ İki parçacık birbirine dolanabilir. Sonra aralarına evrenin iki ucu kadar mesafe koysanız bile, birine dokunduğunuz anda diğeri bunu hisseder gibi davranır. Hem de hiçbir şeyin ışıktan hızlı gidemeyeceği bir evrende. Bu bağın nasıl işlediği, fiziğin en tuhaf gizemlerinden biri. Sanki evrenin iki ucu, görünmez ince bir iple birbirine bağlı.
+
+[gorsel: an eye reflecting a soft galaxy in its iris | ara: eye macro, eye galaxy, human eye close up]
+§13 / 100§ Kuantum dünyasında bir parçacık, ölçülene kadar ihtimallerden oluşan bir bulut gibidir. Ölçtüğümüz anda tek bir sonuca dönüşür. Peki ölçmek tam olarak ne demek? Bir insanın bakması mı, bir aletin dokunması mı? Bu soruya ölçüm problemi deniyor ve yüz yıldır cevapsız. Bakmak, belki de sandığımızdan çok daha derin bir eylem.
+
+[gorsel: a single feather slowly floating down in the dark | ara: feather falling, floating feather, feather slow motion]
+§14 / 100§ Kütleçekim bizi yerde tutar, gezegenleri döndürür, galaksileri bir arada tutar. Ama aslında doğanın en zayıf kuvvetidir. Küçük bir mıknatıs, bütün Dünya'nın çektiği bir toplu iğneyi yerden kaldırabilir. Kütleçekimin neden diğer kuvvetlerden bu kadar çok zayıf olduğunu kimse bilmiyor. Bir tüyün süzülüşü kadar hafif, ama bütün gökyüzünü taşıyacak kadar sabırlı.
+
+[gorsel: two puzzle pieces that do not fit together, lit softly on a dark table | ara: puzzle pieces, puzzle dark, missing puzzle piece]
+§15 / 100§ Fizikte iki büyük teori var. Biri gezegenleri, yıldızları ve kütleçekimi anlatır. Diğeri atomların küçük dünyasını. İkisi de kendi alanında kusursuz çalışır. Ama bir araya geldiklerinde birbirleriyle çelişirler. Hepsini birleştiren tek bir teori, fiziğin en büyük kayıp parçası. Doğa iki dili aynı anda konuşuyor ve biz henüz tercümesini bilmiyoruz.
+
+[gorsel: a black hole with a glowing ring of orange light around a dark center | ara: black hole, black hole animation, accretion disk]
+§16 / 100§ Bir kara deliğin tam merkezinde, denklemlere göre bütün madde sonsuz küçük bir noktaya sıkışır. Yoğunluk sonsuz olur. Ama doğada gerçek bir sonsuzluk olabilir mi? Belki de denklemlerimiz orada bozuluyordur. Kara deliğin kalbinde gerçekte ne olduğunu kimse bilmiyor. Orada ışık bile kaçamaz ve zaman sanki durma noktasına gelir.
+
+[gorsel: two measuring rulers side by side with slightly different marks, soft light | ara: measuring universe, galaxies distance, cosmic measurement]
+[remotion: karsilastirma baslik="Evrenin genişleme hızı" a="Evrenin ilk ışığından" a_deger=67 a_metin="yaklaşık 67" b="Yakın galaksilerden" b_deger=73 b_metin="yaklaşık 73" not="İki ölçüm birbirini tutmuyor. (km/sn/megaparsek)"]
+§17 / 100§ Evrenin ne kadar hızlı genişlediğini iki farklı yoldan ölçüyoruz. Biri evrenin ilk ışığına bakarak, diğeri yakın galaksilere bakarak. İki ölçüm de çok dikkatli yapıldı. Ama sonuçlar birbirini tutmuyor. Ya bir yerde hata var, ya da evren hakkında bilmediğimiz bir şey. Evren, bize sanki iki farklı saat gösteriyor.
+
+[gorsel: a glowing book falling into a dark swirling black hole | ara: black hole swirl, falling into black hole, black hole animation]
+§18 / 100§ Bir kara deliğe bir kitap düşerse, içindeki bilgiye ne olur? Fizik, bilginin asla tamamen yok olamayacağını söyler. Ama kara delikler sonunda yavaşça buharlaşıp kaybolabilir. O zaman içlerine düşen her şeyin bilgisi nereye gidiyor? Bu bilmece, onlarca yıldır çözülemedi. Belki o bilgi, bir yerlerde, çok sabırla saklanıyor.
+
+[gorsel: a black hole slowly glowing and fading away into faint light | ara: black hole glow, black hole radiation, black hole evaporation]
+§19 / 100§ Hesaplara göre kara delikler tamamen kara değil. Çok çok zayıf bir ışık yayıyorlar ve bu yüzden çok uzun bir sürede eriyip yok oluyorlar. Ama bu ışık o kadar zayıf ki, bugüne kadar hiç ölçülemedi. Kara deliklerin buharlaşması, hâlâ kâğıt üzerinde bir fikir. Çok uzak bir gelecekte, son kara delik de böylece sessizce sönecek.
+
+[gorsel: a glowing tunnel of light through deep space | ara: wormhole, space tunnel, wormhole animation]
+§20 / 100§ Denklemler, uzayın iki uzak noktasını birbirine bağlayan tünellere izin veriyor. Bunlara solucan delikleri deniyor. Bir uçtan girip, evrenin bambaşka bir köşesinden çıkabilirsiniz. Ama böyle bir tünelin gerçekten var olup olamayacağını, var olsa bile açık kalıp kalamayacağını bilmiyoruz. Belki evren, bizim hiç görmediğimiz gizli koridorlarla dolu.
+
+[SECTION 3: STARS AND COSMIC FLASHES | chapter: Yıldızlar ve Kozmik Işıklar (Gizem 21-30) | id: gizem-yildizlar | video_queries: stars, nebula, pulsar, neutron star, galaxy, supernova, sun corona | look: a field of glowing stars and nebula clouds | ambient_audio: soft cosmic drone]
+
+Şimdi kara deliklerin karanlığından çıkıp, yıldızların ışığına doğru yavaşça ilerliyoruz.
+
+[gorsel: giant blue first stars lighting up a dark young universe | ara: first stars, blue giant star, early universe stars]
+[remotion: karsilastirma baslik="İlk yıldızlar" a="Güneş" a_deger=1 a_metin="1 Güneş kütlesi" b="İlk yıldızlar" b_deger=300 b_metin="yüzlerce kat" not="Hiçbirini doğrudan göremedik."]
+§21 / 100§ Büyük patlamadan sonra evren uzun bir süre karanlıktı. Sonra ilk yıldızlar yandı. Bunların, Güneş'ten yüzlerce kat büyük, mavi devler olduğu düşünülüyor. Evrenin ilk karanlığını onlar bitirdi. Ama bugüne kadar o ilk yıldızlardan hiçbirini doğrudan göremedik. Onların çok eski ışığı, belki hâlâ yolda, bize doğru geliyor.
+
+[gorsel: a bright quasar glowing in the very distant early universe | ara: quasar, supermassive black hole, distant galaxy]
+[remotion: sayac deger=1000000000 birim="Güneş kütlesi" baslik="Evrenin ilk sabahındaki devler" not="Bu kadar hızlı nasıl büyüdüler?"]
+§22 / 100§ Evren daha çok gençken, Güneş'ten milyarlarca kat ağır kara delikler zaten oluşmuştu. Bu kadar kısa sürede bu kadar büyümeleri mümkün görünmüyor. Nasıl bu kadar hızlı büyüdüklerini, ya da belki daha baştan büyük mü doğduklarını, kimse bilmiyor. Evrenin ilk sabahında bile, karanlığın ortasında devler büyüyordu.
+
+[gorsel: a beautiful spiral galaxy with bright curved arms | ara: spiral galaxy, galaxy arms, galaxy rotation]
+§23 / 100§ Sarmal galaksilerin zarif kolları var. Galaksi döndükçe bu kolların zamanla sarılıp kaybolması gerekirdi. Ama kaybolmuyorlar. Kolların bir trafik sıkışıklığı gibi yıldızların içinden geçen dalgalar olduğu düşünülüyor. Yine de nasıl başladıkları ve nasıl bu kadar uzun sürdükleri tam olarak bilinmiyor. Bizim galaksimiz de böyle bir sarmal ve biz, kollarından birinde yaşıyoruz.
+
+[gorsel: a radio telescope dish under a starry night sky | ara: radio telescope night, radio telescope stars, observatory night]
+[remotion: dalga baslik="Hızlı radyo patlamaları" not="Saniyenin binde biri kadar sürer"]
+§24 / 100§ Uzayın derinliklerinden, saniyenin binde biri kadar süren, inanılmaz güçlü radyo parlamaları geliyor. Bu kısacık anda, Güneş'in günlerce yaydığı enerjiyi taşıyorlar. Bazıları tekrar ediyor, bazıları bir kez gelip kayboluyor. Bu parlamaları tam olarak neyin ürettiği hâlâ bir sır. Uzayın derinliklerinden gelen kısacık bir fısıltı gibi.
+
+[gorsel: a spinning neutron star with two beams of light like a lighthouse | ara: pulsar, neutron star, pulsar animation]
+[remotion: dalga baslik="Pulsarlar" not="Saniyede yüzlerce kez döner"]
+§25 / 100§ Ölen yıldızların bazı kalıntıları, saniyede yüzlerce kez döner ve bir deniz feneri gibi ışık gönderir. Bu ritim, en iyi saatlerimiz kadar düzenlidir. Ama bazen, hiç beklenmedik bir anda, dönüşleri bir anlığına hızlanıverir. Bu ani sıçramaların nedeni tam olarak bilinmiyor. Uzayın karanlığında, sabırla atan küçük bir kalp gibi.
+
+[gorsel: a magnetic star with glowing magnetic field lines in space | ara: magnetar, magnetic field star, neutron star]
+[remotion: sayac deger=1000 birim="km" baslik="Magnetarlar" not="Bu uzaklıktan bile atomların şeklini bozabilir"]
+§26 / 100§ Bazı ölü yıldızların manyetik alanı, evrendeki her şeyden daha güçlüdür. O kadar güçlü ki, bin kilometre uzaktan bile atomların şeklini bozabilir. Bu yıldızlar zaman zaman kısa ama devasa ışık patlamaları yapar. Bu patlamaları tam olarak neyin tetiklediği hâlâ çözülemedi. Uzayın derinliklerinde, görünmez fırtınalar sessizce kopup diniyor.
+
+[gorsel: streaks of light falling through the earth atmosphere at night | ara: cosmic rays, meteor shower, aurora night sky]
+§27 / 100§ Uzaydan Dünya'ya, tek bir atom parçası olduğu halde iyi atılmış bir tenis topu kadar enerji taşıyan parçacıklar ulaşıyor. Evrende bilinen hiçbir hızlandırıcı onları bu kadar hızlandıramaz. Bu kozmik mermilerin nereden geldiğini kimse kesin olarak bilmiyor. Belki şu anda bile, bu parçacıklardan biri gökyüzünüzden süzülüp geçiyor.
+
+[gorsel: a vast dark empty region in space with galaxies only around its edges | ara: cosmic web, galaxies filaments, cosmic void]
+[remotion: sayac deger=100 birim="milyon ışık yılı" baslik="Kozmik boşluklar" not="Bazıları bundan bile geniş ve neredeyse boş"]
+§28 / 100§ Evrende, içinde neredeyse hiç galaksi olmayan devasa boşluklar var. Bazıları yüz milyonlarca ışık yılı genişliğinde. Galaksiler bu boşlukların kenarlarında, ince ipler gibi sıralanıyor. Bu boşlukların bazılarının neden bu kadar büyük olduğu tam olarak açıklanamıyor. Evrende, hiçbir yıldızın ışığının ulaşmadığı derin ve sessiz odalar var.
+
+[gorsel: a dim red star fading slowly in a cold dark universe | ara: dying star, red dwarf star, dark universe]
+§29 / 100§ Evren nasıl bitecek? Belki yıldızlar birer birer sönecek ve her şey soğuk ve karanlık bir sessizliğe gömülecek. Belki genişleme o kadar hızlanacak ki her şey parçalanacak. Belki de evren bir gün geri çöküp kendi içine kapanacak. Hangisinin olacağını bilmiyoruz. Ama o son, öyle uzak bir gelecekte ki, bu gece yıldızlar hâlâ yerli yerinde.
+
+[gorsel: the sun corona glowing during a total solar eclipse | ara: solar eclipse corona, sun corona, total eclipse]
+[remotion: karsilastirma baslik="Taç yüzeyden sıcak" a="Güneş'in yüzeyi" a_deger=5500 a_metin="yaklaşık 5.500 °C" b="Taç" b_deger=1000000 b_metin="1 milyon °C üstü" log=evet not="Nedeni tam bilinmiyor."]
+§30 / 100§ Güneş'in yüzeyinin sıcaklığı yaklaşık beş bin beş yüz derecedir. Ama onu saran ince dış katman, yani taç, bir milyon dereceyi geçer. Bir sobadan uzaklaştıkça havanın ısınması gibi bir şey bu. Güneş'in tacının neden yüzeyinden yüzlerce kat sıcak olduğu tam olarak bilinmiyor. Bir tutulma sırasında bu ince taç, gökyüzünde gümüş bir hale gibi parlar.
+
+[SECTION 4: THE BEGINNING OF LIFE | chapter: Yaşamın Başlangıcı (Gizem 31-40) | id: gizem-yasam | video_queries: deep ocean, hydrothermal vent, cells microscope, early earth, ocean floor, bioluminescence, earth from space | look: the deep dark ocean with soft glowing life | ambient_audio: deep underwater ambience]
+
+Yıldızlardan uzaklaşıp kendi gezegenimize dönüyoruz. Milyarlarca yıl önce, okyanusların derinliklerinde başlayan bir hikâyeye.
+
+[gorsel: the early earth with volcanoes and a steaming dark ocean | ara: early earth, volcanic ocean, primordial earth]
+§31 / 100§ Bir zamanlar Dünya'da yalnızca taşlar, su ve gazlar vardı. Sonra bir gün, kendini kopyalayabilen ilk şey ortaya çıktı. Cansız maddenin nasıl canlıya dönüştüğü, bilimin en büyük sorularından biri. Laboratuvarda yaşamın parçalarını yapabiliyoruz. Ama yaşamın kendisini, hiç. O ilk an, belki sığ bir suyun kıyısında, hiç kimse görmeden yaşandı.
+
+[gorsel: a hydrothermal vent on the deep ocean floor releasing dark smoke | ara: hydrothermal vent, deep sea vent, black smoker]
+§32 / 100§ Yaşam nerede başladı? Belki okyanusun dibinde, sıcak su püskürten bacaların çevresinde. Belki de karadaki sığ ve ılık havuzlarda, gün ışığında kuruyup yeniden dolan sularda. Her iki fikrin de güçlü yanları var. Ama yaşamın beşiğini hâlâ bulamadık. Okyanusun dibinde, güneş ışığının hiç ulaşmadığı yerlerde bile yaşam var.
+
+[gorsel: a single cell glowing under a microscope | ara: cell microscope, single cell, cell division]
+§33 / 100§ En basit hücre bile, içinde binlerce parçanın birlikte çalıştığı küçük bir fabrika gibidir. Bir zarla çevrilidir, enerji üretir ve kendini kopyalar. Bütün bu parçaların ilk kez nasıl bir araya geldiğini kimse bilmiyor. İlk hücre, bir anda mı oldu, yoksa adım adım mı? Bedeninizde şu anda trilyonlarca hücre, bu işi sessizce yapıyor.
+
+[gorsel: a pair of hands, a left and a right, mirroring each other in soft light | ara: hands mirror, left and right hands, mirror reflection]
+§34 / 100§ Pek çok molekülün, sağ ve sol eliniz gibi birbirinin aynası olan iki hali vardır. Laboratuvarda ikisi de eşit miktarda oluşur. Ama yeryüzündeki bütün canlılar, yapı taşlarında neredeyse yalnızca tek bir eli kullanır. Yaşam neden bu tarafı seçti? Kimse bilmiyor. Sanki yaşam, çok eskiden verilmiş bir sözü hâlâ tutuyor.
+
+[gorsel: viruses floating under a microscope, glowing softly | ara: virus microscope, virus animation, virus particles]
+§35 / 100§ Virüsler canlı mı, cansız mı? Kendi başlarına hiçbir şey yapamazlar. Ama bir hücreye girdiklerinde çoğalırlar. Ve nereden geldiklerini bilmiyoruz. Belki hücrelerden kaçan parçalar, belki hücrelerden bile önce var olan eski bir dünyanın kalıntıları. Belki de onlar, yaşamın en eski ve en sessiz yolcuları.
+
+[gorsel: a huge ancient tree with branches spreading wide at dusk | ara: ancient tree, big tree branches, tree of life]
+§36 / 100§ Yeryüzündeki bütün canlılar, bir mantardan bir balinaya kadar, aynı genetik dili kullanır. Hepsi tek bir ortak atadan geliyor. Peki yaşam yalnızca bir kez mi başladı? Yoksa başka başlangıçlar da oldu da kayboldu mu? Bunun cevabı, çok eski zamanların karanlığında saklı. Bir ağacın dalları gibi, her canlı aynı köke bağlı.
+
+[gorsel: the milky way over a quiet dark landscape, countless stars | ara: milky way night, starry sky, night sky stars]
+[remotion: sayac deger=100 birim="milyar yıldız" baslik="Samanyolu" not="Neden kimseden bir ses duymuyoruz?"]
+§37 / 100§ Galaksimizde yüz milyarlarca yıldız var ve çoğunun gezegenleri var. Bunların bir kısmında su, ılık bir iklim ve yaşam için uygun koşullar olmalı. O zaman neden kimseden bir ses duymuyoruz? Evren bu kadar büyükken, bu derin sessizlik bilimin en büyük bilmecelerinden biri. Belki bir yerde, başka bir gezegende, biri de şu anda aynı soruyu soruyor.
+
+[gorsel: a strange glowing alien world with a dark orange sky | ara: alien planet, exoplanet, strange planet]
+§38 / 100§ Bildiğimiz bütün yaşam, karbon ve su üzerine kurulu. Ama belki başka dünyalarda, bambaşka kimyalarla yaşam var. Belki çok soğuk metan göllerinde, ya da silisyum gibi başka elementlerle. Yaşamın kaç farklı yolu olabileceğini, hâlâ yalnızca hayal edebiliyoruz. Belki çok uzak bir dünyada, metan göllerinin kıyısında başka bir yaşam uyuyor.
+
+[gorsel: a blue earth-like exoplanet orbiting a distant star | ara: exoplanet, earth like planet, habitable planet]
+[remotion: sayac deger=6000 birim="+ gezegen" baslik="Keşfedilen yeni dünyalar" not="Kaçı yaşanabilir? Bilmiyoruz."]
+§39 / 100§ Son yıllarda binlerce yeni gezegen keşfettik. Bazıları yıldızlarına tam olması gereken uzaklıkta, ne çok sıcak ne çok soğuk. Ama bir gezegenin gerçekten yaşanabilir olması için çok daha fazlası gerekiyor. Böyle dünyaların ne kadar yaygın olduğunu hâlâ bilmiyoruz. Her biri, kendi yıldızının ışığında sessizce dönmeye devam ediyor.
+
+[gorsel: a large radio telescope dish pointing at the night sky full of stars | ara: radio telescope, radio telescope night, satellite dish stars]
+[remotion: sayac deger=72 birim="saniye" baslik="Vay! sinyali" not="1977 yazında bir kez duyuldu, bir daha hiç"]
+§40 / 100§ Bin dokuz yüz yetmiş yedi yılının bir yaz gecesi, büyük bir radyo teleskobu uzaydan gelen çok güçlü bir sinyal yakaladı. Sinyal tam yetmiş iki saniye sürdü. Kayıtları inceleyen bilim insanı, kâğıdın kenarına şaşkınlıkla vay diye yazdı. O sinyal bir daha hiç duyulmadı. Sinyal geldiği karanlığa geri döndü ve bir daha hiç ses vermedi.
+
+[SECTION 5: THE MYSTERIES OF THE MIND | chapter: Zihnin Gizemleri (Gizem 41-50) | id: gizem-zihin | video_queries: brain neurons, sleeping, dreams, night sky, candle light, memories, stars | look: soft glowing neurons in the dark like stars | ambient_audio: soft night ambience]
+
+Şimdi en yakın ve en gizemli yere bakıyoruz. Gözlerinizin hemen arkasındaki, sessiz düşüncelerin dünyasına.
+
+[gorsel: glowing neurons connecting in the dark like a galaxy | ara: neurons, brain neurons, neural network]
+§41 / 100§ Bir gül gördüğünüzde, beyninizde belli sinir hücreleri çalışır. Bunu ölçebiliyoruz. Ama gülün kırmızısını görmenin nasıl bir his olduğunu, o hissin içeriden nasıl yaşandığını, hiçbir ölçüm gösteremiyor. Bilincin nasıl doğduğu, belki de bilimin en derin gizemi. Şu anda duyduğunuz bu ses de, aynı derin sırrın bir parçası.
+
+[gorsel: a person sleeping peacefully in soft moonlight | ara: sleeping person, sleep night, dreaming]
+§42 / 100§ Her gece, birkaç kez rüya görüyoruz. Uçuyoruz, eski evlerimize dönüyoruz, hiç tanımadığımız yerlerde dolaşıyoruz. Rüyaların anıları düzenlediğini, duyguları sakinleştirdiğini düşünen bilim insanları var. Ama zihnin neden her gece bu tuhaf hikâyeleri kurduğunu tam olarak bilmiyoruz. Belki bu gece siz de, kendi küçük hikâyelerinizi kuracaksınız.
+
+[gorsel: a clock melting softly in a dreamy landscape | ara: clock time, slow motion clock, time lapse clock]
+§43 / 100§ Zevkli bir günün saatleri dakikalar gibi geçer. Bir bekleme salonunda ise dakikalar saatler gibi uzar. Çocukken yazlar sonsuz gibiydi. Zihnimiz zamanı nasıl ölçüyor, neden bazen esnetip bazen sıkıştırıyor? Bunun cevabı hâlâ tam bilinmiyor. Uykuya dalmadan önceki o son dakikalar da bazen saatler gibi uzar.
+
+[gorsel: old photographs scattered on a wooden table in warm lamp light | ara: old photographs, memories, old photos table]
+§44 / 100§ Çocukluğunuzdan bir kokuyu, bir şarkıyı, bir yüzü yıllar sonra hatırlayabiliyorsunuz. O anı beyninizin neresinde, nasıl saklanıyor? Anıların beyin hücreleri arasındaki bağlantılarda tutulduğunu biliyoruz. Ama bir anının tam olarak nasıl yazıldığını ve nasıl geri çağrıldığını, hâlâ çözemedik. Belki şu anda, çok eski bir anı zihninizde yavaşça uyanıyor.
+
+[gorsel: a calm lake reflecting soft colorful evening light | ara: calm lake sunset, lake reflection, peaceful lake]
+§45 / 100§ Sevinç, hüzün, korku, özlem. Duygular bedenimizde başlar, kalbimiz hızlanır, gözlerimiz dolar. Ama aynı zamanda zihnimizde yaşanırlar. Bir duygunun bedende mi, beyinde mi, yoksa ikisinin arasında bir yerde mi doğduğu, hâlâ tartışılıyor. Duygular, bir gölün yüzeyindeki halkalar gibi yayılır ve sonra yavaşça durulur.
+
+[gorsel: a single light bulb glowing warmly in a dark room | ara: light bulb glowing, idea light bulb, warm light bulb]
+§46 / 100§ Bazen bir fikir, hiç beklemediğiniz bir anda, duşta ya da uykuya dalarken aniden gelir. Günlerce çözemediğiniz bir sorunun cevabı birden belirir. Beynin bu yeni fikirleri nasıl ürettiği, yaratıcılığın kıvılcımının nereden geldiği, hâlâ bir sır. Belki de en güzel fikirler, zihnin en sakin anlarında gelir.
+
+[gorsel: a quiet hallway with soft light, a feeling of familiarity | ara: empty hallway, door light, dreamy corridor]
+§47 / 100§ Bir odaya girersiniz, biriyle konuşursunuz ve birden bu anı daha önce yaşamış gibi hissedersiniz. Her şey tanıdıktır, ama ne zaman yaşadığınızı bilemezsiniz. Bu his birkaç saniye sürer ve kaybolur. İnsanların çoğu bunu yaşar. Ama beynin bunu neden yaptığını tam olarak bilmiyoruz. Sonra o tanıdık his, geldiği gibi sessizce kaybolup gider.
+
+[gorsel: a small white pill resting in an open palm in soft light | ara: pills, medicine, healing]
+§48 / 100§ Hiçbir ilaç içermeyen bir şeker hapı, bazen gerçek bir ilaç gibi iyileştirir. Yeter ki hasta onun işe yarayacağına inansın. Ağrılar azalır, beden değişir. İnancın bedeni nasıl bu kadar güçlü etkileyebildiği, tıbbın en ilginç gizemlerinden biri. Belki de zihin, bedene sandığımızdan çok daha yakın.
+
+[gorsel: a sleeping cat curled up peacefully | ara: sleeping cat, cat sleeping, animal sleeping]
+§49 / 100§ Hayatımızın üçte birini uyuyarak geçiriyoruz. Bütün hayvanlar uyur, hatta en küçük solucanlar bile. Uyku sırasında savunmasız kalırız, ama yine de uyumak zorundayız. Uykunun bu kadar önemli olmasının asıl sebebini, bilim hâlâ tam olarak bilmiyor. Uyku her gece sessizce gelir ve bizi yeni bir sabaha hazırlar.
+
+[gorsel: an old tree with autumn leaves slowly falling | ara: autumn leaves falling, old tree autumn, falling leaves]
+§50 / 100§ Neden yaşlanıyoruz? Hücrelerimiz kendilerini yeniler, hasarları onarır. Ama yıllar geçtikçe bu onarım yavaşlar. Bazı hayvanlar neredeyse hiç yaşlanmıyor. Yaşlanmanın kaçınılmaz bir yıpranma mı, yoksa bir gün yavaşlatılabilecek bir süreç mi olduğu hâlâ bilinmiyor. Bir ağacın yaprakları gibi, her şey kendi mevsiminde, kendi zamanında.
+
+[SECTION 6: LONG LIVES AND HIDDEN COMPASSES | chapter: Uzun Ömürler ve Gizli Pusulalar (Gizem 51-60) | id: gizem-canlilar | video_queries: whale underwater, salamander, sea turtle, bird migration, butterflies, salmon, pigeons flying, deep sea shark | look: animals in calm dim natural light | ambient_audio: soft underwater ambience]
+
+Zihnin derinliklerinden çıkıp ormanlara, okyanuslara ve gökyüzüne uzanıyoruz. Canlıların gizli yeteneklerine.
+
+[gorsel: an old wise elderly hand resting on a wooden table | ara: old hands, elderly hands, wrinkled hands]
+[remotion: sayac deger=122 birim="yıl" baslik="Bilinen en uzun insan ömrü"]
+§51 / 100§ Bilinen en uzun yaşamış insan, yüz yirmi iki yıl yaşadı. Tıp ilerledikçe ortalama ömür uzuyor, ama en uzun ömür neredeyse hiç değişmiyor. İnsan ömrünün biyolojik bir tavanı mı var, yoksa bu sınır bir gün aşılabilir mi? Bilim insanları bu konuda hâlâ anlaşamıyor. Belki de ömrün uzunluğundan çok, içindeki anlar önemli.
+
+[gorsel: a salamander resting on wet moss in soft light | ara: salamander, axolotl, newt]
+§52 / 100§ Bir semenderin bacağı koparsa, yerine yepyeni bir bacak çıkar. Kemikleriyle, kaslarıyla, sinirleriyle. Kalbinin bir parçasını bile yenileyebilir. Biz ise yalnızca küçük yaraları kapatabiliyoruz. Semenderin bunu nasıl yaptığını ve bizim neden yapamadığımızı tam olarak bilmiyoruz. Doğa, bazı canlılarına kendini yeniden yazma gücünü vermiş.
+
+[gorsel: a large slow shark swimming in dark icy water | ara: greenland shark, deep sea shark, shark dark water]
+[remotion: karsilastirma baslik="Grönland köpekbalığı" a="Ortalama insan ömrü" a_deger=73 a_metin="yaklaşık 73 yıl" b="Grönland köpekbalığı" b_deger=400 b_metin="400 yıldan uzun"]
+§53 / 100§ Kuzey denizlerinin buz gibi karanlığında, çok yavaş yüzen bir köpekbalığı yaşar. Bazılarının dört yüz yıldan uzun yaşadığı düşünülüyor. Yani bugün yüzen bazıları, yüzyıllar önce doğmuş olabilir. Bu canlıların bu kadar uzun nasıl yaşadığı, hâlâ bir sır. O karanlık ve soğuk sularda, zaman onlar için çok yavaş akıyor.
+
+[gorsel: a small frog frozen in ice, covered with frost | ara: frozen frog, frost ice, tardigrade]
+§54 / 100§ Kuzeydeki bazı kurbağalar kışın tamamen donar. Kalpleri durur, nefes almazlar. Baharda ise buzları çözülür ve yeniden zıplamaya başlarlar. Su ayıları denen minicik canlılar ise uzayın boşluğuna bile dayanabiliyor. Bu canlıların ölümün eşiğinden nasıl döndüğü tam olarak anlaşılamadı. Baharın ilk ılık gününde, buzların içinden yeniden hayat filizleniyor.
+
+[gorsel: a huge whale swimming slowly in deep blue water | ara: whale underwater, blue whale, humpback whale]
+[remotion: karsilastirma baslik="Hücre sayısı" a="İnsan" a_deger=1 a_metin="1" b="Balina" b_deger=1000 b_metin="binlerce kat fazla" log=evet not="Ama balinalar nadiren kansere yakalanır."]
+§55 / 100§ Bir balinanın vücudunda, insandan binlerce kat fazla hücre var. Her hücre bölündüğünde küçük bir hata yapma ihtimali taşır. O zaman balinaların çok daha sık kansere yakalanması gerekirdi. Ama yakalanmıyorlar. Balinaların bu gizli korumasını tam olarak çözemedik. Okyanusun derinlerinde, bu dev canlılar sessizce yüzmeye devam ediyor.
+
+[gorsel: a flock of birds flying across a twilight sky | ara: birds migration, flock of birds sunset, migrating birds]
+[remotion: sayac deger=10000 birim="km" baslik="Göçmen kuşlar" not="Her yıl aynı yere, görünmez bir pusulayla"]
+§56 / 100§ Göçmen kuşlar, binlerce kilometre öteye, her yıl aynı yere uçar. Dünya'nın manyetik alanını hissettikleri biliniyor. Hatta bu alanı gözleriyle görebildikleri düşünülüyor. Ama bu gizli pusulanın tam olarak nasıl çalıştığı, hâlâ çözülemedi. Gökyüzünde, gözle görülmeyen yollar boyunca yolculuk ediyorlar.
+
+[gorsel: thousands of orange butterflies resting on tree branches | ara: monarch butterflies, butterflies migration, butterflies tree]
+[remotion: sayac deger=4000 birim="km" baslik="Kral kelebekleri" not="O ormanı daha önce hiç görmemiş kelebekler"]
+§57 / 100§ Turuncu kanatlı bazı kelebekler, her sonbahar binlerce kilometre uçarak aynı ormana gider. İşin tuhafı, yolculuğu yapan kelebekler o ormanı daha önce hiç görmemiştir. Yolu bilen anneleri ya da büyükanneleri bile değildir. Yönü nasıl bulduklarını kimse bilmiyor. Sanki yol, ince kanatlarının içine yazılmış gibi.
+
+[gorsel: a sea turtle swimming slowly in clear blue water | ara: sea turtle, turtle swimming, salmon jumping]
+[remotion: sayac deger=30 birim="yıl sonra" baslik="Eve dönüş" not="Doğdukları kumsalı yeniden bulurlar"]
+§58 / 100§ Deniz kaplumbağaları, doğdukları kumsalı yirmi otuz yıl sonra bile bulup, yumurtalarını oraya bırakmak için geri döner. Somonlar da doğdukları küçük dereye. Okyanusun ortasında, haritasız, bu kadar kesin bir yön duygusu nasıl mümkün? Cevabın bir kısmını biliyoruz. Ama tamamını değil. Okyanus ne kadar geniş olursa olsun, eve giden yol hep bulunuyor.
+
+[gorsel: white pigeons flying over rooftops at dawn | ara: pigeons flying, homing pigeons, dove flying]
+§59 / 100§ Bir güvercini evinden yüzlerce kilometre uzağa, hiç görmediği bir yere götürüp bıraksanız, birkaç saat içinde evine döner. Güneşi, kokuları, belki de Dünya'nın manyetik alanını kullandığı düşünülüyor. Ama bu harika yön bulma becerisinin tam sırrı hâlâ çözülemedi. Ve her seferinde, sabırla, kendi evine geri dönüyor.
+
+[gorsel: cave paintings on a rock wall lit by a flickering fire | ara: cave painting, prehistoric art, cave art]
+§60 / 100§ İnsanlar konuşmaya ne zaman başladı? Sözcükler fosil bırakmaz. Bir gün birkaç sesten, düşünceleri, hayalleri, geçmişi ve geleceği anlatabilen bir dil doğdu. Bu büyük sıçramanın ne zaman ve nasıl olduğu, insanlığın en eski gizemlerinden biri. Belki ilk sözcükler, bir ateşin başında, yıldızların altında söylendi.
+
+[SECTION 7: WHAT MAKES US HUMAN | chapter: Bizi İnsan Yapan Şeyler (Gizem 61-70) | id: gizem-insan | video_queries: campfire night, people laughing, music instruments, candle light, family warm, rain window, stars night | look: warm soft candle and fire light at night | ambient_audio: fireplace crackle]
+
+Şimdi kendimize dönüyoruz. Bizi insan yapan küçük ve tuhaf şeylere.
+
+[gorsel: friends laughing together around a warm campfire at night | ara: campfire friends, campfire night, people laughing]
+§61 / 100§ Gülmek, konuşmaktan çok daha eskidir. Maymunlar da oyun oynarken güler. Gülmenin bir zamanlar, korkma, tehlike yok diyen bir işaret olduğu düşünülüyor. Ama bir şakanın bizi neden kahkahaya boğduğunu, gülmenin neden bu kadar bulaşıcı olduğunu tam olarak bilmiyoruz. Bir ateşin başında paylaşılan bir kahkaha, belki de en eski şarkımız.
+
+[gorsel: an old violin resting on a wooden chair in soft light | ara: violin, music instrument, piano keys]
+§62 / 100§ Birkaç nota, tüylerimizi diken diken edebilir, gözlerimizi doldurabilir. Müzik yemek gibi bir ihtiyaç değil. Ama bilinen her insan topluluğu müzik yapmış. Müziğin bizi neden bu kadar derinden etkilediği, evrimin henüz çözemediğimiz sorularından biri. Belki ilk şarkılar da, bir ateşin başında, gecenin sessizliğinde söylendi.
+
+[gorsel: two hands holding each other gently in warm light | ara: holding hands, couple hands, love hands]
+§63 / 100§ Âşık olduğumuzda beynimizde bazı kimyasallar artar, kalbimiz hızlanır. Bunu ölçebiliyoruz. Ama birini neden sevdiğimizi, sevginin neden bu kadar güçlü bir bağ kurduğunu, kimya tek başına anlatamıyor. Aşk, bilimin hâlâ tam tarif edemediği bir duygu. Belki de bazı şeyler ölçülmek için değil, yaşanmak için var.
+
+[gorsel: a single tear running down a cheek in soft light | ara: tear, crying, tear drop]
+§64 / 100§ Pek çok hayvanın gözü yaşarır. Ama bildiğimiz kadarıyla duygulandığı için ağlayan tek canlı insan. Hüzünlendiğimizde de, çok mutlu olduğumuzda da ağlarız. Duygusal gözyaşlarının neden var olduğunu, bize ne kazandırdığını, bilim hâlâ tam olarak bilmiyor. Gözyaşı, bazen kelimelerin söyleyemediğini söyler.
+
+[gorsel: an old storyteller by a fire with listeners around, painting | ara: storytelling fire, ancient myth painting, campfire story]
+§65 / 100§ Birbirinden habersiz, okyanuslarla ayrılmış halklar, şaşırtıcı derecede benzer hikâyeler anlatmış. Büyük bir tufan, ilk insanlar, gökyüzündeki kahramanlar. Bu benzerlik ortak bir geçmişten mi geliyor, yoksa insan zihni her yerde aynı hikâyeleri mi kuruyor? Kesin cevap yok. Belki bütün insanlar, aynı gökyüzünün altında aynı rüyaları görüyor.
+
+[gorsel: a hand helping another hand climb up a rock | ara: helping hand, hands helping, teamwork]
+§66 / 100§ İnsanlar, hiç tanımadıkları, bir daha da görmeyecekleri birine yardım eder. Bir yabancıya yol gösterir, hiç tanımadığı birine kan bağışlar. Doğada bu kadar geniş bir iyilik çok nadirdir. İnsanın bu cömertliğinin nereden geldiği, hâlâ tartışılan bir soru. Belki de iyilik, insanın en eski ve en sessiz alışkanlığı.
+
+[gorsel: a sleepy cat yawning widely | ara: cat yawning, yawning, sleepy yawn]
+§67 / 100§ Biri esnediğinde, siz de esnemek istersiniz. Hatta şu anda, esneme kelimesini duyarken bile esneyebilirsiniz. Köpekler bile sahiplerinin esnemesine eşlik eder. Esnemenin neden bu kadar bulaşıcı olduğunu ve aslında ne işe yaradığını kimse tam olarak bilmiyor. Esneme, sanki bedenin uykuya hazırlandığını fısıldayan küçük bir işaret.
+
+[gorsel: a child looking up at the stars with wonder | ara: child stars, looking at stars, kid night sky]
+§68 / 100§ Bir çocuk, neden sorusunu günde yüzlerce kez sorar. İnsanlar, karnı tok ve güvende olduğu halde yıldızları, okyanusları, atomları merak eder. Merak, hayatta kalmak için gerekenin çok ötesine geçer. Bu bitmeyen öğrenme isteğinin kaynağı, hâlâ bir sır. Yıldızlara bakan ilk insanın hissettiği o hayret, hâlâ içimizde yaşıyor.
+
+[gorsel: a left hand writing with an old fountain pen on paper | ara: left hand writing, writing pen, handwriting]
+[remotion: karsilastirma baslik="Binlerce yıldır aynı oran" a="Sağ elini kullananlar" a_deger=90 a_metin="yaklaşık %90" b="Solaklar" b_deger=10 b_metin="yaklaşık %10"]
+§69 / 100§ İnsanların yaklaşık onda biri solaktır. Bu oran, binlerce yıllık mağara resimlerinde ve eski aletlerde de aşağı yukarı aynı. Neden çoğumuz sağ elimizi kullanıyoruz? Neden bazılarımız sol? Ve bu oran neden hep aynı kalıyor? Bilim insanları hâlâ cevap arıyor. Eller farklı olabilir, ama merak hep aynı.
+
+[gorsel: a glowing ball of light floating near the ground on a stormy night | ara: ball lightning, lightning storm night, glowing orb]
+§70 / 100§ Bazı fırtınalı gecelerde, havada süzülen parlak ışık topları görüldüğü anlatılır. Birkaç saniye asılı kalır, sonra kaybolurlar. Yüzyıllardır pek çok tanık var, ama bilim insanları onları çok nadir kaydedebildi. Top yıldırımın ne olduğu hâlâ çözülemedi. Sonra fırtına diner ve gece yeniden sessizliğe gömülür.
+
+[SECTION 8: SECRETS OF THE EARTH | chapter: Dünya'nın Sırları (Gizem 71-80) | id: gizem-dunya | video_queries: volcano, lava, earth from space, ocean waves night, glacier, aurora, earth core, moon surface | look: the earth in soft dark natural light | ambient_audio: soft wind]
+
+Ayaklarımızın altındaki dünyaya iniyoruz. Yanardağlara, okyanuslara ve derin buzullara.
+
+[gorsel: strange lights glowing in the sky above dark mountains at night | ara: lights in sky night, aurora mountains, night sky glow]
+§71 / 100§ Büyük depremlerden önce ya da deprem sırasında, gökyüzünde garip ışıklar görüldüğü anlatılır. Mavi, beyaz parıltılar. Bunlar artık kameralarla da kaydedildi. Ama yerin altındaki kayaların bu ışığı nasıl ürettiği tam olarak anlaşılmış değil. Yerin derinliklerinden yükselen sessiz bir uyarı gibi.
+
+[gorsel: a huge volcanic caldera filled with a calm lake | ara: volcano caldera, volcano crater lake, volcano]
+§72 / 100§ Dünya'nın bazı yerlerinde, altında dev magma odaları olan süper yanardağlar uyuyor. Uyandıklarında, bütün iklimi değiştirebilirler. Ama ne zaman uyanacaklarını, onları neyin uyandıracağını kimse bilmiyor. Belki yüz bin yıl daha uyuyacaklar. Şimdilik, göllerinin yüzeyi sakin ve durgun.
+
+[gorsel: earth from space with continents and clouds | ara: earth from space, planet earth, earth rotating]
+[remotion: sayac deger=4 birim="cm / yıl" baslik="Kıtaların hızı" not="Tırnaklarımızın uzadığı hız kadar"]
+§73 / 100§ Dünya'nın kabuğu, yavaşça hareket eden dev parçalara bölünmüştür. Kıtalar, tırnaklarımızın uzadığı hızla yer değiştirir. Bu hareket, yaşam için çok önemli. Ama bunun ne zaman başladığını ve neden yalnızca Dünya'da olduğunu, kardeş gezegenlerimizde olmadığını bilmiyoruz. Kıtalar, biz uyurken bile, çok yavaşça yol almaya devam ediyor.
+
+[gorsel: ocean waves rolling under a starry night sky | ara: ocean waves night, ocean night, sea waves]
+§74 / 100§ Okyanuslar, gezegenimizin yüzeyinin büyük kısmını kaplıyor. Ama bu su nereden geldi? Belki Dünya'nın içinden, yanardağlarla yüzeye çıktı. Belki de buzlu kuyruklu yıldızlar ve göktaşları getirdi. Belki ikisi birden. Suyun asıl kaynağı hâlâ tartışılıyor. Bir bardağın içindeki su, belki milyarlarca yıl önce uzaydan geldi.
+
+[gorsel: the moon surface lit softly with deep craters | ara: moon surface, moon craters, full moon]
+§75 / 100§ Ay'ın bize bakan yüzü, büyük ve karanlık düzlüklerle kaplıdır. Arka yüzü ise neredeyse tamamen kraterlerle dolu ve kabuğu çok daha kalın. Aynı küçük dünyanın iki yüzü neden bu kadar farklı? Bunun cevabı, Ay'ın doğuşunun gizli hikâyesinde saklı olabilir. Ay, bize hep aynı yüzünü gösteriyor ve diğerini sessizce saklıyor.
+
+[gorsel: glowing molten iron swirling deep inside the earth | ara: earth core, lava, molten metal]
+§76 / 100§ Dünya'nın derinliklerinde, erimiş demirden bir okyanus dönüyor. Bu dönüş, gezegenimizi saran görünmez bir kalkan, yani manyetik alanı üretiyor. Bu kalkan bizi uzaydan gelen ışınlardan korur. Ama bu dev dinamonun tam olarak nasıl çalıştığı hâlâ tam anlaşılamadı. Kuzey ışıkları, bu görünmez kalkanın gökyüzündeki sessiz dansıdır.
+
+[gorsel: green northern lights dancing over a snowy landscape | ara: northern lights, aurora borealis, aurora]
+§77 / 100§ Dünya'nın manyetik kuzeyi ve güneyi, geçmişte yüzlerce kez yer değiştirdi. Pusulalar, bir zamanlar güneyi gösteriyordu. Bu dönüşler birkaç bin yıl sürebiliyor. Ama ne zaman olacaklarını ve neden olduklarını kimse kesin olarak bilmiyor. Belki bir gün, pusulalar yeniden güneyi gösterecek.
+
+[gorsel: a huge glacier with ice cliffs under a pale sky | ara: glacier, ice age, ice cliffs]
+§78 / 100§ Dünya, son birkaç milyon yılda pek çok kez buzul çağına girdi ve çıktı. Dünya'nın Güneş çevresindeki yolundaki küçük değişimlerin bunu tetiklediği biliniyor. Ama bu küçük değişimlerin nasıl bu kadar büyük iklim dönüşümlerine yol açtığı hâlâ tam çözülemedi. Buzullar, binlerce yıl boyunca gelip gider, tıpkı yavaş bir nefes gibi.
+
+[gorsel: a fossil of an ancient creature in stone, soft light | ara: fossil, dinosaur fossil, ammonite fossil]
+[remotion: sayac deger=5 birim="büyük yok oluş" baslik="Hayat her seferinde döndü"]
+§79 / 100§ Dünya'da beş büyük yok oluş yaşandı. Bazılarında canlı türlerinin neredeyse tamamı kayboldu. Ama her seferinde, bazı küçük canlılar hayatta kaldı ve yeni bir dünya kurdu. Neden bazıları kurtuldu da diğerleri silindi? Bu sorunun tam cevabı hâlâ yok. Hayat, her seferinde yeniden filizlenmenin bir yolunu buldu.
+
+[gorsel: the rings of saturn glowing softly in deep space | ara: saturn rings, saturn, saturn planet]
+[remotion: sayac deger=100 birim="milyon yıl" baslik="Satürn'ün genç halkaları" not="Belki dinozorlar zamanında oluştular"]
+§80 / 100§ Satürn'ün halkaları, Güneş sistemindeki en güzel manzaralardan biri. Ama ölçümler bu halkaların şaşırtıcı derecede genç olabileceğini gösteriyor. Belki dinozorlar zamanında oluştular. Halkalar nasıl ve ne zaman doğdu? Bu soru hâlâ tartışılıyor. Belki bir gün, geldikleri gibi sessizce kaybolacaklar.
+
+[SECTION 9: PLANETS AND MOONS | chapter: Gezegenler ve Uydular (Gizem 81-90) | id: gizem-gezegenler | video_queries: uranus planet, venus planet, neptune, jupiter, europa moon, enceladus, titan moon, mars surface | look: a planet slowly turning in deep space | ambient_audio: soft cosmic drone]
+
+Dünya'dan ayrılıp, Güneş'in çevresinde dönen kardeş dünyalara doğru yavaşça uzaklaşıyoruz.
+
+[gorsel: the pale blue planet uranus tilted on its side | ara: uranus planet, uranus, ice giant]
+[remotion: sayac deger=42 birim="yıl" baslik="Uranüs'te bir kutup gecesi" not="Sonra kırk iki yıl boyunca güneş"]
+§81 / 100§ Uranüs, Güneş'in çevresinde yan yatmış bir şekilde döner, sanki bir top gibi yuvarlanarak ilerler. Bir kutbu kırk iki yıl boyunca güneş görür, sonra kırk iki yıl karanlıkta kalır. Gezegeni neyin devirdiği tam olarak bilinmiyor. Belki çok eski bir çarpışma. Mavi ve sakin, karanlığın içinde yavaşça yuvarlanıyor.
+
+[gorsel: the planet venus glowing yellow with thick clouds | ara: venus planet, venus, venus clouds]
+[remotion: karsilastirma baslik="Venüs'te gün yıldan uzun" a="Bir yıl" a_deger=225 a_metin="225 Dünya günü" b="Bir gün" b_deger=243 b_metin="243 Dünya günü"]
+§82 / 100§ Venüs, Güneş sistemindeki gezegenlerin çoğunun aksine ters yönde döner. Orada Güneş batıdan doğar, doğudan batar. Üstelik o kadar yavaş döner ki, bir günü bir yılından daha uzundur. Venüs'ün neden böyle döndüğü hâlâ bir sır. Orada tek bir gün, neredeyse bitmeyecekmiş gibi uzun sürüyor.
+
+[gorsel: the deep blue planet neptune with white streaks of clouds | ara: neptune planet, neptune, blue planet]
+[remotion: sayac deger=2000 birim="km/saat" baslik="Neptün'ün rüzgârları" not="Ses hızını bile geçer"]
+§83 / 100§ Neptün, Güneş'ten çok uzakta, çok soğuk bir dünyadır. Güneş ışığı orada çok zayıftır. Ama Güneş sistemindeki en hızlı rüzgârlar orada eser, ses hızını bile geçer. Bu kadar az enerjiyle bu kadar güçlü rüzgârların nasıl estiği tam olarak anlaşılamadı. Mavi ve karanlık bir dünyada, fırtınalar hiç dinmiyor.
+
+[gorsel: the great red spot storm on jupiter swirling | ara: jupiter great red spot, jupiter, jupiter planet]
+[remotion: karsilastirma baslik="Dünya'dan büyük bir fırtına" a="Dünya'nın çapı" a_deger=12742 a_metin="12.742 km" b="Büyük Kırmızı Leke" b_deger=14000 b_metin="yaklaşık 14.000 km" not="Ama yavaş yavaş küçülüyor."]
+§84 / 100§ Jüpiter'de, Dünya'dan bile büyük bir fırtına, en az birkaç yüz yıldır dönüyor. Ama son yıllarda yavaş yavaş küçülüyor. Bu dev fırtınanın nasıl bu kadar uzun süre yaşadığını ve bir gün tamamen kaybolup kaybolmayacağını bilmiyoruz. Dev bir göz gibi, yüzyıllardır uzaya bakıyor.
+
+[gorsel: a comet with a long glowing tail in a dark sky | ara: comet, comet tail, comet space]
+§85 / 100§ Güneş sisteminin en dış ucunda, milyarlarca buz parçasından oluşan devasa bir bulut olduğu düşünülüyor. Uzun kuyruklu yıldızların çoğu oradan geliyor. Ama o kadar uzak ve karanlık ki, o buluttan tek bir parçayı bile orada doğrudan göremedik. O bulut, Güneş sistemimizi uzaktan, görünmez bir kabuk gibi sarıyor.
+
+[gorsel: the icy cracked surface of a white moon with jupiter in the background | ara: europa moon, icy moon, jupiter moon]
+[remotion: karsilastirma baslik="Buzun altındaki deniz" a="Dünya'nın bütün okyanusları" a_deger=1 a_metin="1" b="Avrupa'nın gizli okyanusu" b_deger=2 b_metin="yaklaşık 2 katı"]
+§86 / 100§ Jüpiter'in uydusu Avrupa'nın buzdan kabuğunun altında, Dünya'daki bütün okyanuslardan daha fazla su olduğu düşünülüyor. Karanlık, tuzlu ve belki ılık bir okyanus. Bu gizli denizlerde yaşam olabilir mi? Bu, uzay araştırmalarının en heyecan verici sorularından biri. Buzun altında, karanlık sular sessizce dalgalanıyor.
+
+[gorsel: tall fountains of ice spraying from the south pole of a small icy moon | ara: enceladus geysers, enceladus, saturn moon]
+§87 / 100§ Satürn'ün küçük uydusu Enseladus'un güney kutbundan, uzaya doğru dev su fıskiyeleri püskürüyor. Bu su, buzun altındaki bir okyanustan geliyor. Bu kadar küçük bir uydunun içini neyin bu kadar sıcak tuttuğu, hâlâ tam çözülemedi. Uzayın soğuğunda, buzdan çiçekler gibi açılıyorlar.
+
+[gorsel: a hazy orange moon with dark lakes on its surface | ara: titan moon, titan, saturn moon titan]
+§88 / 100§ Satürn'ün en büyük uydusu Titan'da, gökten metan yağar. Metan nehirleri akar, metan gölleri dalgalanır. Ama Güneş ışığı metanı zamanla yok etmeliydi. O zaman Titan'ın havasındaki metan sürekli nereden geliyor? Bu sorunun cevabı henüz yok. Turuncu bir sisin altında, metan yağmurları yavaşça yağıyor.
+
+[gorsel: a dry red martian valley shaped by ancient rivers | ara: mars surface, mars, red planet]
+§89 / 100§ Mars'ta, çok eski nehir yatakları, göl kıyıları, hatta belki bir okyanusun izleri var. Bir zamanlar Mars mavi ve ılık bir dünyaydı. Bu suyun bir kısmının uzaya kaçtığını biliyoruz. Ama geri kalanına ne olduğu, hâlâ tam olarak bilinmiyor. Kızıl vadilerde, eski nehirlerin izleri hâlâ duruyor.
+
+[gorsel: a dark elongated rock tumbling through space | ara: asteroid, interstellar object, asteroid space]
+§90 / 100§ İki bin on yedi yılında, Güneş sistemimize yıldızlar arasından gelen, uzun ve tuhaf biçimli bir cisim girdi. Kuyruklu yıldız gibi buhar saçmıyordu, ama yine de beklenenden biraz daha hızlı uzaklaştı. Ne olduğunu tam anlayamadan, karanlığın içinde kayboldu gitti. Yıldızların arasına geri döndü ve bir daha hiç görülmeyecek.
+
+[SECTION 10: THE FOUNDATIONS OF REALITY | chapter: Gerçekliğin Temeli (Gizem 91-100) | id: gizem-gerceklik | video_queries: galaxy, stars, nebula, light particles, milky way night, deep space, universe | look: soft glowing galaxies and stars in deep calm space | ambient_audio: soft cosmic drone]
+
+Ve son durağımız, her şeyin en derin temeli. Gerçekliğin kendisi.
+
+[gorsel: soft glowing mathematical patterns in a spiral seashell | ara: nautilus shell, spiral shell, fibonacci spiral]
+§91 / 100§ İnsanlar, kâğıt üzerinde yalnızca merak için matematik geliştirir. Sonra yüzyıllar geçer ve o matematik, evrenin bir köşesini kusursuzca anlatır. Soyut sayılarımız neden evrene bu kadar iyi uyuyor? Bu soru, büyük düşünürleri bile hayrete düşürmüştür. Bir deniz kabuğunun sarmalında bile, aynı sayıların izi var.
+
+[gorsel: a beam of light crossing a dark space | ara: light beam, ray of light, light speed]
+§92 / 100§ Işığın hızı, kütleçekimin gücü, bir elektronun yükü. Evren birkaç temel sayı üzerine kurulu. Bu sayıları ölçebiliyoruz. Ama neden tam da bu değerlerde olduklarını, başka bir değer almalarını neyin engellediğini, hiç bilmiyoruz. Sanki evren, bu sayıları çok dikkatle seçmiş gibi.
+
+[gorsel: dice falling slowly through the dark | ara: dice rolling, dice slow motion, random]
+§93 / 100§ Bir zarı atmadan önce sonucu bilemeyiz, ama zarın her hareketi aslında bellidir. Atomların dünyasında ise bazı olaylar gerçekten rastgele görünüyor. Bu gerçek bir rastgelelik mi, yoksa henüz göremediğimiz gizli bir düzen mi var? Fizikçiler hâlâ tartışıyor. Belki de evren, kendi zarlarını sessizce atıyor.
+
+[gorsel: an old pocket watch resting on stones under the stars | ara: pocket watch, old clock, clock stars]
+§94 / 100§ Zaman gerçekten akıyor mu? Bazı fizikçiler, geçmişin, şimdinin ve geleceğin aynı anda var olduğunu, akışın yalnızca zihnimizde olduğunu düşünüyor. Bazıları ise zamanın gerçek ve temel olduğunu savunuyor. Zamanın ne olduğu, hâlâ cevapsız. Belki de yalnızca şu an var, bu sessiz gece gibi.
+
+[gorsel: two glowing clouds, one bright and one dark, meeting in space | ara: nebula, glowing cloud space, cosmic clouds]
+§95 / 100§ Her madde parçacığının, bir de aynadaki ikizi olan bir karşıt parçacığı var. Evrenin doğuşunda ikisinin eşit miktarda oluşması gerekirdi. Karşılaşsalar birbirlerini yok ederlerdi. Ama bir şekilde madde kazandı ve geriye yıldızlar, gezegenler ve biz kaldık. Bunun neden olduğunu bilmiyoruz. Biz, o çok eski zaferin sessiz mirasıyız.
+
+[gorsel: tiny glowing particles passing through a dark planet like ghosts | ara: neutrino, particles passing, ghost particles]
+[remotion: sayac deger=100 birim="trilyon / saniye" baslik="Hayalet parçacıklar" not="Şu anda vücudunuzdan geçen nötrinolar"]
+§96 / 100§ Şu anda, her saniye, vücudunuzun içinden trilyonlarca minicik parçacık geçiyor ve hiçbir şeye dokunmuyor. Bunlara hayalet parçacıklar deniyor. Çok çok hafifler, ama ağırlıklarının neden bu kadar küçük olduğunu ve tam olarak ne kadar olduğunu hâlâ bilmiyoruz. Hayaletler gibi, hiç iz bırakmadan, yıldızların arasına geçip gidiyorlar.
+
+[gorsel: a dark empty space with faint flickering points of light | ara: empty space, space dust, dark space particles]
+§97 / 100§ Boş uzay aslında tamamen boş değil. En boş yerde bile küçük bir enerji kıpırdanıyor. Fizikçiler bu enerjiyi hesapladığında, ölçtüklerinden inanılmaz büyük bir sayı buluyor. Hesap ile gerçek arasındaki bu dev fark, bilim tarihinin en büyük uyuşmazlıklarından biri. Belki de en büyük sır, hiçliğin tam içinde saklı.
+
+[gorsel: a glowing field of particles in deep space | ara: particles light, glowing particles, light field]
+§98 / 100§ Bir şeyin ağırlığı nereden gelir? Parçacıkların, evreni dolduran görünmez bir alanın içinde ilerlerken ağırlık kazandığı keşfedildi. Ama bu alanın kendisinin neden var olduğu ve neden parçacıklara farklı ağırlıklar verdiği, hâlâ açık bir soru. Görünmez bir okyanusta yüzer gibi, her şey bu alanın içinde ilerliyor.
+
+[gorsel: a quiet night sky full of stars over calm water | ara: starry sky water, night sky reflection, stars lake]
+§99 / 100§ Fizik yasaları her yerde aynı işler, burada da, en uzak galakside de. Ama bu yasalar neden var? Neden başka türlü değil de böyle yazılmışlar? Bilim, yasaların nasıl işlediğini açıklar. Ama onların kendi kökeni, belki de bilimin sorabileceği son soru. Belki de cevap, sorunun kendisinde saklı.
+
+[gorsel: a person silhouette sitting on a hill looking at the milky way | ara: person milky way, man looking at stars, stargazing]
+§100 / 100§ Ve son gizem, belki de en tuhafı. Bir parça yıldız tozundan oluşmuş küçük bir beyin, bütün evreni anlamaya çalışıyor. Yıldızlara bakıyor, atomları düşünüyor, sorular soruyor. Evren, kendini bizim gözlerimizle mi tanıyor? Bunu da bilmiyoruz. Belki de soru sormak, evrenin bize verdiği en güzel armağan.
+
+[gorsel: a calm night sky slowly filling with stars over a dark landscape | ara: night sky stars, starry night calm, milky way timelapse]
+Yüz gizem, yüz cevapsız soru. Belki bazılarının cevabını bir gün bulacağız. Belki bazıları hep sır olarak kalacak. Ama bilmemek de güzel bir şey. Merak etmeye, hayret etmeye yer bırakıyor.
+
+[gorsel: gentle stars and a soft moonlit sky fading into darkness | ara: moon night sky, stars fading, night calm]
+Şimdi gözlerinizi kapatın. Başınızın üstünde yıldızlar sessizce dönüyor. Evren, kendi sırlarını saklamaya devam ediyor. Siz de artık bu sessizliğe bırakabilirsiniz kendinizi. İyi geceler. Tatlı rüyalar.

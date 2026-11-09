@@ -81,9 +81,14 @@ def render_video_seg(src, dst, start, length, dim):
          "-vf", vf, *venc(16), str(dst)])
 
 
-def render_still_seg(src, dst, length, dim, variant, work):
+PARALLAX = [(1, 0), (-1, 0), (0, -1), (0.7, -0.7), (-0.7, -0.7), (0, 1)]
+PARALLAX_PX = 34        # how far the nearest part of a picture slides against the far part (pixels of 1920)
+
+
+def render_still_seg(src, dst, length, dim, variant, work, depth=None):
     """Slow 10% zoom (in or out) over a still, drawn with sub-pixel accuracy (OpenCV, bicubic).
-    FFmpeg's zoompan rounds the crop to whole pixels every frame, which makes slow zooms jitter."""
+    FFmpeg's zoompan rounds the crop to whole pixels every frame, which makes slow zooms jitter.
+    depth (kurgu: remotion): a depth map of the picture - near pixels also slide sideways against far ones (2.5D)."""
     import cv2
     import numpy as np
     W, H, Z = 1920, 1080, 0.10
@@ -106,6 +111,16 @@ def render_still_seg(src, dst, length, dim, variant, work):
     img = cv2.resize(img, (sw, sh), interpolation=cv2.INTER_AREA)
     n = max(1, frames(length))
     ax, ay = ANCHORS[variant % len(ANCHORS)]
+    dmap = None
+    if depth is not None and Path(depth).exists():
+        d = cv2.imdecode(np.fromfile(str(depth), np.uint8), cv2.IMREAD_UNCHANGED).astype(np.float32)
+        d = cv2.resize(d, (sw, sh), interpolation=cv2.INTER_CUBIC)
+        lo, hi = np.percentile(d, 8), np.percentile(d, 97)
+        if hi - lo > 1e-3:
+            d = np.clip((d - lo) / (hi - lo), 0, 1)
+            dmap = cv2.GaussianBlur(d, (0, 0), 3)          # soft edges: no hard cut-out look
+            pdx, pdy = PARALLAX[variant % len(PARALLAX)]
+            gu, gv = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
     vf = "setsar=1" + (dim_filter(src) if dim else "") + ",scale=out_range=tv,format=yuv420p"
     proc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
                              "-r", str(FPS), "-i", "-", "-frames:v", str(n), "-an", "-vf", vf, *venc(16), str(dst)],
@@ -118,7 +133,15 @@ def render_still_seg(src, dst, length, dim, variant, work):
             x0, y0 = (sw - cw) * ax, (sh - ch) * ay
             k = W / cw
             m = np.float32([[k, 0, -x0 * k], [0, k, -y0 * k]])
-            frame = cv2.warpAffine(img, m, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+            if dmap is None:
+                frame = cv2.warpAffine(img, m, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+            else:
+                # depth seen at each output pixel, then near pixels are fetched from further along the drift
+                dd = cv2.warpAffine(dmap, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+                s = PARALLAX_PX * (t - 0.5) * 2 * dd
+                mx = gu / k + x0 - s * pdx / k
+                my = gv / k + y0 - s * pdy / k
+                frame = cv2.remap(img, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
             proc.stdin.write(frame.tobytes())
     finally:
         proc.stdin.close()
@@ -353,14 +376,19 @@ def build_section(num, length, plan, work, a, fade_in=0.0, fade_out=0.0, marks=(
     sdir = work / "segs"
     sdir.mkdir(exist_ok=True)
     xfade = a.xfade
+    from . import kurgu
+    edit = kurgu.on(a)
+    depths = kurgu.depth_maps(sorted({c for c, _, _ in plan if c.suffix.lower() in IMG_EXT}), work) if edit else {}
     segs = []
     for n, (c, ss, d) in enumerate(plan):
         ext = d + (xfade if n < len(plan) - 1 else 0)   # extra time that the crossfade overlaps
         smooth = "smooth1" if c.suffix.lower() in IMG_EXT else ""      # (new still motion: old parts not reused)
+        if depths.get(c):
+            smooth += f"_d{kurgu.PARALLAX_KEY}"
         seg = sdir / f"seg_{short_hash(c, ss, ext, a.dim and dim_filter(c), n + num, smooth)}.mp4"
         if not seg.exists():
             if c.suffix.lower() in IMG_EXT:
-                render_still_seg(c, seg, ext, a.dim, n + num, work)
+                render_still_seg(c, seg, ext, a.dim, n + num, work, depth=depths.get(c))
             else:
                 render_video_seg(c, seg, ss, ext, a.dim)
         credit = burn_credit(c)
@@ -376,7 +404,16 @@ def build_section(num, length, plan, work, a, fade_in=0.0, fade_out=0.0, marks=(
             seg = cseg
         segs.append(seg)
 
-    out = work / "sections" / f"section_{num:02d}_{short_hash(*segs, length, xfade, a.crf, a.preset, fade_in, fade_out, a.bitrate, *marks)}.mp4"
+    cuts, acc = [], 0.0
+    for i in range(1, len(plan)):
+        acc += plan[i - 1][2]
+        cuts.append(acc + xfade / 2)                # middle of the crossfade
+    atm = leak = None
+    leaks = []
+    if edit:
+        atm, leak = kurgu.overlays(work)
+        leaks = kurgu.leak_times(cuts, marks, length) if leak else []
+    out = work / "sections" / f"section_{num:02d}_{short_hash(*segs, length, xfade, a.crf, a.preset, fade_in, fade_out, a.bitrate, *marks, atm or '', leak or '', *leaks)}.mp4"
     out.parent.mkdir(exist_ok=True)
     if out.exists():
         return out
@@ -390,6 +427,18 @@ def build_section(num, length, plan, work, a, fade_in=0.0, fade_out=0.0, marks=(
     else:
         graph.append("".join(f"[s{i}]" for i in range(len(segs))) + f"concat=n={len(segs)}:v=1:a=0[x0]")
         prev = "x0"
+    extra_in = []
+    if atm:                                         # dust + vignette over everything (a seamless loop)
+        extra_in += ["-stream_loop", "-1", "-i", str(atm)]
+        graph.append(f"[{len(segs)}:v]setpts=PTS-STARTPTS,fps={FPS}[atm];[{prev}][atm]overlay=shortest=1:format=auto[xa]")
+        prev = "xa"
+    for j, tl in enumerate(leaks):                  # warm light over the cut where a new fact begins
+        k = len(segs) + (1 if atm else 0) + j
+        st = max(0.0, tl - kurgu.LEAK_SECS / 2)
+        extra_in += ["-itsoffset", f"{st:.3f}", "-i", str(leak)]
+        graph.append(f"[{k}:v]fps={FPS}[lk{j}];[{prev}][lk{j}]overlay=eof_action=pass:format=auto:"
+                     f"enable='between(t,{st:.3f},{st + kurgu.LEAK_SECS:.3f})'[xl{j}]")
+        prev = f"xl{j}"
     fades = ""
     if fade_in:
         fades += f",fade=t=in:st=0:d={fade_in}"
@@ -408,6 +457,7 @@ def build_section(num, length, plan, work, a, fade_in=0.0, fade_out=0.0, marks=(
     cmd = ["ffmpeg", "-y"]
     for s in segs:
         cmd += ["-i", str(s)]
+    cmd += extra_in
     run(cmd + ["-filter_complex", ";".join(graph), "-map", "[v]", "-frames:v", str(frames(length)),
                *venc(a.crf, a.preset, a.bitrate), "-r", str(FPS),
                "-pix_fmt", "yuv420p", "-color_range", "tv", str(out)])
