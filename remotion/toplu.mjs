@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const jobs = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-const conc = Number(process.env.KURGU_CONC || 6);
+const conc = Number(process.env.KURGU_CONC || 4);
 
 const h = crypto.createHash('sha1');
 for (const f of fs.readdirSync(path.join(here, 'src')).sort()) h.update(fs.readFileSync(path.join(here, 'src', f)));

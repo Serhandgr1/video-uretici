@@ -429,13 +429,13 @@ def build_section(num, length, plan, work, a, fade_in=0.0, fade_out=0.0, marks=(
         prev = "x0"
     extra_in = []
     if atm:                                         # dust + vignette over everything (a seamless loop)
-        extra_in += ["-stream_loop", "-1", "-i", str(atm)]
+        extra_in += ["-threads", "2", "-stream_loop", "-1", "-i", str(atm)]    # (few decoder threads: memory)
         graph.append(f"[{len(segs)}:v]setpts=PTS-STARTPTS,fps={FPS}[atm];[{prev}][atm]overlay=shortest=1:format=auto[xa]")
         prev = "xa"
     for j, tl in enumerate(leaks):                  # warm light over the cut where a new fact begins
         k = len(segs) + (1 if atm else 0) + j
         st = max(0.0, tl - kurgu.LEAK_SECS / 2)
-        extra_in += ["-itsoffset", f"{st:.3f}", "-i", str(leak)]
+        extra_in += ["-threads", "1", "-itsoffset", f"{st:.3f}", "-i", str(leak)]
         graph.append(f"[{k}:v]fps={FPS}[lk{j}];[{prev}][lk{j}]overlay=eof_action=pass:format=auto:"
                      f"enable='between(t,{st:.3f},{st + kurgu.LEAK_SECS:.3f})'[xl{j}]")
         prev = f"xl{j}"
