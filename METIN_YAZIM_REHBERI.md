@@ -215,7 +215,7 @@ O ilk gece anneniz sizi kucağına alıp küçük pencerenin önüne götürüyo
 | `sayac` | Büyük sayı sıfırdan sayar | `deger`, `birim`, `on` (ön ek, ör. `%`), `ondalik`, `baslik`, `not` | Tek çarpıcı sayı: 13,8 milyar yıl, 690.000 km/saat |
 | `karsilastirma` | İki çubuk büyür | `a`, `a_deger`, `a_metin`, `b`, `b_deger`, `b_metin`, `log=evet` (çok farklı büyüklükler), `figur=evet`, `baslik`, `not` | İki değer kıyası |
 | `dalga` | Bir noktadan yayılan halkalar | `baslik`, `not`, `x`, `y` (0–1) | Titreşim, sinyal, bağlantı |
-| `karakter` | Yüzsüz, yuvarlak hatlı figür | `yas` (0–18), `hareket=dur/yuru/zipla/bak/el`, `kask=evet`, `ince=evet`, `konum=sol/orta/sag`, `boyut` | Hikâye videolarında kişi (Mars çocuğu). İnce çizgi "çöp adam" değil. |
+| `karakter` | Yüzsüz, tombul, tek renkli figür; arka plan bulanık ve koyu | `yas` (0–18), `hareket=dur/yuru/zipla/bak/el`, `kask=evet`, `ince=evet`, `konum=sol/orta/sag`, `boyut`, `renk=turuncu/mavi/altin/beyaz/yesil`, `etiket="..."`, `net=evet` (arka planı bulanıklaştırma) | Hikâye videolarında kişi (Mars çocuğu turuncu, Dünya'dakiler mavi). Örnek: `videolar\sablon_denemeigur_deneme.mp4` |
 | `yorunge` | İki gezegen yörüngede, aralarında çizgi | `baslik`, `not` | Mesafe, gecikme |
 | `baslik` | Ortada bölüm kartı | `baslik`, `ust` | Bölüm açılışı (az kullan) |
 | `boyut` | İki şekil gerçek oranında büyür | `a`, `a_deger`, `a_metin`, `b`, `b_deger`, `b_metin`, `alan=evet`, `stil` | Boyut kıyası: Kırmızı Leke ve Dünya |
