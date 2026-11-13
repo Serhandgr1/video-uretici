@@ -214,6 +214,7 @@ class Page:
             return {"error": f"Yapay zeka görsel aracı yüklenemedi: {e}"}
         if not ai_gorsel.available():
             return {"error": "Yapay zeka görsel aracı kurulu değil."}
+        ai_gorsel.use_style(getattr(self.ctx.get("a"), "category", None))     # this video's look, not Egypt's
         work = Path(ctx["work"])
         n = sum(1 for c in x["cards"] if c.name.startswith("ai_"))
         out = work / "footage" / f"ai_{mv.short_hash(ai_gorsel.STYLE, prompt, n)}.png"
@@ -246,6 +247,7 @@ class Page:
             return
         if not ai_gorsel.available():
             return
+        ai_gorsel.use_style(getattr(self.ctx.get("a"), "category", None))     # this video's look, not Egypt's
         work = Path(self.ctx["work"])
         items, where, skipped, capped = [], [], 0, 0
         for i, sl in enumerate(self.paras):

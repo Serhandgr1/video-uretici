@@ -35,9 +35,39 @@ UPSCALER = "RealESRGAN_x4plus.pth"   # BSD-3: free for commercial use; adds deta
 OUT_W, OUT_H = 3840, 2160            # stored size: what the montaj uses for photos (slow zoom stays sharp)
 W, H = 1024, 576             # drawn at this size (3x faster than 1344x768, same look), then upscaled to 4K
 STEPS = 3                   # schnell: 3 steps looked the same as 4 in the test, 25% faster
-# the same look for every picture of a video, so they read as one film
-STYLE = ("cinematic film still, photorealistic, ancient Egypt around 1300 BC, warm oil-lamp and golden hour light, "
-         "soft shadows, rich detail, shallow depth of field, muted earthy colours, no text, no letters, no watermark")
+# the same look for every picture of a video, so they read as one film. It depends on the video's category: until
+# 13 Nov one Egyptian look was used for EVERY video (the Mars test got oil lamps and a pyramid). [SETTINGS | ai_style:
+# ...] replaces it for one video.
+_END = "soft shadows, rich detail, shallow depth of field, no text, no letters, no watermark"
+STYLES = {
+    "egypt": "cinematic film still, photorealistic, ancient Egypt around 1300 BC, warm oil-lamp and golden hour light, "
+             "muted earthy colours, " + _END,
+    "ancient": "cinematic film still, photorealistic, the ancient world, warm oil-lamp and golden hour light, "
+               "muted earthy colours, " + _END,
+    "history": "cinematic film still, photorealistic, historical period scene, warm candle and window light, "
+               "muted natural colours, " + _END,
+    "sleep_space": "cinematic film still, photorealistic, science documentary, space exploration and other worlds, "
+                   "realistic modern spacesuits and habitats, soft natural light, muted rust red and deep blue colours, "
+                   + _END,
+    "nature": "cinematic nature documentary still, photorealistic, soft natural light, calm muted colours, " + _END,
+    "prehistory": "cinematic film still, photorealistic, the prehistoric Earth, soft natural light, misty atmosphere, "
+                  "muted earthy colours, " + _END,
+    "modern": "cinematic film still, photorealistic, present day, soft natural light, calm muted colours, " + _END,
+}
+STYLE = STYLES["egypt"]
+
+
+def use_style(category=None):
+    """Set the look for this video: [SETTINGS | ai_style: ...] if given, else the category's look."""
+    global STYLE
+    try:
+        from .metin import SETTINGS
+        custom = str(SETTINGS.get("ai_style") or "").strip()
+    except Exception:
+        custom = ""
+    STYLE = custom or STYLES.get(str(category or ""), "cinematic film still, photorealistic, soft natural light, "
+                                                       "calm muted colours, " + _END)
+    return STYLE
 BELOW_NORMAL = 0x00004000
 RESERVE_GB = 3              # video memory ComfyUI must leave free (the driver and Windows need room too)
 
