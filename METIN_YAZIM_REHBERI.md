@@ -231,7 +231,11 @@ Yeni şablonların örnekleri: `videolar\sablon_deneme\yeni_sablonlar.mp4`. Kod:
 
 ### 8.2 Ne kadar, nerede kullanılır? (kullanıcı geri bildirimleri)
 - **100 bilgi videosu:** sahne sadece sayı, oran ya da kıyas içeren bilgilerde; 100 bilgiden en fazla 30–40'ında.
-- **Hikâye videosu:** grafik çok az. Hikâyeyi `karakter` figürü taşır.
+- **Hikâye videosu:** grafik çok az. **Çizim figür (`karakter`) kullanılmaz**: kullanıcı 13 Kasım'da hikâyenin içinde "saçma" buldu.
+  - Kişiler (Mars çocuğu, aile) **yapay zekâ görselleriyle** gösterilir.
+  - Her sahnede aynı karakter tarifi: `a child in an orange jumpsuit ..., seen from behind, face not visible`.
+  - Metinde `people: crowd` olmalı, yoksa insan içeren görseller elenir.
+  - `karakter` sadece bilgi grafiklerinde düşünülebilir; karşılaştırma çubuklarının yanındaki küçük figürler (`figur=evet`) gibi.
 - **Aynı türü arka arkaya iki bilgide kullanma.** Bilim'de 31 sahnenin 28'i sayaç ya da çubuktu ve kullanıcı "hep aynı kalıp" dedi. Türleri dağıt, `stil` değiştir.
 - **Sahne yazısında "BİLGİ 12" yazma** (`ust=`). Sağ alttaki `12 / 100` sayacı zaten görünüyor.
 - **Sayılar doğru olmalı.** Grafik metindeki bilgiyi tekrar eder ya da doğru bir ek bilgi verir; uydurma sayı yok.
