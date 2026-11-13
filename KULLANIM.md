@@ -141,7 +141,7 @@ Komuttan sonra yazılır, örnek: `montaj.bat metin.txt --sections 1`. Aynı aya
 | `--no-final-check` | Son kontrolü atla (hızlı deneme) |
 | `--check-voice` | Sadece telaffuz raporu |
 | `--fix-voice` | Telaffuz sorunlarını bulup `telaffuz.txt`'ye ekler |
-| `--no-voice-check` | Telaffuz kontrolünü atla |
+| `--no-voice-check` | Telaffuz kontrolünü atla (tek seferde yapılmış bir videoyu yeniden montajlarken onaylı sesin yeniden okunmaması için) |
 | `--keep-work` | Montajdan sonra `work\` temizlenmesin |
 | `--category history` | Kategoriyi zorla |
 | `--out dosya.mp4` | Çıktı adı |
@@ -214,6 +214,7 @@ Komuttan sonra yazılır, örnek: `montaj.bat metin.txt --sections 1`. Aynı aya
 | Sesin hepsi yeniden okunuyor (çok uzun sürüyor) | Cümle önbelleği silinmiş ya da referans değişmiş | Bitmiş videonun sesi lazımsa `--ses-hazir videolar\<ad>` kullan |
 | `--ses-hazir`: "paragraph pauses ... not used" | Metnin paragraf sayısı sesle tutmuyor | Metni sesin okunduğu hâline döndür. Program hiçbir şeyi yeniden okutmadan durur. |
 | Yanlış okunan kelime | Klon ses | Kelimeyi metinde değiştir → `seslendir.bat`. Kendi kulağınla dinle; Whisper raporu yanılabilir. |
+| Montaj sırasında "your voice: N paragraph(s) ... again" yazıyor, onayladığın ses yeniden okunuyor | Video `video_yap.bat` / `onayli_video_yap.bat` ile tek seferde yapılmıştı; ses ayrı adım olmadığı için montaj telaffuz kontrolünü bir kez daha yapıyor | Yeniden montajda `montaj.bat metin.txt --no-voice-check`. `onayli_paket_yap.bat` ya da `seslendir.bat` → `montaj.bat` yolunda bu olmaz. |
 | Videoda istenmeyen görüntü (UFO, yazı, modern araç) | Stok klip | Adını `blocklist.txt`'ye yaz, istersen `[SETTINGS] not_look`'a ekle → `montaj.bat` |
 | Bir paragrafta aynı klip tekrar tekrar dönüyor | O paragrafa az görüntü seçilmiş | Onay sayfasında o paragrafa görsel ekle ("Paragrafa ata" / "Bu paragraf için bul" / "Yapay zeka ile üret") |
 | Remotion sahnesi çıkmadı, paragraf normal görüntüyle geldi | Remotion hata verdi (log'da `remotion: FAILED`) ya da `[remotion:]` yazımı yanlış (`unknown scene`) | Yazımı kontrol et; `cd remotion && npm install`; tekrar `montaj.bat` |
