@@ -1,5 +1,5 @@
 MARS'TA DOĞAN İLK ÇOCUK DÜNYA'YI NEDEN HİÇ GÖREMEYECEK?
-(Uyku dostu seslendirme. Uzay serisi, hikâye anlatımı, ikinci tekil değil siz diliyle. Yaklaşık 32 dakika, yaklaşık 3300 kelime. Seslendirme için: sayılar yazıyla, üç nokta yok, az virgül, kısa tekrar kelime yok. Girişte karşılama yok: ilk cümleden hikâyeye giriyoruz, abone ve yorum cümlesi ikinci bölümün başında. Kapanışta özet yok. Görseller: NASA Mars fotoğrafları öncelikli, çocuk ve üs sahneleri telifsiz yapay zekâ canlandırması. Remotion: grafik az, hikâyeyi yüzsüz çocuk figürü taşıyor. Bilimsel olarak bilinmeyen yerler bilinmiyor diye söyleniyor.)
+(Uyku dostu seslendirme. Uzay serisi, hikâye anlatımı, ikinci tekil değil siz diliyle. Yaklaşık 32 dakika, yaklaşık 3300 kelime. Seslendirme için: sayılar yazıyla, üç nokta yok, az virgül, kısa tekrar kelime yok. Girişte karşılama yok: ilk cümleden hikâyeye giriyoruz, abone ve yorum cümlesi ikinci bölümün başında. Kapanışta özet yok. Görseller: NASA Mars fotoğrafları öncelikli, çocuk ve üs sahneleri telifsiz yapay zekâ canlandırması. Remotion: grafik az. Çocuk ve aile yapay zekâ görselleriyle, her sahnede aynı tarif: turuncu tulum/uzay giysisi, arkadan, yüzü görünmüyor. Bilimsel olarak bilinmeyen yerler bilinmiyor diye söyleniyor.)
 
 [PAKET baslik: Mars'ta Doğan İlk Çocuk Dünya'yı Neden Hiç Göremeyecek? | Uyurken Dinle Uzay Belgeseli 🌙]
 [PAKET kapak: Asla / Dönemez]
@@ -11,15 +11,14 @@ MARS'TA DOĞAN İLK ÇOCUK DÜNYA'YI NEDEN HİÇ GÖREMEYECEK?
 [PAKET etiketler: mars, mars'ta yaşam, mars kolonisi, marsta doğan çocuk, uzay belgeseli, mars belgeseli, kızıl gezegen, astronot, uzayda yaşam, uyku için, uyurken dinle, derin uyku, rahatlatıcı, sakinleştirici anlatım, uzay, bilim, derin zaman]
 [PAKET yorum: Mars'ta doğmuş olsaydınız Dünya'ya dönmeyi dener miydiniz, yoksa kızıl gökyüzünün altında mı kalırdınız? 🌙]
 
-[SETTINGS | category: sleep_space | source: nasa,esa,pixabay,images | look: the red dusty surface of Mars under a pale sky, a small glowing habitat dome on Mars, calm cinematic light | not_look: cities, cars, text, diagrams, cartoon, bright neon colors, low quality, ufo, flying saucer, alien, monster, explosion, apocalypse, weapons | max_stills: 6 | mix_stills: yes | max_brightness: 130 | max_highlights: 250 | tts: yerel]
+[SETTINGS | category: sleep_space | source: nasa,esa,pixabay,images | look: the red dusty surface of Mars under a pale sky, a child in an orange spacesuit on Mars seen from behind, a small glowing habitat dome on Mars, calm cinematic light | not_look: cities, cars, text, diagrams, cartoon, bright neon colors, low quality, ufo, flying saucer, alien, monster, explosion, apocalypse, weapons | max_stills: 6 | mix_stills: yes | max_brightness: 130 | max_highlights: 250 | people: crowd | tts: yerel]
 
 [SECTION 1: THE FIRST BREATH | chapter: İlk Nefes | id: mars-dogum | video_queries: mars surface, mars landscape, mars rover panorama, mars sunrise, mars habitat, mars base | look: a small glowing habitat dome on the red plains of Mars at dawn | ambient_audio: soft cosmic drone]
 
 [gorsel: a small glowing habitat dome alone on the red plains of Mars at dawn | ara: mars habitat, mars base, mars colony]
 Bir gün Mars'ta bir bebek doğacak. Gözlerini açtığında göreceği ilk ışık kızıl bir çölün üstünden süzülen soluk bir güneş ışığı olacak. Ona Dünya'yı anlatacaklar. Denizleri, yağmuru, ağaçları anlatacaklar. Ama o Dünya'yı yalnızca gece gökyüzünde parlayan küçük mavi bir yıldız olarak tanıyacak. Bu gece o çocuğun yerine geçeceğiz. Mars'ta doğup büyümenin nasıl bir şey olacağını ve neden belki de hiçbir zaman Dünya'ya dönemeyeceğini yavaş yavaş dinleyeceğiz.
 
-[gorsel: two astronauts in white suits standing near a habitat on Mars, seen from behind | ara: astronauts mars, mars mission astronauts, mars spacesuit]
-[remotion: karakter yas=34 kask=evet konum=sag hareket=dur]
+[gorsel: two astronauts in white spacesuits with orange stripes standing beside a glowing habitat dome on Mars at dawn, seen from behind, faces not visible | ara: astronauts mars, mars mission astronauts, mars spacesuit]
 Sizin hikâyeniz doğmadan çok önce başlıyor. Anneniz ve babanız Dünya'da seçilmiş iki astronot. Yıllarca eğitim aldılar. Sonra küçük bir kapsülün içinde yaklaşık yedi ay boyunca karanlıkta yol aldılar. Pencereden baktıklarında Dünya her gün biraz daha küçüldü. Sonunda bir mavi noktaya, ardından sıradan bir yıldıza dönüştü. Mars'a indiklerinde yanlarında kurdukları üs vardı ve bir de içlerinde taşıdıkları bir umut.
 
 [gorsel: the interior of a cozy habitat module on Mars with soft warm lights and a small bed | ara: space station interior, habitat interior, spacecraft cabin]
@@ -34,7 +33,7 @@ Doğduğunuz gün dışarıda hava eksi altmış derece civarında. Gökyüzü m
 [gorsel: the earth as a tiny bright dot in the night sky of Mars above the horizon | ara: earth from mars, earth seen from mars, mars night sky]
 O ilk gece anneniz sizi kucağına alıp küçük pencerenin önüne götürüyor. Güneş batmış. Ufkun hemen üstünde parlak bir yıldız var. Diğerlerinden biraz daha parlak ve hafifçe mavimsi. Anneniz o yıldızı gösterip size fısıldıyor. Orası bizim geldiğimiz yer, diyor. Siz henüz bir şey anlamıyorsunuz. Sadece ışığa bakıyorsunuz. Bu, Dünya'yı ilk görüşünüz. Belki de onu göreceğiniz tek biçim bu olacak.
 
-[gorsel: a faceless baby figure wrapped in a soft blanket inside a dim habitat | ara: baby blanket, newborn sleeping, baby night light]
+[gorsel: a newborn baby wrapped in a soft orange blanket in a dim warm habitat, seen from above, face hidden in the blanket | ara: baby blanket, newborn sleeping, baby night light]
 Dünya'daki milyarlarca insan doğduğunuz haberini dakikalar sonra öğreniyor. Haber ışık hızında yol alıyor ama yine de geç kalıyor. Siz çoktan uyumuş oluyorsunuz. Uzak bir gezegende insanlar ekranlarının başında sizin ilk fotoğrafınıza bakıyor. Küçük bir yüz, sıkıca kapalı iki göz, battaniyeye sarılmış minik bir beden. İnsanlık tarihinde ilk kez bir çocuk Dünya'nın dışında doğmuş. Siz ise bundan habersiz derin bir uykudasınız.
 
 [SECTION 2: A BABY ON A LIGHTER WORLD | chapter: Hafif Bir Dünyada Büyümek | id: mars-bebek | video_queries: mars surface, mars landscape, mars dunes, mars crater, mars rover tracks, mars horizon | look: soft red dunes of Mars under a hazy sky | ambient_audio: soft cosmic drone]
@@ -42,12 +41,11 @@ Dünya'daki milyarlarca insan doğduğunuz haberini dakikalar sonra öğreniyor.
 [gorsel: soft red dunes on Mars under a hazy pale sky | ara: mars dunes, mars sand dunes, mars landscape]
 Bu tür sakin yolculukları seviyorsanız kanala abone olabilirsiniz. Bu gece bizi nereden dinlediğinizi de yorumlara yazabilirsiniz. Sabah hepsini okuyacağım. Şimdi kızıl gezegene, büyümekte olan o küçük bebeğe geri dönelim.
 
-[gorsel: a small faceless child figure taking first steps inside a habitat on Mars | ara: mars habitat interior, space station interior, habitat module]
+[gorsel: a toddler in a small orange jumpsuit taking first steps inside a softly lit Mars habitat, seen from behind, face not visible | ara: mars habitat interior, space station interior, habitat module]
 [remotion: karsilastirma ust="YER ÇEKİMİ" a="Dünya'da otuz kilogramlık bir çocuk" a_deger=30 a_metin="30 kg" b="Mars'ta aynı çocuk" b_deger=11.4 b_metin="yaklaşık 11 kg hisseder" figur=evet]
 Mars'ın yer çekimi Dünya'nınkinin yaklaşık üçte biri kadar. Daha doğrusu yüzde otuz sekizi. Bu, Dünya'da otuz kilo gelen bir çocuğun Mars'ta kendini on bir kilo kadar hissetmesi demek. Siz emeklemeye başladığınızda bunun farkında değilsiniz. Çünkü başka bir dünya tanımıyorsunuz. Ama anneniz ve babanız fark ediyor. Sizi kucaklarına aldıklarında neredeyse bir yastık kadar hafifsiniz.
 
-[gorsel: a child figure jumping softly in low gravity inside a Mars base | ara: low gravity, astronaut jumping, moon jump]
-[remotion: karakter yas=2 hareket=zipla konum=orta]
+[gorsel: a toddler in a small orange jumpsuit in a slow floating low-gravity jump inside a warm softly lit Mars habitat, seen from behind, face not visible | ara: low gravity, astronaut jumping, moon jump]
 İlk adımlarınızı attığınız gün düşüyorsunuz. Ama Dünya'daki bir bebek gibi değil. Mars'ta düşmek yavaştır. Yere doğru süzülür gibi inersiniz ve canınız pek yanmaz. Belki bu yüzden daha cesur bir çocuk oluyorsunuz. Zıplamayı yürümekten önce öğreniyorsunuz. Her zıplayışta biraz daha yükseğe çıkıyor ve biraz daha uzun süre havada kalıyorsunuz. Bu sizin için oyunun ta kendisi.
 
 [gorsel: a red Martian plain stretching to the horizon under a hazy sky | ara: mars plain, mars horizon, mars landscape panorama]
@@ -59,7 +57,7 @@ Dünya'da bir bebeğin kemikleri ve kasları her gün yer çekimine karşı çal
 [gorsel: the two tiny moons of Mars in the night sky above the red horizon | ara: phobos deimos, mars moons, phobos]
 Geceleri pencerenin önünde oturup gökyüzüne bakmayı seviyorsunuz. Mars'ın iki küçük ayı var. Fobos ve Deymos. Bunlar Dünya'nın ayı gibi büyük ve yuvarlak değil. Uzayda yüzen iki patates gibi şekilsiz kayalar. Fobos o kadar hızlı döner ki bir gün içinde gökyüzünü iki kez geçer. Üstelik batıdan doğar ve doğuda batar. Siz büyürken bunun tuhaf olduğunu hiç düşünmüyorsunuz. Sizin için aylar zaten böyle davranır.
 
-[gorsel: a mother and a small child figure silhouetted by a habitat window on Mars | ara: habitat window, mother child silhouette, window light]
+[gorsel: a mother and a small child in an orange jumpsuit silhouetted against a round habitat window on Mars, seen from behind, faces not visible | ara: habitat window, mother child silhouette, window light]
 İlk kelimeniz anne değil belki de ışık oluyor. Çünkü her akşam pencereye gidip o parlak noktayı göstermek istiyorsunuz. Anneniz size Dünya'dan gelen eski şarkıları söylüyor. Kendi annesinin ona söylediği ninnileri. O şarkıların içinde rüzgârlı tepeler, akan dereler, uçan kuşlar var. Siz hiç kuş görmediniz. Ama sesini taklit etmeyi öğreniyorsunuz. Kuşların sizin için gökyüzünde şarkı söyleyen küçük ışıklar olduğunu sanıyorsunuz.
 
 [gorsel: soft light falling on a small sleeping corner inside a Mars habitat | ara: habitat interior night, space station sleeping, cabin night light]
@@ -97,8 +95,7 @@ Geceler ise çok berrak. Mars'ın ince havası yıldız ışığını pek bozmaz
 [gorsel: green plants growing under soft pink lights inside a greenhouse on Mars | ara: space greenhouse, hydroponics, plants under led lights]
 Üssün en sevdiğiniz yeri sera. Burada sıra sıra yeşil yapraklar büyüyor. Marul, patates, fasulye, domates. Bitkiler toprakta değil ince borular içinde akan sulu bir karışımda büyüyor. Pembe ve mor ışıklar altında parlıyorlar. Bu yeşillik sizin bildiğiniz tek orman. Yapraklara dokunmak, kokularını içinize çekmek size çok huzur veriyor.
 
-[gorsel: a child figure standing among green plants in a greenhouse on Mars | ara: greenhouse plants, indoor garden, plants growing]
-[remotion: karakter yas=6 hareket=bak konum=sol]
+[gorsel: a young child in an orange jumpsuit standing among green plants under soft pink grow lights in a Mars greenhouse, seen from behind, face not visible | ara: greenhouse plants, indoor garden, plants growing]
 Su da burada çok değerli. Mars'ın kutuplarında ve toprağın altında bol miktarda buz var. Üsteki makineler bu buzu eritiyor ve temizliyor. Kullanılan her damla yeniden toplanıyor, süzülüyor ve tekrar içiliyor. Siz bir musluğu açık bırakmanın ne demek olduğunu hiç bilmiyorsunuz. Her damlanın bir hikâyesi var ve hepsi bir döngünün içinde dönüp duruyor.
 
 [gorsel: the polar ice cap of Mars seen from orbit, white swirls on red ground | ara: mars polar ice cap, mars ice, mars north pole]
@@ -110,7 +107,7 @@ Mars'ın Dünya gibi koruyucu bir manyetik kalkanı yok. Havası da çok ince. B
 [gorsel: a calm view of a red Martian valley under soft light | ara: mars valley, mars canyon, valles marineris]
 Okulunuz bir ekran. Öğretmenleriniz Dünya'da. Ama onlarla canlı konuşamıyorsunuz. Işık bile Dünya'dan Mars'a gelene kadar dört ile yirmi dört dakika arasında yol alıyor. Bu yüzden dersler önceden kaydedilip gönderiliyor. Bir soru sorduğunuzda cevabı ertesi gün geliyor. Bu size garip gelmiyor. Sizin için bilgi her zaman biraz gecikmeli gelir.
 
-[gorsel: a child figure sitting quietly by a small window looking at the red landscape | ara: window view mars, habitat window, looking out window]
+[gorsel: a child in an orange jumpsuit sitting quietly by a small round window looking out at the red Martian landscape, seen from behind, face not visible | ara: window view mars, habitat window, looking out window]
 Bu küçük dünyada çok az insan var. Belki birkaç aile. Belki on, belki yirmi kişi. Herkes herkesi tanıyor. Sizin arkadaşlarınız da bu küçük topluluğun çocukları. Ya da hiç arkadaşınız yok ve en yakın dostlarınız yetişkinler. Kalabalık nedir bilmiyorsunuz. Bir şehrin sesini, bir pazarın uğultusunu, bir stadyumun coşkusunu yalnızca videolardan tanıyorsunuz.
 
 [gorsel: a simple warm meal on a table inside a space habitat | ara: space food, astronaut meal, food in space station]
@@ -124,8 +121,7 @@ Gece olunca üssün koridorlarında ışıklar kısılıyor. Yalnızca yerdeki i
 [gorsel: an astronaut exercising on a treadmill with straps inside a space station | ara: astronaut treadmill, space station exercise, astronaut exercise]
 Yıllar geçiyor ve siz büyüyorsunuz. Ama bedeniniz Dünya'daki bir çocuğun bedeni gibi büyümüyor. Bunu kesin olarak bilemeyiz ama bildiğimiz şeyler bize bir yön gösteriyor. Uzay istasyonunda aylar geçiren astronotlar her ay kemik kütlelerinin bir kısmını kaybediyor. Kasları zayıflıyor. Dünya'ya döndüklerinde haftalarca yeniden yürümeyi öğreniyorlar.
 
-[gorsel: a tall thin faceless figure standing on the Martian plain at sunset | ara: mars sunset, mars horizon, mars landscape]
-[remotion: karakter yas=14 ince=evet hareket=yuru konum=orta]
+[gorsel: a tall slender teenager in an orange jumpsuit standing alone on the red Martian plain at sunset with a long shadow, seen from behind, face not visible | ara: mars sunset, mars horizon, mars landscape]
 Mars'ta büyüyen bir çocuğun daha uzun boylu olabileceği düşünülüyor. Omurgayı sıkıştıran yük daha hafif olduğu için. Uzaydaki astronotlar da birkaç santim uzar. Bacaklarınız uzun ve ince. Kemikleriniz daha hafif, belki daha kırılgan. Mars'ta bu bir sorun değil. Burada hafif bir beden tam olması gereken beden.
 
 [gorsel: a quiet red Martian landscape with distant hills under a pale sky | ara: mars hills, mars landscape, mars mountains]
@@ -140,13 +136,12 @@ Gözleriniz de başka bir ışığa alışmış. Loş, karamel rengi bir gökyü
 [gorsel: an astronaut floating inside a space station looking out of a window at earth | ara: astronaut window earth, iss cupola, astronaut space station]
 Dünya'daki doktorlar sizi ekranlardan dikkatle izliyor. Her ay boyunuz ölçülüyor. Kemiklerinizin fotoğrafları çekiliyor. Kalbinizin sesi kaydedilip Dünya'ya gönderiliyor. Siz bütün bunlara alışkınsınız. Kendinizi biraz bir bilim deneyi gibi hissettiğiniz günler oluyor. Ama aslında siz bir deney değil, bir öncüsünüz. Sizden sonra gelecek her Mars çocuğu sizin sayenizde daha sağlıklı büyüyecek.
 
-[gorsel: a teenager figure standing alone on a ridge on Mars looking at a wide valley | ara: mars ridge, mars valley view, mars landscape]
+[gorsel: a teenager in an orange jumpsuit standing alone on a ridge on Mars looking at a wide valley, seen from behind, face not visible | ara: mars ridge, mars valley view, mars landscape]
 Bir gün aynaya bakıp kendinizi Dünya'dan gelen eski fotoğraflardaki çocuklarla karşılaştırıyorsunuz. Onlar sizden daha kısa ve daha tıknaz. Omuzları daha geniş. Siz uzun ve narinsiniz. İlk kez farklı olduğunuzu düşünüyorsunuz. Bu düşünce önce sizi biraz korkutuyor. Sonra yavaş yavaş bir gurura dönüşüyor. Siz bu gezegenin ilk çocuğusunuz. Bedeniniz onun şeklini taşıyor.
 
 [SECTION 6: OUTSIDE | chapter: Dışarısı | id: mars-disari | video_queries: olympus mons, mars dust storm, mars crater, valles marineris, mars rover, mars dust devil | look: the vast slopes of a giant volcano on Mars rising above the plains | ambient_audio: soft cosmic drone]
 
-[gorsel: a small faceless figure in a white spacesuit stepping out onto red ground | ara: mars spacesuit, astronaut mars surface, astronaut walking]
-[remotion: karakter yas=12 kask=evet hareket=yuru konum=sag]
+[gorsel: a child in a small orange spacesuit with a white helmet stepping out of an airlock door onto red Martian ground, seen from behind | ara: mars spacesuit, astronaut mars surface, astronaut walking]
 Sonunda bir gün size kendi uzay giysiniz veriliyor. Büyüklerinizinkinden daha küçük ama aynı kalın kumaştan. Kaskı taktığınızda kendi nefesinizin sesini duyuyorsunuz. Hava kilidinin kapısı yavaşça açılıyor. Önünüzde ilk kez camın arkasından değil doğrudan Mars uzanıyor. İlk adımınızı atıyorsunuz. Toprak yumuşak ve tozlu. Botunuzun izi kızıl kumda belirgin biçimde kalıyor.
 
 [gorsel: Mars surface sounds, a rover on a rocky plain with wind blowing dust | ara: perseverance rover, mars rover, mars wind]
@@ -185,8 +180,7 @@ Her yirmi altı ayda bir Dünya ile Mars birbirine en yakın noktaya geliyor. Bu
 [gorsel: ocean waves rolling softly on a beach at sunset | ara: ocean waves, sea waves beach, calm ocean]
 Deniz. Bu kelime sizin için en büyük gizem. Ufka kadar uzanan, hiç durmadan hareket eden mavi bir su. Videolarda dalgaların kıyıya gelip çekilmesini izliyorsunuz. Hiç bitmeyen, sakin bir nefes gibi. Mars'ta bir zamanlar da denizler olduğunu öğreniyorsunuz. Milyarlarca yıl önce. Kuru vadilerde eski nehirlerin izlerini görüyorsunuz. Sizin gezegeninizin de bir zamanlar mavi olduğunu düşünmek size tuhaf bir teselli veriyor.
 
-[gorsel: dry ancient river channels carved into the surface of Mars seen from orbit | ara: mars river delta, mars ancient river, jezero crater]
-[remotion: karakter yas=16 hareket=bak konum=sol]
+[gorsel: a teenager in an orange jumpsuit looking out over dry ancient river valleys on Mars at dusk, seen from behind, face not visible | ara: mars river delta, mars ancient river, jezero crater]
 Yaşınız büyüdükçe içinizde bir soru büyüyor. Bir gün oraya gidebilecek miyim? Denizi görebilecek miyim? Yağmurun altında durabilecek miyim? Büyükannemi bir kez olsun kucaklayabilecek miyim? Anneniz bu soruları duyduğunda bir süre susuyor. Sonra size dürüstçe cevap veriyor. Bu sorunun cevabı kolay değil, diyor.
 
 [gorsel: a forest of tall green trees with sunlight shining through leaves | ara: forest sunlight, green forest, trees sunlight]
@@ -200,7 +194,7 @@ Mavi gökyüzü de sizin için bir hayal. Büyükleriniz Dünya'da gökyüzünü
 [gorsel: a calm red Martian plain at dusk with the first stars appearing | ara: mars dusk, mars twilight, mars night]
 Dünya'ya gitmek için önce Mars'tan kalkmak gerekiyor. Sonra aylarca uzayda yol almak. Bu kısım zor ama mümkün. Asıl zor olan varmak. Çünkü Dünya'da sizi bekleyen şey bir yolculuk değil bir yük. Dünya'nın yer çekimi Mars'ınkinin iki buçuk katından fazla. Bedeniniz bütün hayatı boyunca bu yükü hiç taşımadı.
 
-[gorsel: a tall thin faceless figure kneeling under heavy gravity on green grass | ara: earth grass field, green meadow, grass field morning]
+[gorsel: a tall slender young person in an orange jumpsuit kneeling on green grass on Earth, struggling under heavy gravity, seen from behind, face not visible | ara: earth grass field, green meadow, grass field morning]
 [remotion: karsilastirma ust="DÜNYA'DA AYNI BEDEN" a="Mars'ta hissettiğiniz ağırlık" a_deger=23 a_metin="23 kg" b="Dünya'da hissedeceğiniz ağırlık" b_deger=60 b_metin="60 kg" figur=evet]
 Mars'ta yirmi üç kilo hissettiğiniz bedeniniz Dünya'ya indiği anda altmış kilo gelecek. Sanki bir gecede sırtınıza iki kat daha ağır bir yük bağlanmış gibi. İnce kemikleriniz bu ağırlığı taşımakta zorlanacak. Kaslarınız ayakta durmaya yetmeyebilir. Uzun süre uzayda kalıp dönen astronotlar ilk günlerde yürüyemez. Ama onlar Dünya'da doğup büyümüştür. Bedenleri Dünya'yı hatırlar. Sizin bedeniniz ise hiçbir şey hatırlamıyor.
 
@@ -213,8 +207,7 @@ Bir de görünmeyen bir tehlike var. Dünya'nın havası, toprağı ve insanlar�
 [gorsel: the earth shining as a bright blue evening star above the horizon of Mars, the moon a fainter dot beside it | ara: earth from mars, earth evening star mars, curiosity earth]
 İşte bu yüzden Mars'ta doğan ilk çocuk Dünya'yı belki de hiç ayaklarının altında hissedemeyecek. Onu yalnızca bir ışık olarak tanıyacak. Bu söylediğim de bir hayal değil. Mars'taki bir robot araç bir akşam gökyüzüne döndü ve Dünya'yı fotoğrafladı. Ufkun hemen üstünde küçük ve parlak bir nokta. Yanında daha da küçük bir ışık. Ay. Bütün insanlık, bütün denizler, bütün yağmurlar o tek noktanın içindeydi.
 
-[gorsel: a faceless child figure sitting on a hill on Mars looking at a bright star in the twilight sky | ara: mars twilight, mars night sky, mars stars]
-[remotion: karakter yas=18 hareket=bak konum=sol]
+[gorsel: a teenager in an orange jumpsuit sitting on a hill on Mars looking up at a bright blue evening star in the twilight sky, seen from behind, face not visible | ara: mars twilight, mars night sky, mars stars]
 Bir akşam üssün yakınındaki küçük bir tepeye çıkıyorsunuz. Güneş mavi bir hale içinde batıyor. Gökyüzü yavaş yavaş kararıyor. Önce ufkun üstünde o parlak mavi yıldız beliriyor. Akşam yıldızı. Uzun uzun ona bakıyorsunuz. Bir gün oraya gidip gitmeyeceğinizi bilmiyorsunuz. Ama artık bunun sizi üzmediğini fark ediyorsunuz.
 
 [gorsel: the stars of the Milky Way rising slowly over the dark hills of Mars | ara: milky way, night sky stars, mars night]
