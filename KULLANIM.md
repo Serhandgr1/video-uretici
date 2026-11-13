@@ -78,6 +78,8 @@ Görüntü adımında tarayıcıda açılır. Kapatırsan seçimin kaybolmaz; ko
   - Paragrafın süresine yetecek kadar görüntü yoksa uyarı çıkar.
   - **"Bu paragraf için bul"**: paragrafın `ara:` terimleriyle yeni adaylar arar.
   - **"Yapay zeka ile üret"**: paragrafın notundan FLUX ile görsel çizer. Ekran kartında görsel başına yaklaşık 1 dk.
+    - Çizilen yazı: paragrafın `[gorsel:]` notu + videonun kategorisine göre bir tarz cümlesi (uzayda bilim belgeseli, Mısır'da yağ lambası ışığı...). Tarzı değiştirmek için metne `[SETTINGS | ai_style: ...]` yazılır; ayrıntı `METIN_YAZIM_REHBERI.md` §7.1.
+    - Beğenmediğin görseli (yüz görünüyor, yanlış dönem) aynı düğmeyle yeniden çizdir; her basışta farklı bir görsel çıkar.
   - **"Paragrafa ata"**: bölümün genel adaylarından birini bir paragrafa bağlar.
 - **Bölüme ekleme:**
   - **"Daha fazla klip bul"**: bölüm terimleriyle ya da kutuya yazdığın İngilizce terimle (`crab nebula hubble`) arar.
@@ -221,6 +223,7 @@ Komuttan sonra yazılır, örnek: `montaj.bat metin.txt --sections 1`. Aynı aya
 | Grafik yanlış bilgide görünüyor | (9 Kasım'da düzeltildi) | Kodu güncelle (`git pull`) |
 | "Disk dolu" / yer az | — | `temizle.bat`, yayınlananları `arsivle.bat` |
 | Onay sayfası açılmadı | Tarayıcı engelledi | Komut penceresindeki `http://127.0.0.1:...` adresini tarayıcıya yapıştır |
+| Yapay zekâ görselleri yanlış dönemde/tarzda (ör. Mars videosunda mum, piramit) | Tarz kategoriye göre seçilir; 13 Kasım'dan önce hep Mısır tarzıydı | `git pull` ile güncel kodu al; metinde `category:` doğru mu bak; gerekirse `ai_style:` yaz |
 | Yapay zekâ görseli çizilmiyor | ComfyUI açılamadı / ekran kartı meşgul | Oyunu kapat, `ai_durdur.bat`, sayfada tekrar dene |
 | Müzik çok kısık/yüksek | — | `--music-db` ile ayarla (klon seste varsayılan -24 dB) |
 

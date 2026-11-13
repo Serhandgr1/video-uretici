@@ -142,6 +142,7 @@ Bir kez, ilk bölümden önce yazılır. `anahtar: değer` çiftleri `|` ile ayr
 | `max_brightness`, `max_highlights` | `130`, `250` | Çok parlak klipleri eleme sınırları (uyku için karanlık tercih edilir). |
 | `tts` | `yerel` | Ses motoru. `yerel` = klon ses (şu anki standart). `edge`/`azure` eski Giuseppe sesi. |
 | `kurgu` | `remotion` | Kurgu katmanını açar (bkz. §8). |
+| `ai_style` | `cinematic film still, photorealistic, 1970s NASA photograph, ...` | Yapay zekâ görsellerinin tarzını bu video için elle belirler (bkz. §7.1). Yazmazsan kategorinin tarzı kullanılır. |
 | `rate`, `para_pause`, `music_db` ... | | Herhangi bir `make_video.py` seçeneği. |
 
 ---
@@ -180,6 +181,35 @@ O ilk gece anneniz sizi kucağına alıp küçük pencerenin önüne götürüyo
 - Notu olmayan paragraf bir öncekinin notunu devralır.
 - 8 saniyeden kısa paragraf görüntü bakımından bir öncekiyle birleştirilir (`MIN_PARA`).
 - **İpucu:** yapay zekâ görseli gerekecek sahnelerde (antik göz makyajı, Mars'ta bir çocuk) notu ayrıntılı yaz; FLUX bu notu çizer.
+
+### 7.1 Yapay zekâ görselleri: not + tarz
+
+Bir paragraf için yapay zekâ görseli çizilirken FLUX'a giden yazı iki parçadır (kod: `uretici/ai_gorsel.py`, `use_style`):
+
+1. **Sahne:** paragrafın `[gorsel:]` notu (ne çizilecek).
+2. **Tarz:** bütün videoda aynı kalan görünüş cümlesi (ışık, renk, film havası). Bütün görseller aynı filmden çıkmış gibi durur.
+
+Tarz `[SETTINGS] category`'ye göre seçilir:
+
+| Kategori | Tarz |
+|---|---|
+| `sleep_space` | Bilim belgeseli, gerçekçi uzay giysileri ve yaşam alanları, doğal ışık, pas kırmızısı ve derin mavi |
+| `egypt` | Antik Mısır (MÖ 1300), yağ lambası ve gün batımı ışığı, toprak renkleri |
+| `ancient` | Antik dünya, yağ lambası ışığı |
+| `history` | Tarihi dönem, mum ve pencere ışığı |
+| `nature` | Doğa belgeseli, doğal ışık |
+| `prehistory` | Tarih öncesi Dünya, sisli hava |
+| `modern` | Günümüz, doğal ışık |
+
+Hepsinin sonunda "yumuşak gölge, ayrıntı, yazı yok, filigran yok" var. Tek bir video için `[SETTINGS | ai_style: ...]` ile değiştirilebilir.
+
+**Not yazarken:**
+- **Sahneyi** anlat (ne, nerede, hangi açıdan). Işığı ve rengi tekrar yazmaya gerek yok, tarz ekliyor.
+- **Tekrar eden karakter** her notta aynı tarifle yazılır: Mars çocuğu = `a child in an orange jumpsuit ..., seen from behind, face not visible`.
+- **Yüz istemiyorsan** "seen from behind, face not visible" yaz. FLUX bazen yine yüz çizer; o zaman onay sayfasında yeniden çizdir.
+- **İnsan içeren yapay zekâ görselleri için** `[SETTINGS] people: crowd` olmalı.
+
+⚠ 13 Kasım'a kadar her videoya Mısır tarzı ekleniyordu. Mars denemesinde mum ve piramit çizilmesinin sebebi buydu.
 
 ---
 

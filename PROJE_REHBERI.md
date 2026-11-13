@@ -118,7 +118,7 @@ pykurulum_v2/
 | `toplama.py` | Aday toplama, eleme, sıralama | CLIP, OCR, RT-DETR kontrolleri; `--preview-first` (küçük kopya, sonra 4K) |
 | `analiz.py` | Görüntü analizi | `STYLE` (CLIP), `picture_vec()`, `clip_frames()`, `brightness`, `forbidden_objects`, `ocr_engine` |
 | `on_arama.py` | Seslendirme sürerken ön arama (elle) | `python -m uretici.on_arama --script metin.txt` |
-| `ai_gorsel.py` | FLUX ile görsel | `Comfy()` bağlamı (ComfyUI'yi açar/kapatır), `make()`; `buyut_cpu.py` işlemcide 2× Real-ESRGAN |
+| `ai_gorsel.py` | FLUX ile görsel | `Comfy()` bağlamı (ComfyUI'yi açar/kapatır), `make_all()`; prompt = not + `STYLE`; `STYLES` (kategori başına tarz), `use_style(category)` ([SETTINGS] `ai_style` önce; onay sayfası çizmeden önce çağırır); `buyut_cpu.py` işlemcide 2× Real-ESRGAN |
 | `muzik.py` | Fon müziği | Freesound + sakinlik testi (LU aralığı, dalgalanma) ya da üretilmiş müzik |
 | `montaj.py` | Kurgu | `match_paragraphs()` (CLIP ile klip→paragraf, `forced`), `para_span()`, `plan_matched()`, `plan_section()`, `render_still_seg()` (OpenCV zoom + derinlik paralaksı), `render_video_seg()`, `build_section()` (xfade, §N§ etiketleri, atmosfer/ışık katmanı), `final_check()`, `cleanup()` |
 | `remotion_sahne.py` | `[remotion:]` sahneleri | `parse()`, `render()` (npx remotion render, `bas`), `_code_key(kind)`, `TYPES`, `NEW_TYPES` |
@@ -258,6 +258,8 @@ pykurulum_v2/
 | 3 Kas | 4K'da bulanıklık eşiği yanlış, seçilen 30 klip sessizce düştü | Düzeltildi |
 | 3 Kas | Temizlikte `work/voice` silindi | Bilim'in cümle önbelleği yok; `--ses-hazir` yazıldı |
 | 9 Kas | HDD arşivi klon ses referansını da götürdü | Referans `ses_referans/`'ta, taşınmaz |
+| 13 Kas | Yapay zekâ görsellerine her videoda Mısır tarzı ekleniyordu (Mars'ta mum, piramit) | `ai_gorsel.STYLES` + `use_style()` |
+| 13 Kas | Kodla çizilen `karakter` figürü hikâyede "saçma" bulundu | Hikâye videolarında kişiler yapay zekâ görseli, tek karakter tarifiyle |
 | 9 Kas | Remotion sahneleri ödünç dolgu olarak başka bilgilerde çıktı | `match_paragraphs` rm_ ödünç vermez |
 | 9 Kas | Kısa bölüm girişi ile birleşen bilgide sahne kısa kaldı, karardı | `para_span` + `bas` |
 | 9 Kas | Bellek dolunca arka plan işi durduruldu | Ses modeli ile montajı aynı anda çalıştırma; overlay girişleri 1–2 thread |
