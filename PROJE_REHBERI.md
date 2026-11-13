@@ -217,7 +217,7 @@ pykurulum_v2/
    - `plan_matched` (bir paragrafın ilk klibi rm_ ise bütün paragraf o sahne).
    - `build_section`: çekimler (fotoğraf: OpenCV zoom + derinlik; video: ffmpeg), xfade 1,5 sn, §N§ etiketi, atmosfer ve ışık katmanı.
    - Bölümler `-c copy` ile birleşir. Bölüm sınırları keyframe'dir, bu yüzden tek bölüm değiştirilip ötekiler kopyalanabilir.
-   - Ses miksajı: ses + müzik (klon seste müzik sesin 21 dB altında).
+   - Ses miksajı: ses + müzik (klon seste müzik sesin 24 dB altında).
    - Son kontrol (2 tur; sorunlu klip değiştirilir, TRUSTED olanlar sadece raporlanır).
    - YouTube açıklaması, kaynaklar, temizlik.
 5. **Paket** (`uretici/paket.py`): yukarıdaki adımlar + Shorts + kapak + `YUKLEME.txt`.

@@ -134,7 +134,7 @@ Komuttan sonra yazılır, örnek: `montaj.bat metin.txt --sections 1`. Aynı aya
 | `--ses-hazir videolar\<ad>` | Bitmiş bir videonun sesini olduğu gibi kullan, hiçbir cümleyi yeniden okutma (yeniden kurgu) |
 | `--tts yerel` | Klon ses (şu anki standart; metinde `tts: yerel`) |
 | `--music none` / `--music-dir <klasör>` | Müziksiz / kendi müziğin |
-| `--music-db -16` | Müzik seviyesi (klon seste otomatik 5 dB daha kısık: -21) |
+| `--music-db -16` | Müzik seviyesi (klon seste otomatik 8 dB daha kısık: -24) |
 | `--extend 3` | Ayrıca 3 saatlik uzun sürüm (anlatım bitince görüntü ve müzik döner) |
 | `--max-clip 20` | Bir çekimin en uzun süresi (sn) |
 | `--xfade 1.5` | Geçiş süresi (0 = sert kesme) |
@@ -221,7 +221,7 @@ Komuttan sonra yazılır, örnek: `montaj.bat metin.txt --sections 1`. Aynı aya
 | "Disk dolu" / yer az | — | `temizle.bat`, yayınlananları `arsivle.bat` |
 | Onay sayfası açılmadı | Tarayıcı engelledi | Komut penceresindeki `http://127.0.0.1:...` adresini tarayıcıya yapıştır |
 | Yapay zekâ görseli çizilmiyor | ComfyUI açılamadı / ekran kartı meşgul | Oyunu kapat, `ai_durdur.bat`, sayfada tekrar dene |
-| Müzik çok kısık/yüksek | — | `--music-db` ile ayarla (klon seste varsayılan -21 dB) |
+| Müzik çok kısık/yüksek | — | `--music-db` ile ayarla (klon seste varsayılan -24 dB) |
 
 **Kayıtlar ve raporlar:**
 - `videolar\<ad>\paket_log.txt`
