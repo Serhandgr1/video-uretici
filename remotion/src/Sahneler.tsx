@@ -70,8 +70,8 @@ export const Karsilastirma: React.FC<KarsilastirmaProps> = (p) => {
           textShadow: '0 2px 12px #000'}}>{p.not}</Rise> : null}
       </div>
       {p.figur ? <>
-        <Figure age={16 * grow} color="#3b5d9e" x={1370} ground={980} size={0.95} />
-        <Figure age={17 * grow} color="#b8643a" thin x={1640} ground={980} size={1.05} />
+        <Figure age={16 * grow} color="#6aa0ff" x={1370} ground={960} size={0.95} />
+        <Figure age={17 * grow} color="#e07a3c" thin x={1640} ground={960} size={1.05} />
       </> : null}
     </AbsoluteFill>
   );
@@ -102,16 +102,23 @@ export const Sayac: React.FC<SayacProps> = (p) => {
 };
 
 // --- karakter: the faceless figure in the chosen picture ---
+// the figure stands out of a softly blurred, darkened picture (like the first Mars test); net=evet keeps it sharp.
+// renk: turuncu (Mars, default), mavi (Earth), altin, beyaz, yesil or a #hex; etiket: a small line under the figure
 export type KarakterProps = Base & {yas?: number; hareket?: string; kask?: boolean; ince?: boolean; konum?: string;
-  baslik?: string; ust?: string; boyut?: number};
+  baslik?: string; ust?: string; boyut?: number; renk?: string; net?: boolean; etiket?: string};
+const COLORS: Record<string, string> = {turuncu: '#e07a3c', mavi: '#6aa0ff', altin: '#e8c47c', beyaz: '#e9e4dc', yesil: '#7fd1a7'};
 export const Karakter: React.FC<KarakterProps> = (p) => {
-  const x = p.konum === 'sol' ? 480 : p.konum === 'orta' ? 960 : 1440;
+  const x = p.konum === 'sol' ? 520 : p.konum === 'orta' ? 960 : 1400;
+  const color = COLORS[String(p.renk || 'turuncu')] || String(p.renk);
   return (
     <AbsoluteFill style={{opacity: useFade(), backgroundColor: 'black'}}>
-      <Bg src={p.bg} video={p.bgVideo} videoSeconds={p.bgSeconds} />
+      <Bg src={p.bg} video={p.bgVideo} videoSeconds={p.bgSeconds} blur={p.net ? 0 : 14} dim={p.net ? 0.85 : 0.45} push={0.03} />
       <Dust />
-      <Figure age={num(p.yas, 8)} pose={p.hareket || 'dur'} helmet={!!p.kask} thin={!!p.ince} x={x} ground={1000} size={num(p.boyut, 1)} />
       <Vignette />
+      <Figure age={num(p.yas, 8)} pose={p.hareket || 'dur'} helmet={!!p.kask} thin={!!p.ince} x={x} ground={930} size={num(p.boyut, 1)}
+        color={color} />
+      {p.etiket ? <Rise delay={30} style={{position: 'absolute', left: x - 250, width: 500, top: 960, textAlign: 'center', color: '#eee',
+        fontFamily: SANS, fontSize: 32, textShadow: '0 2px 12px #000'}}>{p.etiket}</Rise> : null}
       <Title text={p.baslik} sub={p.ust} />
     </AbsoluteFill>
   );

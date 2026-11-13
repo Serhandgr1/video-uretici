@@ -24,7 +24,7 @@ from .ortak import HERE, IMG_EXT, duration, short_hash
 REMOTION = HERE / "remotion"
 NEW_TYPES = {"boyut", "halka", "noktalar", "zaman", "isaret", "sinyal", "daktilo", "rota"}   # remotion/src/Sablonlar.tsx
 NEW_FILES = {"Sablonlar.tsx"}
-BOOLS = {"kask", "ince", "log", "figur", "alan"}
+BOOLS = {"kask", "ince", "log", "figur", "alan", "net"}
 TYPES = {"dalga", "karsilastirma", "sayac", "karakter", "yorunge", "baslik"} | NEW_TYPES
 YES = {"evet", "yes", "true", "1", "e"}
 
@@ -46,11 +46,11 @@ def parse(spec):
         k = k.strip().lower()
         if v.lower() in YES and (k in BOOLS or not v.isdigit()):
             props[k] = True
-        elif v.lower() in {"hayir", "hayır", "no", "false", "0", "h"} and k in {"kask", "ince", "log", "figur", "alan"}:
+        elif v.lower() in {"hayir", "hayır", "no", "false", "0", "h"} and k in BOOLS:
             props[k] = False
         else:
             try:
-                props[k] = float(v) if k not in {"baslik", "ust", "not", "a", "b", "a_metin", "b_metin", "birim", "on", "metin", "alt", "etiket", "olaylar", "bas_etiket", "son_etiket", "mesafe"} else v
+                props[k] = float(v) if k not in {"baslik", "ust", "not", "a", "b", "a_metin", "b_metin", "birim", "on", "metin", "alt", "etiket", "olaylar", "bas_etiket", "son_etiket", "mesafe", "renk"} else v
             except ValueError:
                 props[k] = v
     return parts[0].lower(), props
