@@ -23,7 +23,7 @@ from .ortak import HERE, IMG_EXT, duration, short_hash
 
 REMOTION = HERE / "remotion"
 NEW_TYPES = {"boyut", "halka", "noktalar", "zaman", "isaret", "sinyal", "daktilo", "rota"}   # remotion/src/Sablonlar.tsx
-NEW_FILES = {"Sablonlar.tsx"}
+NEW_FILES = {"Sablonlar.tsx", "Sunum.tsx"}
 BOOLS = {"kask", "ince", "log", "figur", "alan", "net"}
 TYPES = {"dalga", "karsilastirma", "sayac", "karakter", "yorunge", "baslik"} | NEW_TYPES
 YES = {"evet", "yes", "true", "1", "e"}
@@ -63,7 +63,7 @@ def _code_key(kind=None):
     import hashlib
     h = hashlib.sha1()
     for f in sorted((REMOTION / "src").glob("*.ts*")):
-        if f.name in NEW_FILES and kind not in NEW_TYPES:
+        if f.name == "Sunum.tsx" or (f.name in NEW_FILES and kind not in NEW_TYPES):
             continue                                # (a new template file does not redraw the older scenes)
         h.update((REMOTION / "root_anahtar.txt").read_bytes() if f.name == "Root.tsx" else f.read_bytes())
     return h.hexdigest()[:10]

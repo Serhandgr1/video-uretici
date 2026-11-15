@@ -4,6 +4,7 @@ import {Base, Bg, Dust, Vignette} from './ortak';
 import {Baslik, Dalga, Karakter, Karsilastirma, Sayac, Yorunge} from './Sahneler';
 import {Atmosfer, Cekim, Isik} from './Kurgu';
 import {Boyut, Daktilo, Halka, Isaret, Noktalar, Rota, Sinyal, Zaman} from './Sablonlar';
+import {SUNUM_FRAMES, Sunum} from './Sunum';
 
 // every scene is exactly as long as the paragraph it covers (seconds comes from uretici/remotion_sahne.py)
 const meta: CalculateMetadataFunction<Base> = ({props}) => ({durationInFrames: Math.max(30, Math.round((props.seconds || 8) * 30))});
@@ -38,5 +39,7 @@ export const Root: React.FC = () => (
       <Composition key={id} id={id} component={C as React.FC<Base>} durationInFrames={240} fps={30} width={1920} height={1080}
         defaultProps={{seconds: 8} as Base} calculateMetadata={meta} />
     ))}
+    {/* presentation video of the Claude Code guide (its length comes from its scenes) */}
+    <Composition id="sunum" component={Sunum} durationInFrames={SUNUM_FRAMES} fps={30} width={1920} height={1080} />
   </>
 );

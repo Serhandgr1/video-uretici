@@ -17,7 +17,7 @@ COMFY_PY = HERE / "ai_gorsel" / "ComfyUI_windows_portable" / "python_embeded" / 
 DEPTH_MODEL = HERE / "modeller" / "derinlik" / "da2_small"
 ATMOS_SECS = 20.0
 LEAK_SECS = 2.6
-NEW_FILES = {"Sablonlar.tsx"}
+NEW_FILES = {"Sablonlar.tsx", "Sunum.tsx"}
 PARALLAX_KEY = "1"            # change when the 2.5D motion changes (old still shots are then redrawn)
 
 
