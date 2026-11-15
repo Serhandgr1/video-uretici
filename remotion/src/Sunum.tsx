@@ -6,15 +6,15 @@ import {AbsoluteFill, Easing, interpolate, Sequence, spring, useCurrentFrame, us
 import {Dust, GOLD, SANS, SERIF, clamp} from './ortak';
 
 const FPS = 30;
-const CORAL = '#e0896a';
-const BLUE = '#7fb2ff';
-const TEAL = '#7fd1c7';
-const MONO = '"Cascadia Code", Consolas, monospace';
-const INK = '#e9e6df';
-const DIM = '#a8a39a';
+export const CORAL = '#e0896a';
+export const BLUE = '#7fb2ff';
+export const TEAL = '#7fd1c7';
+export const MONO = '"Cascadia Code", Consolas, monospace';
+export const INK = '#e9e6df';
+export const DIM = '#a8a39a';
 
 // ---------- building blocks ----------
-const Back: React.FC = () => {
+export const Back: React.FC = () => {
   const f = useCurrentFrame();
   const x = 50 + Math.sin(f / 240) * 8, y = 40 + Math.cos(f / 300) * 6;
   return (
@@ -27,20 +27,20 @@ const Back: React.FC = () => {
   );
 };
 
-const In: React.FC<{d?: number; children: React.ReactNode; style?: React.CSSProperties; x?: number}> = ({d = 0, children, style, x = 0}) => {
+export const In: React.FC<{d?: number; children: React.ReactNode; style?: React.CSSProperties; x?: number}> = ({d = 0, children, style, x = 0}) => {
   const f = useCurrentFrame();
   const o = interpolate(f, [d, d + 14], [0, 1], clamp);
   const t = interpolate(f, [d, d + 18], [24, 0], {...clamp, easing: Easing.out(Easing.cubic)});
   return <div style={{opacity: o, transform: `translate(${x ? (1 - o) * x : 0}px, ${x ? 0 : t}px)`, ...style}}>{children}</div>;
 };
 
-const Scene: React.FC<{len: number; children: React.ReactNode}> = ({len, children}) => {
+export const Scene: React.FC<{len: number; children: React.ReactNode}> = ({len, children}) => {
   const f = useCurrentFrame();
   const o = interpolate(f, [0, 12, len - 12, len], [0, 1, 1, 0], clamp);
   return <AbsoluteFill style={{opacity: o}}>{children}</AbsoluteFill>;
 };
 
-const Head: React.FC<{kicker?: string; title: string}> = ({kicker, title}) => (
+export const Head: React.FC<{kicker?: string; title: string}> = ({kicker, title}) => (
   <div style={{position: 'absolute', left: 120, top: 80, right: 120}}>
     {kicker ? <In d={4}><div style={{color: CORAL, fontFamily: SANS, fontSize: 26, letterSpacing: 6, fontWeight: 600}}>{kicker}</div></In> : null}
     <In d={10}><div style={{color: 'white', fontFamily: SERIF, fontSize: 64, fontWeight: 700, marginTop: 10, lineHeight: 1.1}}>{title}</div></In>
@@ -48,13 +48,13 @@ const Head: React.FC<{kicker?: string; title: string}> = ({kicker, title}) => (
   </div>
 );
 
-const Foot: React.FC<{text: string; d?: number}> = ({text, d = 60}) => (
+export const Foot: React.FC<{text: string; d?: number}> = ({text, d = 60}) => (
   <In d={d} style={{position: 'absolute', left: 120, right: 120, bottom: 70}}>
     <div style={{color: GOLD, fontFamily: SANS, fontSize: 28, lineHeight: 1.45, borderLeft: `4px solid ${GOLD}`, paddingLeft: 22}}>{text}</div>
   </In>
 );
 
-const Bullets: React.FC<{items: string[]; d?: number; num?: boolean; size?: number; top?: number; gap?: number; step?: number}> =
+export const Bullets: React.FC<{items: string[]; d?: number; num?: boolean; size?: number; top?: number; gap?: number; step?: number}> =
   ({items, d = 24, num = false, size = 36, top = 280, gap = 26, step = 22}) => (
   <div style={{position: 'absolute', left: 120, right: 140, top}}>
     {items.map((t, i) => {
@@ -73,7 +73,7 @@ const Bullets: React.FC<{items: string[]; d?: number; num?: boolean; size?: numb
   </div>
 );
 
-const Card: React.FC<{title: string; body: string; color?: string; code?: string; d: number; w?: number | string; h?: number}> =
+export const Card: React.FC<{title: string; body: string; color?: string; code?: string; d: number; w?: number | string; h?: number}> =
   ({title, body, color = CORAL, code, d, w = '100%', h}) => (
   <In d={d} style={{width: w, height: h, boxSizing: 'border-box', padding: '26px 28px', borderRadius: 18,
     background: 'rgba(255,255,255,0.045)', border: '1px solid rgba(255,255,255,0.09)', borderTop: `4px solid ${color}`}}>
@@ -84,11 +84,11 @@ const Card: React.FC<{title: string; body: string; color?: string; code?: string
   </In>
 );
 
-const Grid: React.FC<{cols: number; top?: number; gap?: number; children: React.ReactNode}> = ({cols, top = 290, gap = 26, children}) => (
+export const Grid: React.FC<{cols: number; top?: number; gap?: number; children: React.ReactNode}> = ({cols, top = 290, gap = 26, children}) => (
   <div style={{position: 'absolute', left: 120, right: 120, top, display: 'grid', gridTemplateColumns: `repeat(${cols}, 1fr)`, gap}}>{children}</div>
 );
 
-const Table: React.FC<{head: string[]; rows: string[][]; d?: number; top?: number; size?: number; widths?: string; mono?: number}> =
+export const Table: React.FC<{head: string[]; rows: string[][]; d?: number; top?: number; size?: number; widths?: string; mono?: number}> =
   ({head, rows, d = 24, top = 280, size = 30, widths, mono = -1}) => (
   <div style={{position: 'absolute', left: 120, right: 120, top}}>
     <In d={d} style={{display: 'grid', gridTemplateColumns: widths || `repeat(${head.length}, 1fr)`, gap: 0,
@@ -106,7 +106,7 @@ const Table: React.FC<{head: string[]; rows: string[][]; d?: number; top?: numbe
   </div>
 );
 
-const Code: React.FC<{text: string; d?: number; left?: number; top?: number; width?: number; size?: number; title?: string; speed?: number}> =
+export const Code: React.FC<{text: string; d?: number; left?: number; top?: number; width?: number; size?: number; title?: string; speed?: number}> =
   ({text, d = 20, left = 120, top = 280, width = 1000, size = 26, title, speed = 1.4}) => {
   const f = useCurrentFrame();
   const n = Math.floor(interpolate(f, [d + 10, d + 10 + text.length / speed], [0, text.length], clamp));
@@ -124,7 +124,7 @@ const Code: React.FC<{text: string; d?: number; left?: number; top?: number; wid
   );
 };
 
-const Node: React.FC<{x: number; y: number; w?: number; label: string; sub?: string; color?: string; d: number}> =
+export const Node: React.FC<{x: number; y: number; w?: number; label: string; sub?: string; color?: string; d: number}> =
   ({x, y, w = 330, label, sub, color = CORAL, d}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
@@ -139,7 +139,7 @@ const Node: React.FC<{x: number; y: number; w?: number; label: string; sub?: str
   );
 };
 
-const Arrow: React.FC<{x1: number; y1: number; x2: number; y2: number; d: number; color?: string; label?: string}> =
+export const Arrow: React.FC<{x1: number; y1: number; x2: number; y2: number; d: number; color?: string; label?: string}> =
   ({x1, y1, x2, y2, d, color = GOLD, label}) => {
   const f = useCurrentFrame();
   const p = interpolate(f, [d, d + 18], [0, 1], {...clamp, easing: Easing.inOut(Easing.cubic)});

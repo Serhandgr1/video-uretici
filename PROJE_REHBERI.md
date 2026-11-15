@@ -130,7 +130,8 @@ pykurulum_v2/
 | `kapak.py` | Kapak (klipten) | En fazla 3 kelime, telefon önizlemesi |
 | `kapak_tarih/` | Çizim kapaklar (FLUX) | `ciz.py` çizer, `kapak_tarih.py` yazıyı basar (her video için elle eklenen bloklar) |
 | `arsivle.py` | HDD'ye arşiv | Kopyala → doğrula (boyut + ilk/son MB) → SSD'den sil; `work/arsiv.json` arşivi gösterir |
-| `temizle.py` | Disk temizliği | Seçilmemiş klipler, geçici dosyalar |
+| `temizle.py` | Disk temizliği |
+| `sunum.py` | Belgeden sunum videosu (video üretiminden bağımsız) | docx/pdf/md okuma, `auto_plan()`, `render_video()` / `render_stills()` → Remotion `sunumveri` (`remotion/src/SunumVeri.tsx`); `/sunum` skill: `.claude/skills/sunum/SKILL.md`; kılavuz `SUNUM_KILAVUZU.md` | Seçilmemiş klipler, geçici dosyalar |
 
 `make_video.py` içindeki önemli yerler:
 - `apply_profile()` (ayar sırası: komut satırı > `[SETTINGS]` > kategori).

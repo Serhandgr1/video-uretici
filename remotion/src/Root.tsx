@@ -5,6 +5,7 @@ import {Baslik, Dalga, Karakter, Karsilastirma, Sayac, Yorunge} from './Sahneler
 import {Atmosfer, Cekim, Isik} from './Kurgu';
 import {Boyut, Daktilo, Halka, Isaret, Noktalar, Rota, Sinyal, Zaman} from './Sablonlar';
 import {SUNUM_FRAMES, Sunum} from './Sunum';
+import {SunumVeri, sunumMeta} from './SunumVeri';
 
 // every scene is exactly as long as the paragraph it covers (seconds comes from uretici/remotion_sahne.py)
 const meta: CalculateMetadataFunction<Base> = ({props}) => ({durationInFrames: Math.max(30, Math.round((props.seconds || 8) * 30))});
@@ -41,5 +42,8 @@ export const Root: React.FC = () => (
     ))}
     {/* presentation video of the Claude Code guide (its length comes from its scenes) */}
     <Composition id="sunum" component={Sunum} durationInFrames={SUNUM_FRAMES} fps={30} width={1920} height={1080} />
+    {/* any document as a presentation: the scenes come from props.plan (uretici/sunum.py, /sunum skill) */}
+    <Composition id="sunumveri" component={SunumVeri as React.FC<any>} durationInFrames={300} fps={30} width={1920} height={1080}
+      defaultProps={{plan: {sahneler: [{tur: 'kapak', baslik: 'Sunum'}]}}} calculateMetadata={sunumMeta as any} />
   </>
 );

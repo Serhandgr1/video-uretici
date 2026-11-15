@@ -37,3 +37,7 @@ modeller/
 # old Remotion test copy (9 Nov; the project lives in remotion/) and any node packages
 remotion_deneme/
 node_modules/
+
+# presentation outputs per document (sunum_yap.bat, /sunum); the example plan stays
+sunum/*/
+sunum/jobs.json

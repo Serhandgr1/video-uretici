@@ -116,6 +116,7 @@ Görüntü adımında tarayıcıda açılır. Kapatırsan seçimin kaybolmaz; ko
 | `kapak_yap.bat <video_klasörü> --clip <dosya> --at <sn> --text "Kelime\|Kelime"` | Videodaki bir kareden kapak (+ telefon önizlemesi). |
 | `gorsel_yap.bat "an ancient Egyptian cat statue at night"` | Tek yapay zekâ görseli → `benim_uretimlerim\` |
 | `ses_yap.bat "metin"` ya da `ses_yap.bat dosya.txt` | Kendi sesinle tek bir ses dosyası → `benim_uretimlerim\` |
+| `sunum_yap.bat "belge.docx"` | Word/PDF/Markdown belgeden animasyonlu sunum videosu (video üretiminden bağımsız). Tasarlanmış sunum için Claude Code'da `/sunum belge.pdf`. Ayrıntı: `SUNUM_KILAVUZU.md` |
 | `ai_durdur.bat` | Yapay zekâ görsel üretimini hemen durdurur (ekran kartı boşalır). Çizilenler kalır. |
 | `temizle.bat` / `temizle.bat --hepsi` | Disk temizliği (bkz. §7) |
 | `arsivle.bat <video_adı> ...` | Yayınlanmış videoyu HDD'ye taşır (bkz. §7) |

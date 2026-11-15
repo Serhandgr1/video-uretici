@@ -1,0 +1,66 @@
+{
+ "baslik": "Claude Code'u Projelere Entegre Etme",
+ "sahneler": [
+  {"tur": "kapak", "ust": "KILAVUZ", "baslik": "Claude Code'u\nProjelere Entegre Etme", "alt": "Modeli değil, projeyi hazırlayın.", "not": "14 Kasım 2026 · @Serhan"},
+  {"tur": "maddeler", "ust": "SORUN", "baslik": "Her oturum sıfırdan başlar", "maddeler": [
+    "Claude projeyi her oturumda yeniden keşfeder.",
+    "Bağlam penceresi hızla dolar; doldukça performans düşer.",
+    "Kalıcı bilgiyi taşıyan şey modelin kendisi değil, projeye bıraktığınız bağlamdır."],
+   "not": "Çözüm: Claude'a anlatmak istediklerinizi sohbete değil, projeye yazın."},
+  {"tur": "kartlar", "ust": "ÖZET", "baslik": "Dört parça", "kartlar": [
+    {"baslik": "Entegrasyon", "metin": "Projeye CLAUDE.md ve .claude/ klasörü ekleyip ekiple git üzerinden paylaşmak."},
+    {"baslik": "VS Code", "metin": "Resmi eklenti: Claude'un değişikliklerini editörde diff olarak gösteren grafik panel."},
+    {"baslik": "Eklentiler", "metin": "Plugin'ler skill, subagent, hook ve MCP sunucularını tek paket olarak kurar."},
+    {"baslik": "Hafıza", "metin": "CLAUDE.md, otomatik hafıza ve claude-mem gibi araçlarla her oturumda baştan taramamak."}]},
+  {"tur": "tablo", "ust": "1 · ENTEGRASYON", "baslik": "Bilgi nereye yazılır?", "genislik": "1.25fr 1.35fr 1fr", "kod_sutun": 0,
+   "basliklar": ["DOSYA / KLASÖR", "NE İŞE YARAR", "KİME AÇIK"], "satirlar": [
+    ["./CLAUDE.md · ./.claude/CLAUDE.md", "Proje standartları, komutlar, mimari", "Ekip (git)"],
+    ["CLAUDE.local.md", "Projeye özel kişisel tercihler", "Sadece siz (.gitignore)"],
+    ["~/.claude/CLAUDE.md", "Tüm projelerde geçen kişisel tercihler", "Sadece siz"],
+    [".claude/rules/", "Belirli dosya veya klasörlere özel kurallar", "Ekip (git)"],
+    [".claude/skills/ · .claude/agents/", "Tekrarlanan prosedürler, özel subagent'lar", "Ekip (git)"],
+    ["settings.json", "İzin kuralları, hook'lar, MCP", "Kullanıcı · proje · yerel"]],
+   "not": "CLAUDE.md dosyaları klasörden yukarı doğru birleşir; biri diğerini ezmez."},
+  {"tur": "maddeler", "ust": "1 · ENTEGRASYON", "baslik": "Kurulum adımları", "numarali": true, "maddeler": [
+    "/init çalıştırın::başlangıç CLAUDE.md'sini Claude üretir",
+    "Dosyayı kısaltın::sadece koddan çıkarılamayan komutlar, kararlar, yasaklar kalsın",
+    "Güvenli komutları izin listesine ekleyin::her adımda onay vermeyin",
+    "\"Her zaman\" işlerini hook'a taşıyın::kesin engel için PreToolUse",
+    "Prosedürleri skill'e taşıyın::klasöre özel kurallar .claude/rules/ altına",
+    "/context ile doğrulayın::eski ve çelişen kuralları temizleyin"]},
+  {"tur": "kod", "ust": "1 · ENTEGRASYON", "baslik": "Örnek CLAUDE.md iskeleti", "dosya": "CLAUDE.md",
+   "kod": "# Proje adı\n\n## Komutlar\n- Test: `npm test`\n- Lint: `npm run lint`\n\n## Mimari\n- API handler'ları `src/api/handlers/` altında\n\n## Kurallar\n- Yeni özellik için test yaz\n- Git akışı: @docs/git-instructions.md",
+   "yan": [{"baslik": "@ ile içe aktarma", "metin": "@yol/dosya.md başka dosyaları ekler (en fazla dört kademe)."},
+           {"baslik": "AGENTS.md", "metin": "Ekip AGENTS.md kullanıyorsa CLAUDE.md içine @AGENTS.md yazın."}]},
+  {"tur": "kartlar", "ust": "2 · VS CODE", "baslik": "Eklentinin avantajları", "sutun": 4, "kartlar": [
+    {"baslik": "Diff ile inceleme", "metin": "Her düzenleme yan yana; kabul et, reddet, düzenle."},
+    {"baslik": "Plan modu", "metin": "/plan: plan Markdown olarak açılır, satır içi yorum."},
+    {"baslik": "Otomatik bağlam", "metin": "Seçili kod gider; Alt+K ile @dosya.ts#5-10."},
+    {"baslik": "Checkpoint", "metin": "Kodu bir mesajın anına geri al ya da çatalla."},
+    {"baslik": "Paralel konuşmalar", "metin": "Her sekme ayrı bağlam."},
+    {"baslik": "Arayüzden yönetim", "metin": "/plugins, /mcp, hook'lar, izinler, hafıza."},
+    {"baslik": "Tanılama", "metin": "Problems panelindeki hatalar Claude'a okunur."},
+    {"baslik": "Tarayıcı", "metin": "Claude in Chrome ile @browser: localhost testi."}],
+   "not": "Gereksinim: VS Code 1.94+ ve ücretli Claude aboneliği ya da Claude Console hesabı."},
+  {"tur": "akis", "ust": "MCP", "baslik": "Bilgi tutmaz, köprü kurar", "dugumler": [
+    {"baslik": "Claude", "metin": "\"kaç kullanıcı var?\""},
+    {"baslik": "MCP sunucusu", "metin": "canlı sorgu"},
+    {"baslik": "Veritabanı", "metin": "GitHub · güncel doküman"}],
+   "not": "Sonuç yalnızca o an bağlama girer; oturum bitince saklanmaz. Veritabanı MCP'sine salt okunur kullanıcı verin."},
+  {"tur": "akis", "ust": "HOOK", "baslik": "Örnek: commit'ten önce build", "dugumler": [
+    {"baslik": "Claude", "metin": "git commit ister"},
+    {"baslik": "PreToolUse", "metin": "matcher: Bash"},
+    {"baslik": "Betik", "metin": "npm run build"},
+    {"baslik": "exit 0 / exit 2", "metin": "izin / engel + mesaj"}],
+   "not": "Sadece Claude'un komutlarında çalışır; elle atılan commit için .git/hooks/pre-commit. Güvenlik hook'larında exit 2."},
+  {"tur": "katmanlar", "ust": "4 · HAFIZA", "baslik": "Her oturumda baştan taramasın", "katmanlar": [
+    {"baslik": "1 · Yerleşik hafıza (ücretsiz, önce bunu)", "metin": "CLAUDE.md · otomatik hafıza · depo haritası · .claude/rules/"},
+    {"baslik": "2 · Hafıza eklentisi", "metin": "claude-mem: oturumları kaydeder, sıkıştırır, sonraki oturuma verir"},
+    {"baslik": "3 · Kod haritası ve semantik arama", "metin": "Serena · claude-context · CodeGraph"}],
+   "not": "En ucuz katmandan başlayın."},
+  {"tur": "dongu", "ust": "GÜNLÜK AKIŞ", "baslik": "Döngü", "adimlar": ["Keşfet", "Planla", "Uygula", "Doğrula", "Commit"],
+   "orta": "Farkı tek cümleyle anlatabiliyorsanız planı atlayın."},
+  {"tur": "kapanis", "baslik": "Modeli değil,\nprojeyi hazırlayın.", "alt": "Araçlar tek başına değil, disiplinin üstüne eklenince değer üretir.",
+   "kaynak": "Kaynaklar: Claude Code dokümanları · claude-plugins-official · araştırma tarihi 14 Kasım 2026"}
+ ]
+}
